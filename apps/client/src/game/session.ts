@@ -42,7 +42,9 @@ interface SceneHooks {
 function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, hooks: SceneHooks) {
   canvas.style.display = "block";
   const game = new GameScene(canvas);
-  const fps = h("span", { class: "fps" }, "-- fps");
+  // Small frame counter in the bottom-right corner; the top bar holds the level and the menu.
+  const fps = h("span", { class: "fps", "aria-hidden": "true" }, "-- fps");
+  const topSlot = h("div", { class: "hud-top-slot" });
   const notice = h("p", { class: "notice", role: "status" });
   const rotate = h("input", { type: "checkbox" }) as HTMLInputElement;
   rotate.checked = game.cam.rotationEnabled;
@@ -61,17 +63,27 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       "div",
       { class: "hud-top" },
       h("strong", {}, title),
-      fps,
+      topSlot,
       h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
       h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
       h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
     ),
     h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
     notice,
+    fps,
   );
   // The in-game UI (bars, inventory, toasts) mounts here; the world overlay (damage numbers) lives in the HUD.
   const uiRoot = h("div", { class: "game-ui" });
   mount(ui, hud, uiRoot);
+  // Panels below the top bar (windows, tracker, banners) start at --hud-top, so a wrapped bar pushes them down.
+  const topBar = hud.querySelector<HTMLElement>(".hud-top")!;
+  const syncTop = () =>
+    document.documentElement.style.setProperty(
+      "--hud-top",
+      `${Math.ceil(topBar.getBoundingClientRect().bottom) + 8}px`,
+    );
+  const topObserver = new ResizeObserver(syncTop);
+  topObserver.observe(topBar);
   const fx = new FloatingText(hud, game.scene, canvas);
   const markers = new WorldMarkers(game.scene);
   const input = new Input((key) => {
@@ -89,6 +101,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     input,
     notice,
     uiRoot,
+    topSlot,
     fx,
     markers,
     tickHud(dt: number) {
@@ -99,6 +112,8 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       }
     },
     dispose() {
+      topObserver.disconnect();
+      document.documentElement.style.removeProperty("--hud-top");
       input.dispose();
       canvas.removeEventListener("wheel", onWheel);
       fx.dispose();
@@ -444,7 +459,13 @@ export async function startOnline(
       order: (id: string) => api.paymentOrder(id),
       simulate: (id: string) => api.simulatePayment(id),
     };
-    const gameUi = mountGameUi(s.uiRoot, r, { castSkill, instance: isInstance, zoneId, payments });
+    const gameUi = mountGameUi(s.uiRoot, r, {
+      castSkill,
+      instance: isInstance,
+      zoneId,
+      payments,
+      topBar: s.topSlot,
+    });
     cleanups.push(() => gameUi.dispose());
     // Esc cancels a pending ground placement before anything else.
     const onPlaceKey = (e: KeyboardEvent) => {

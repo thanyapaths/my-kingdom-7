@@ -193,6 +193,10 @@ button.small {
   align-items: end;
 }
 
+/* Bottom edge of the top HUD bar (+ a gap); session.ts keeps it in step when the bar wraps. */
+:root {
+  --hud-top: 56px;
+}
 .hud {
   position: fixed;
   inset: 0;
@@ -206,18 +210,35 @@ button.small {
   position: absolute;
   top: 10px;
   left: 10px;
+  right: 10px;
   display: flex;
-  gap: 14px;
+  gap: 10px;
   align-items: center;
   padding: 6px 12px;
   background: rgba(239, 230, 210, 0.88);
   border: 1px solid var(--ink);
   border-radius: 4px;
 }
+.hud-top > .check.small,
+.hud-top > button.small {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.hud-top > button.small {
+  padding: 3px 8px;
+}
+.hud-top-slot {
+  flex: 1;
+  min-width: 0;
+}
 .fps {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
   font-variant-numeric: tabular-nums;
-  font-size: 0.85rem;
-  min-width: 56px;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  pointer-events: none;
 }
 .controls {
   position: absolute;
@@ -232,7 +253,7 @@ button.small {
 }
 .notice {
   position: absolute;
-  top: 60px;
+  top: calc(var(--hud-top) + 4px);
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -393,7 +414,7 @@ button.small {
 /* rate events */
 .gui-events {
   position: absolute;
-  top: 10px;
+  top: var(--hud-top);
   left: 50%;
   transform: translateX(-50%);
   display: grid;
@@ -521,11 +542,11 @@ button.small {
 /* windows */
 .gui-window {
   position: absolute;
-  top: 56px;
+  top: var(--hud-top);
   right: 12px;
   width: 620px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 68px);
+  max-height: calc(100vh - var(--hud-top) - 12px);
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -1198,9 +1219,38 @@ span.gui-cell.empty {
   background: var(--indigo);
   border-color: var(--imperial);
 }
+/* Level + menu in the top HUD bar (session top bar). */
+.gui-top {
+  --indigo: #2c3e6b;
+  --imperial: #e0b12f;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  font-size: 14px;
+}
+.gui-top .gui-level {
+  white-space: nowrap;
+}
+.gui-menu.gui-menu-top {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gui-menu-top button {
+  white-space: nowrap;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+}
+.gui-menu.gui-menu-top button.gui-wallet {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
 .gui-instance {
   position: absolute;
-  top: 52px;
+  top: calc(var(--hud-top) + 42px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1218,10 +1268,10 @@ span.gui-cell.empty {
 /* quest tracker */
 .gui-tracker {
   position: absolute;
-  top: 56px;
+  top: var(--hud-top);
   right: 12px;
   width: 270px;
-  max-height: calc(100vh - 220px);
+  max-height: calc(100vh - var(--hud-top) - 164px);
   overflow: auto;
   padding: 6px 10px 8px;
   background: rgba(30, 24, 20, 0.62);
@@ -1761,7 +1811,7 @@ span.gui-cell.empty {
 /* phase 4: loyal guard (bot) and training camp */
 .gui-bot-ind {
   position: absolute;
-  top: 88px;
+  top: calc(var(--hud-top) + 78px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
