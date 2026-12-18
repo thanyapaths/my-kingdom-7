@@ -2,7 +2,7 @@
 
 2.5D MMORPG แนวจีนโบราณบนเว็บเบราว์เซอร์ — สเปกหลักอยู่ที่ [GAME_SPEC.md](GAME_SPEC.md) และพัฒนาทีละเฟสตามหัวข้อ 12
 
-**สถานะ:** เฟส 0 (ตั้งโปรเจกต์) และเฟส 1 (Login และตัวละคร)
+**สถานะ:** เฟส 0 (ตั้งโปรเจกต์), เฟส 1 (Login และตัวละคร), เฟส 2 (โลก การเดิน การต่อสู้พื้นฐาน)
 
 ## เริ่มใช้งาน
 
@@ -29,16 +29,18 @@ pnpm dev                      # client :5173, api-server :3000, game-server :256
 | `pnpm lint` / `pnpm format` / `pnpm typecheck` | ESLint / Prettier / TypeScript strict                                               |
 | `pnpm map:build [zone] [source.glb]`           | map pipeline: ฉาก Blender → `.glb` (client) + `navgrid.json` + `meta.json` (server) |
 | `pnpm db:migrate`                              | สร้าง migration ใหม่หลังแก้ `packages/db/prisma/schema.prisma`                          |
+| `pnpm loadtest -- --bots 150 --seconds 60`     | load test: บอท 150 ตัวในโซนเดียว อ่าน `/metrics` ของ game-server แล้วตัดสิน p99 ≤ 10ms    |
 
 ## โครงสร้าง
 
 ```
 apps/client         Babylon.js + UI overlay (vanilla TS) — login, เลือกตัวละคร, ฉาก 2.5D
 apps/api-server     Fastify — auth, บัญชี, ตัวละคร
-apps/game-server    Colyseus — room ต่อโซน, 20 tick/วินาที, server ตัดสินการเดิน
+apps/game-server    Colyseus — room ต่อโซน, 20 tick/วินาที; sim/ (World, A*, spatial hash, AI มอน), store.ts (ไอเทม/เงิน + ledger), rates.ts (ตัวคูณ hot reload)
 packages/shared     data/ (JSON ค่าเกม), schemas/ (Zod), formulas/ (สูตร + navgrid), auth/ (JWT)
 packages/db         Prisma schema + migrations
-tools/map-pipeline  สคริปต์ Blender + ตัวแปลง source.glb → client glb / navgrid / meta
+tools/map-pipeline  สคริปต์ Blender (ฉาก + โมเดล placeholder) + ตัวแปลง source.glb → client glb / navgrid / meta
+tools/loadtest      บอท load test (Colyseus client)
 locales/            ข้อความในเกม th.json / en.json
 ```
 
@@ -59,6 +61,18 @@ locales/            ข้อความในเกม th.json / en.json
 - [x] login ซ้อน → เตะ session เก่า (ทั้ง API และใน game room)
 - [x] สร้าง / ลบ / เลือกตัวละคร, ไม่เกิน 3 ตัวต่อเซิร์ฟเวอร์ (กันการสร้างพร้อมกันด้วย row lock), ทุกตัวเริ่มเป็นทหารฝึกหัด
 - [x] test ครอบ auth
+
+**เฟส 2**
+
+- [x] โซนแรก ชานเมืองฉางอาน (ค่ายฝึก + ทุ่งหมูป่า ป่าโจร หุบหมาป่า แม่น้ำมีจุดข้าม) สร้างจาก Blender ผ่าน map pipeline
+- [x] โมเดล placeholder ใช้ rig มาตรฐาน 17 กระดูก + อนิเมชัน ยืน/เดิน/วิ่ง/โจมตี/ตาย, อาวุธ 4 แบบติดที่ `attach_hand_R`
+- [x] เดินด้วย WASD (ส่งแค่ทิศ) และคลิกพื้น (A* บน navgrid ฝั่ง server มีงบ node ต่อ tick)
+- [x] ส่งตำแหน่งปลอม / เดินทะลุกำแพงหรือลงน้ำ → server ไม่ยอม (ทดสอบใน `apps/game-server/test/room.test.ts`)
+- [x] มอน 3 ชนิด + บอส (AI ฝั่ง server: หลับ/เดินเล่น/ไล่/โจมตี/ดึงกลับ), โจมตีปกติ, EXP/เลเวล, ปราณ, ตายแล้วเกิดใหม่
+- [x] ดรอปสุ่มฝั่ง server เข้ากระเป๋าผู้มีสิทธิ์ (ดาเมจ ≥ 10%) + กล่องของตกค้าง 7 วัน/100 ชิ้น + ตัวกรองดรอป ทุกการเปลี่ยนเงิน/ของมี ledger ใน transaction เดียว
+- [x] ตัวคูณ `rates.json` / `rate_events.json` แก้ไฟล์แล้วมีผลทันที กระจายผ่าน Redis pub/sub
+- [x] AOI (StateView ต่อ client รัศมี 45 m), spatial hash, `/metrics` (tick และ patch p50/p99 ต่อ room)
+- [x] load test 150 บอทในโซนเดียว: tick p99 ≈ 7 ms (บอทรันบนเครื่องเดียวกับ server)
 
 ## สิ่งที่ยังค้าง / ตัดสินใจภายหลัง
 

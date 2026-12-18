@@ -1,4 +1,4 @@
-// GAME_SPEC 10. Tables are added phase by phase; this file holds phases 0–1 (accounts, auth, characters).
+// GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items.
 
 generator client {
   provider     = "prisma-client"
@@ -86,10 +86,19 @@ model Character {
   lastLogoutAt     DateTime?
   campTier         Int       @default(0)
   botTokensSeconds Int       @default(0)
+  /// Current HP/MP; null = full (new character or never saved in combat).
+  hp               Int?
+  mp               Int?
+  /// GAME_SPEC 3.8 ตัวกรองดรอป, validated by DropFilter in @mk7/shared.
+  dropFilter       Json      @default("{\"convertGrades\":[]}")
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account        Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  wallet         Wallet?
+  items          ItemInstance[]
+  currencyLedger CurrencyLedger[]
+  itemLedger     ItemLedger[]
 
   @@unique([serverId, name])
   @@index([accountId, serverId])
@@ -105,4 +114,88 @@ model AuditLog {
 
   @@index([actorId, createdAt])
   @@index([action, createdAt])
+}
+
+enum Currency {
+  silver
+  jade
+  bound_jade
+}
+
+/// TODO(GAME_SPEC 10/13): jade may move to the account level when Item Mall arrives (phase 7). Per character for now.
+model Wallet {
+  characterId String   @id @db.Uuid
+  silver      BigInt   @default(0)
+  jade        BigInt   @default(0)
+  boundJade   BigInt   @default(0)
+  updatedAt   DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+/// Every balance change (GAME_SPEC 3.2): who, how much, balance after, why, reference id.
+model CurrencyLedger {
+  id           String   @id @default(uuid()) @db.Uuid
+  characterId  String   @db.Uuid
+  currency     Currency
+  delta        BigInt
+  balanceAfter BigInt
+  reason       String
+  refId        String?
+  createdAt    DateTime @default(now())
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, createdAt])
+}
+
+enum ItemLocation {
+  bag
+  bank
+  equip
+  market
+  overflow
+}
+
+model ItemInstance {
+  id               String       @id @default(uuid()) @db.Uuid
+  ownerId          String       @db.Uuid
+  itemDefId        String
+  qty              Int          @default(1)
+  grade            String
+  enhance          Int          @default(0)
+  enhanceFailStack Int          @default(0)
+  bound            Boolean      @default(false)
+  options          Json?
+  craftedBy        String?
+  location         ItemLocation
+  /// Bag slot index when location = bag.
+  slot             Int?
+  /// Equipment slot (weapon, helmet, …) when location = equip.
+  equipSlot        String?
+  /// Overflow box items expire after 7 days (GAME_SPEC 3.8).
+  expiresAt        DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  owner Character @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, equipSlot])
+  @@index([ownerId, location])
+}
+
+/// Item movements in and out of a character (drops, sales, use, conversion), for audit and dupe hunting.
+model ItemLedger {
+  id             String   @id @default(uuid()) @db.Uuid
+  characterId    String   @db.Uuid
+  itemDefId      String
+  itemInstanceId String?  @db.Uuid
+  delta          Int
+  reason         String
+  refId          String?
+  createdAt      DateTime @default(now())
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, createdAt])
 }

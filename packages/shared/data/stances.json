@@ -1,0 +1,17 @@
+{
+  "switchCooldownMs": 10000,
+  "stances": [
+    { "id": "balanced", "name": { "th": "ปกติ", "en": "Balanced" }, "modifiers": {} },
+    {
+      "id": "offense",
+      "name": { "th": "ท่วงท่ารุก", "en": "Offensive Stance" },
+      "modifiers": { "atkPercent": 0.15, "defPercent": -0.15 }
+    },
+    {
+      "id": "defense",
+      "name": { "th": "ท่วงท่ารับ", "en": "Defensive Stance" },
+      "modifiers": { "defPercent": 0.2, "speedPercent": -0.15 }
+    },
+    { "id": "void", "name": { "th": "ท่วงท่าว่างเปล่า", "en": "Void Stance" }, "modifiers": { "reflect": 0.1 } }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "scripturePools": {
+    "path_all": [
+      "naga_wave_palm",
+      "naga_whirlpool",
+      "deva_heaven_canopy",
+      "deva_nine_lamps",
+      "yaksha_night_shadow",
+      "yaksha_gate_claw",
+      "gandharva_soul_lute",
+      "gandharva_cold_flute",
+      "asura_thousand_arms",
+      "asura_sky_fury",
+      "garuda_golden_wing",
+      "garuda_naga_slayer",
+      "kinnara_moon_dance",
+      "kinnara_seven_shadows",
+      "mahoraga_stone_scales",
+      "mahoraga_earth_venom"
+    ]
+  },
+  "tables": {
+    "wild_boar": {
+      "silver": { "chance": 0.8, "min": 3, "max": 8 },
+      "items": [
+        { "itemId": "boar_hide", "chance": 0.5, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.15, "min": 1, "max": 1 },
+        { "itemId": "padded_vest", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "boar_leather_cap", "chance": 0.02, "min": 1, "max": 1 },
+        { "itemId": "scripture:recruit_whirlwind", "chance": 0.01, "min": 1, "max": 1 }
+      ]
+    },
+    "bandit_scout": {
+      "silver": { "chance": 0.9, "min": 8, "max": 15 },
+      "items": [
+        { "itemId": "bandit_token", "chance": 0.5, "min": 1, "max": 1 },
+        { "itemId": "hp_potion_small", "chance": 0.2, "min": 1, "max": 2 },
+        { "itemId": "mp_potion_small", "chance": 0.1, "min": 1, "max": 1 },
+        { "itemId": "straw_sandals", "chance": 0.05, "min": 1, "max": 1 },
+        { "itemId": "bronze_jian", "chance": 0.02, "min": 1, "max": 1 },
+        { "itemId": "scripture:recruit_whirlwind", "chance": 0.02, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_wood", "chance": 0.01, "min": 1, "max": 1 }
+      ]
+    },
+    "grey_wolf": {
+      "silver": { "chance": 0.9, "min": 10, "max": 20 },
+      "items": [
+        { "itemId": "wolf_fang", "chance": 0.45, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.2, "min": 1, "max": 2 },
+        { "pool": "path_all", "chance": 0.02, "min": 1, "max": 1 },
+        { "itemId": "complete_scripture_set", "chance": 0.002, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_wood", "chance": 0.015, "min": 1, "max": 1 }
+      ]
+    },
+    "bandit_chief": {
+      "silver": { "chance": 1, "min": 100, "max": 150 },
+      "items": [
+        { "itemId": "promotion_token_wood", "chance": 1, "min": 1, "max": 1 },
+        { "itemId": "bronze_jian", "chance": 0.5, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.3, "min": 1, "max": 1 }
+      ]
+    }
+  }
+}

@@ -18,7 +18,8 @@
     "db:up": "docker compose up -d postgres redis",
     "db:migrate": "pnpm --filter @mk7/db migrate:dev",
     "db:deploy": "pnpm --filter @mk7/db migrate:deploy",
-    "map:build": "pnpm --filter @mk7/map-pipeline build-map"
+    "map:build": "pnpm --filter @mk7/map-pipeline build-map",
+    "loadtest": "pnpm --filter @mk7/loadtest loadtest"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

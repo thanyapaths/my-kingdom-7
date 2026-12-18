@@ -8,3 +8,4 @@ coverage/
 packages/db/src/generated/
 tools/map-pipeline/out/
 .DS_Store
+__pycache__/

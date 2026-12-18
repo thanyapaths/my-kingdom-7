@@ -1,0 +1,1270 @@
+[
+  {
+    "id": "recruit_basic_slash",
+    "name": {
+      "th": "ฟันพื้นฐาน",
+      "en": "Basic Slash"
+    },
+    "learn": "recruit",
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 3000,
+    "mpCost": 4,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5, 1.55, 1.6, 1.65]
+    },
+    "qiCostByLevel": [50, 80, 120, 170, 230, 300, 380, 470, 570, 800],
+    "enlightenedEffect": {
+      "stat": "bleed",
+      "value": 0.03,
+      "durationMs": 3000,
+      "target": "enemy"
+    },
+    "type": "active",
+    "school": null,
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "recruit_guard",
+    "name": {
+      "th": "ตั้งรับ",
+      "en": "Hold the Line"
+    },
+    "learn": "recruit",
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 12000,
+    "mpCost": 6,
+    "buffs": [
+      {
+        "stat": "damageTaken",
+        "value": -0.3,
+        "durationMs": 3000,
+        "target": "self"
+      }
+    ],
+    "qiCostByLevel": [50, 80, 120, 170, 230, 300, 380, 470, 570, 800],
+    "enlightenedEffect": {
+      "stat": "reflect",
+      "value": 0.1,
+      "durationMs": 3000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "recruit_forced_march",
+    "name": {
+      "th": "วิ่งเร่งทัพ",
+      "en": "Forced March"
+    },
+    "learn": "recruit",
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 20000,
+    "mpCost": 8,
+    "buffs": [
+      {
+        "stat": "speed",
+        "value": 0.3,
+        "durationMs": 5000,
+        "target": "self"
+      }
+    ],
+    "qiCostByLevel": [50, 80, 120, 170, 230, 300, 380, 470, 570, 800],
+    "enlightenedEffect": {
+      "stat": "evasion",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "recruit_bandage",
+    "name": {
+      "th": "พันแผล",
+      "en": "Field Dressing"
+    },
+    "learn": "recruit",
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 30000,
+    "mpCost": 0,
+    "heal": {
+      "hpPercentByLevel": [0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21, 0.22, 0.23, 0.24]
+    },
+    "requires": {
+      "outOfCombat": true
+    },
+    "qiCostByLevel": [50, 80, 120, 170, 230, 300, 380, 470, 570, 800],
+    "enlightenedEffect": {
+      "stat": "regen",
+      "value": 0.01,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "recruit_whirlwind",
+    "name": {
+      "th": "ฟันวงล้อมค่าย",
+      "en": "Camp Circle Sweep"
+    },
+    "learn": "scripture",
+    "target": "aoe_self",
+    "range": 0,
+    "radius": 3,
+    "cooldownMs": 7000,
+    "mpCost": 12,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [0.9, 0.956, 1.011, 1.067, 1.122, 1.178, 1.233, 1.289, 1.344, 1.4]
+    },
+    "qiCostByLevel": [50, 80, 120, 170, 230, 300, 380, 470, 570, 800],
+    "enlightenedEffect": {
+      "stat": "slow",
+      "value": 0.3,
+      "durationMs": 2000,
+      "target": "enemy"
+    },
+    "type": "active",
+    "school": null,
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "strategist_banner_drum",
+    "name": {
+      "th": "กลองศึกปลุกขวัญ",
+      "en": "War Drum of Resolve"
+    },
+    "school": "strategist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 20000,
+    "mpCost": 18,
+    "buffs": [
+      {
+        "stat": "atk",
+        "value": 0.15,
+        "durationMs": 10000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "strategist_pincer",
+    "name": {
+      "th": "ทัพคีมหนีบ",
+      "en": "Pincer Formation"
+    },
+    "school": "strategist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 6000,
+    "mpCost": 14,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [1.6, 1.689, 1.778, 1.867, 1.956, 2.044, 2.133, 2.222, 2.311, 2.4]
+    },
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "trialSignature": true,
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "strategist_feint",
+    "name": {
+      "th": "ตีออกตะวันออก",
+      "en": "Eastern Feint"
+    },
+    "school": "strategist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 9,
+    "cooldownMs": 10000,
+    "mpCost": 14,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.8, 0.856, 0.911, 0.967, 1.022, 1.078, 1.133, 1.189, 1.244, 1.3]
+    },
+    "buffs": [
+      {
+        "stat": "def",
+        "value": -0.25,
+        "durationMs": 6000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "mohist_repeater",
+    "name": {
+      "th": "กลไกยิงรัวสามดอก",
+      "en": "Triple Bolt Mechanism"
+    },
+    "school": "mohist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 10,
+    "cooldownMs": 5000,
+    "mpCost": 12,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [1.5, 1.589, 1.678, 1.767, 1.856, 1.944, 2.033, 2.122, 2.211, 2.3]
+    },
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "trialSignature": true,
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "mohist_bulwark",
+    "name": {
+      "th": "โล่ไม้ไผ่พันซี่",
+      "en": "Thousand-Rib Bamboo Bulwark"
+    },
+    "school": "mohist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 15000,
+    "mpCost": 14,
+    "buffs": [
+      {
+        "stat": "def",
+        "value": 0.3,
+        "durationMs": 6000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "mohist_caltrops",
+    "name": {
+      "th": "หนามเหล็กกระจาย",
+      "en": "Scattered Iron Caltrops"
+    },
+    "school": "mohist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "aoe_target",
+    "range": 8,
+    "radius": 3.5,
+    "cooldownMs": 12000,
+    "mpCost": 16,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [0.7, 0.744, 0.789, 0.833, 0.878, 0.922, 0.967, 1.011, 1.056, 1.1]
+    },
+    "buffs": [
+      {
+        "stat": "slow",
+        "value": 0.4,
+        "durationMs": 4000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "taoist_thunder_talisman",
+    "name": {
+      "th": "ยันต์อัสนีเก้าชั้น",
+      "en": "Ninefold Thunder Talisman"
+    },
+    "school": "taoist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 9,
+    "cooldownMs": 5000,
+    "mpCost": 16,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6]
+    },
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "trialSignature": true,
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "taoist_star_reading",
+    "name": {
+      "th": "ส่องดาวทำนายเคราะห์",
+      "en": "Star-Reading Omen"
+    },
+    "school": "taoist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 9,
+    "cooldownMs": 10000,
+    "mpCost": 14,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.8, 0.856, 0.911, 0.967, 1.022, 1.078, 1.133, 1.189, 1.244, 1.3]
+    },
+    "buffs": [
+      {
+        "stat": "def",
+        "value": -0.25,
+        "durationMs": 6000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "taoist_mist_step",
+    "name": {
+      "th": "ก้าวหมอกล่องลอย",
+      "en": "Drifting Mist Step"
+    },
+    "school": "taoist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 14000,
+    "mpCost": 10,
+    "buffs": [
+      {
+        "stat": "speed",
+        "value": 0.4,
+        "durationMs": 4000,
+        "target": "self"
+      },
+      {
+        "stat": "evasion",
+        "value": 15,
+        "durationMs": 4000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "confucian_rites_of_healing",
+    "name": {
+      "th": "พิธีรักษาเรือนกาย",
+      "en": "Rite of Mending"
+    },
+    "school": "confucian",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 8000,
+    "mpCost": 20,
+    "heal": {
+      "hpPercentByLevel": [0.2, 0.217, 0.233, 0.25, 0.267, 0.283, 0.3, 0.317, 0.333, 0.35]
+    },
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "trialSignature": true,
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "confucian_virtue_ward",
+    "name": {
+      "th": "ธรรมะคุ้มภัย",
+      "en": "Ward of Virtue"
+    },
+    "school": "confucian",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 15000,
+    "mpCost": 14,
+    "buffs": [
+      {
+        "stat": "def",
+        "value": 0.3,
+        "durationMs": 6000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "confucian_admonish",
+    "name": {
+      "th": "ฎีกาตักเตือน",
+      "en": "Memorial of Admonition"
+    },
+    "school": "confucian",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 9,
+    "cooldownMs": 5000,
+    "mpCost": 16,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6]
+    },
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "legalist_edict_of_iron",
+    "name": {
+      "th": "ประกาศิตเหล็ก",
+      "en": "Iron Edict"
+    },
+    "school": "legalist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 9,
+    "cooldownMs": 10000,
+    "mpCost": 14,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.8, 0.856, 0.911, 0.967, 1.022, 1.078, 1.133, 1.189, 1.244, 1.3]
+    },
+    "buffs": [
+      {
+        "stat": "def",
+        "value": -0.25,
+        "durationMs": 6000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "legalist_five_punishments",
+    "name": {
+      "th": "บทลงทัณฑ์ห้าประการ",
+      "en": "Five Punishments"
+    },
+    "school": "legalist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 9,
+    "cooldownMs": 5000,
+    "mpCost": 16,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6]
+    },
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "legalist_shackle",
+    "name": {
+      "th": "ตรวนบัญญัติ",
+      "en": "Statute Shackles"
+    },
+    "school": "legalist",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 7,
+    "cooldownMs": 15000,
+    "mpCost": 18,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.6, 0.644, 0.689, 0.733, 0.778, 0.822, 0.867, 0.911, 0.956, 1.0]
+    },
+    "buffs": [
+      {
+        "stat": "stun",
+        "value": 1,
+        "durationMs": 1500,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "trialSignature": true,
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "assassin_shadow_stab",
+    "name": {
+      "th": "แทงจากเงา",
+      "en": "Shadow Stab"
+    },
+    "school": "assassin",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 9000,
+    "mpCost": 18,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [2.2, 2.333, 2.467, 2.6, 2.733, 2.867, 3.0, 3.133, 3.267, 3.4]
+    },
+    "critBonus": 0.2,
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "trialSignature": true,
+    "type": "active",
+    "path": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "assassin_smoke_veil",
+    "name": {
+      "th": "ม่านควันพรางกาย",
+      "en": "Smoke Veil"
+    },
+    "school": "assassin",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 16000,
+    "mpCost": 12,
+    "buffs": [
+      {
+        "stat": "evasion",
+        "value": 25,
+        "durationMs": 5000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "assassin_vein_cut",
+    "name": {
+      "th": "ตัดเส้นชีพจร",
+      "en": "Vein Cut"
+    },
+    "school": "assassin",
+    "learn": "school",
+    "qiCostByLevel": [0, 120, 180, 250, 330, 420, 520, 640, 780, 1000],
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 8000,
+    "mpCost": 12,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [1.0, 1.056, 1.111, 1.167, 1.222, 1.278, 1.333, 1.389, 1.444, 1.5]
+    },
+    "buffs": [
+      {
+        "stat": "bleed",
+        "value": 0.04,
+        "durationMs": 5000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "atk",
+      "value": 0.05,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "path": null,
+    "era": null
+  },
+  {
+    "id": "deva_heaven_canopy",
+    "name": {
+      "th": "ฉัตรแสงสวรรค์คุ้มกาย",
+      "en": "Heavenly Canopy of Light"
+    },
+    "path": "deva",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 18000,
+    "mpCost": 30,
+    "buffs": [
+      {
+        "stat": "damageTaken",
+        "value": -0.4,
+        "durationMs": 5000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "deva_nine_lamps",
+    "name": {
+      "th": "ประทีปเก้าชั้นฟ้า",
+      "en": "Lamps of the Nine Heavens"
+    },
+    "path": "deva",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 12000,
+    "mpCost": 35,
+    "heal": {
+      "hpPercentByLevel": [0.25, 0.272, 0.294, 0.317, 0.339, 0.361, 0.383, 0.406, 0.428, 0.45]
+    },
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "naga_wave_palm",
+    "name": {
+      "th": "ฝ่ามือคลื่นนาคเก้าระลอก",
+      "en": "Ninefold Naga Wave Palm"
+    },
+    "path": "naga",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "aoe_cone",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 8000,
+    "mpCost": 30,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.2, 1.3, 1.4, 1.5, 1.6, 1.75, 1.9, 2.05, 2.2, 2.5]
+    },
+    "era": "han",
+    "enlightenedEffect": {
+      "stat": "slow",
+      "value": 0.3,
+      "durationMs": 2000,
+      "target": "enemy"
+    },
+    "type": "active",
+    "school": null,
+    "buffs": []
+  },
+  {
+    "id": "naga_whirlpool",
+    "name": {
+      "th": "วังวนสมุทรกลืนทัพ",
+      "en": "Army-Swallowing Whirlpool"
+    },
+    "path": "naga",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "aoe_self",
+    "range": 0,
+    "radius": 5,
+    "cooldownMs": 14000,
+    "mpCost": 40,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0]
+    },
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "yaksha_night_shadow",
+    "name": {
+      "th": "เงาราตรีพันก้าว",
+      "en": "Thousand-Step Night Shadow"
+    },
+    "path": "yaksha",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 9000,
+    "mpCost": 28,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [2.0, 2.133, 2.267, 2.4, 2.533, 2.667, 2.8, 2.933, 3.067, 3.2]
+    },
+    "critBonus": 0.15,
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "yaksha_gate_claw",
+    "name": {
+      "th": "กรงเล็บยักษ์เฝ้าประตู",
+      "en": "Gate-Guardian Claw"
+    },
+    "path": "yaksha",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 6000,
+    "mpCost": 20,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4]
+    },
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "gandharva_soul_lute",
+    "name": {
+      "th": "พิณสะกดวิญญาณ",
+      "en": "Soul-Binding Lute"
+    },
+    "path": "gandharva",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "aoe_self",
+    "range": 0,
+    "radius": 6,
+    "cooldownMs": 15000,
+    "mpCost": 35,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.8, 0.867, 0.933, 1.0, 1.067, 1.133, 1.2, 1.267, 1.333, 1.4]
+    },
+    "buffs": [
+      {
+        "stat": "atk",
+        "value": -0.2,
+        "durationMs": 6000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "gandharva_cold_flute",
+    "name": {
+      "th": "ขลุ่ยเรียกลมหนาว",
+      "en": "Flute of the Cold Wind"
+    },
+    "path": "gandharva",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "aoe_target",
+    "range": 9,
+    "radius": 4,
+    "cooldownMs": 12000,
+    "mpCost": 30,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.9, 0.967, 1.033, 1.1, 1.167, 1.233, 1.3, 1.367, 1.433, 1.5]
+    },
+    "buffs": [
+      {
+        "stat": "slow",
+        "value": 0.4,
+        "durationMs": 4000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "asura_thousand_arms",
+    "name": {
+      "th": "ร่างพันกรอสุรา",
+      "en": "Thousand-Armed Asura Form"
+    },
+    "path": "asura",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 25000,
+    "mpCost": 30,
+    "buffs": [
+      {
+        "stat": "atk",
+        "value": 0.3,
+        "durationMs": 8000,
+        "target": "self"
+      },
+      {
+        "stat": "damageTaken",
+        "value": 0.1,
+        "durationMs": 8000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "asura_sky_fury",
+    "name": {
+      "th": "โทสะเผาฟ้า",
+      "en": "Sky-Burning Fury"
+    },
+    "path": "asura",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "aoe_self",
+    "range": 0,
+    "radius": 5,
+    "cooldownMs": 14000,
+    "mpCost": 40,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0]
+    },
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "garuda_golden_wing",
+    "name": {
+      "th": "ปีกทองฉีกเมฆา",
+      "en": "Cloud-Rending Golden Wing"
+    },
+    "path": "garuda",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "enemy",
+    "range": 6,
+    "cooldownMs": 7000,
+    "mpCost": 24,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [1.6, 1.711, 1.822, 1.933, 2.044, 2.156, 2.267, 2.378, 2.489, 2.6]
+    },
+    "ignoreDefPercent": 0.3,
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "garuda_naga_slayer",
+    "name": {
+      "th": "กรงเล็บพิฆาตนาค",
+      "en": "Naga-Slayer Talon"
+    },
+    "path": "garuda",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "enemy",
+    "range": 0,
+    "cooldownMs": 9000,
+    "mpCost": 28,
+    "damage": {
+      "kind": "weapon",
+      "multiplierByLevel": [2.0, 2.133, 2.267, 2.4, 2.533, 2.667, 2.8, 2.933, 3.067, 3.2]
+    },
+    "critBonus": 0.15,
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null,
+    "buffs": []
+  },
+  {
+    "id": "kinnara_moon_dance",
+    "name": {
+      "th": "ระบำจันทร์หลอกตา",
+      "en": "Moonlit Illusion Dance"
+    },
+    "path": "kinnara",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "aoe_target",
+    "range": 8,
+    "radius": 3,
+    "cooldownMs": 16000,
+    "mpCost": 32,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [0.7, 0.756, 0.811, 0.867, 0.922, 0.978, 1.033, 1.089, 1.144, 1.2]
+    },
+    "buffs": [
+      {
+        "stat": "stun",
+        "value": 1,
+        "durationMs": 1500,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "kinnara_seven_shadows",
+    "name": {
+      "th": "เงาร่ายรำเจ็ดร่าง",
+      "en": "Seven Dancing Shadows"
+    },
+    "path": "kinnara",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 16000,
+    "mpCost": 24,
+    "buffs": [
+      {
+        "stat": "evasion",
+        "value": 30,
+        "durationMs": 5000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "mahoraga_stone_scales",
+    "name": {
+      "th": "เกล็ดหินพันชั้น",
+      "en": "Thousand-Layer Stone Scales"
+    },
+    "path": "mahoraga",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "self",
+    "range": 0,
+    "cooldownMs": 16000,
+    "mpCost": 24,
+    "buffs": [
+      {
+        "stat": "def",
+        "value": 0.4,
+        "durationMs": 8000,
+        "target": "self"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "mahoraga_earth_venom",
+    "name": {
+      "th": "พิษงูดินกัดกระดูก",
+      "en": "Bone-Gnawing Earth Venom"
+    },
+    "path": "mahoraga",
+    "learn": "scripture",
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 20,
+    "target": "enemy",
+    "range": 6,
+    "cooldownMs": 9000,
+    "mpCost": 22,
+    "damage": {
+      "kind": "magic",
+      "multiplierByLevel": [1.0, 1.067, 1.133, 1.2, 1.267, 1.333, 1.4, 1.467, 1.533, 1.6]
+    },
+    "buffs": [
+      {
+        "stat": "bleed",
+        "value": 0.05,
+        "durationMs": 6000,
+        "target": "enemy"
+      }
+    ],
+    "enlightenedEffect": {
+      "stat": "crit",
+      "value": 10,
+      "durationMs": 5000,
+      "target": "self"
+    },
+    "type": "active",
+    "school": null,
+    "era": null
+  },
+  {
+    "id": "celestial_pageant",
+    "name": {
+      "th": "มหรสพสวรรค์",
+      "en": "Celestial Pageant"
+    },
+    "learn": "secret",
+    "target": "aoe_self",
+    "range": 0,
+    "radius": 8,
+    "cooldownMs": 60000,
+    "mpCost": 60,
+    "buffs": [
+      {
+        "stat": "stun",
+        "value": 1,
+        "durationMs": 2000,
+        "target": "enemy"
+      }
+    ],
+    "qiCostByLevel": [150, 220, 300, 400, 520, 660, 820, 1000, 1200, 1600],
+    "levelReq": 60,
+    "type": "active",
+    "school": null,
+    "path": null,
+    "era": null
+  }
+]

@@ -1,10 +1,39 @@
 [
   {
     "id": "test_plain",
-    "name": { "th": "ลานทดสอบ", "en": "Test Plain" },
+    "name": {
+      "th": "ลานทดสอบ",
+      "en": "Test Plain"
+    },
     "regionId": null,
     "navgrid": "zones/test_plain.navgrid.json",
     "meta": "zones/test_plain.meta.json",
-    "scene": "assets/zones/test_plain.glb"
+    "scene": "assets/zones/test_plain.glb",
+    "kind": "zone"
+  },
+  {
+    "id": "changan_outskirts",
+    "name": {
+      "th": "ชานเมืองฉางอาน",
+      "en": "Chang'an Outskirts"
+    },
+    "regionId": "yongzhou",
+    "kind": "zone",
+    "navgrid": "zones/changan_outskirts.navgrid.json",
+    "meta": "zones/changan_outskirts.meta.json",
+    "scene": "assets/zones/changan_outskirts.glb"
+  },
+  {
+    "id": "graduation_camp",
+    "name": {
+      "th": "ค่ายโจรป่า (ศึกจบการฝึก)",
+      "en": "Bandit Camp (Graduation Battle)"
+    },
+    "regionId": "yongzhou",
+    "kind": "instance",
+    "navgrid": "zones/graduation_camp.navgrid.json",
+    "meta": "zones/graduation_camp.meta.json",
+    "scene": "assets/zones/graduation_camp.glb",
+    "returnZoneId": "changan_outskirts"
   }
 ]

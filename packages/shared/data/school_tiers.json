@@ -1,0 +1,22 @@
+{
+  "tiers": [
+    { "tier": 0, "name": { "th": "ทหารฝึกหัด", "en": "Recruit" }, "levelReq": 1, "fee": 0 },
+    { "tier": 1, "name": { "th": "ศิษย์", "en": "Disciple" }, "levelReq": 10, "fee": 0 },
+    {
+      "tier": 2,
+      "name": { "th": "ศิษย์เอก", "en": "Senior Disciple" },
+      "levelReq": 40,
+      "fee": 5000,
+      "trialQuestId": "tier2_trial"
+    },
+    {
+      "tier": 3,
+      "name": { "th": "ปรมาจารย์", "en": "Grandmaster" },
+      "levelReq": 80,
+      "fee": 50000,
+      "trialQuestId": "tier3_trial"
+    }
+  ],
+  "rankOnJoin": 9,
+  "freeStatResetsOnJoin": 1
+}

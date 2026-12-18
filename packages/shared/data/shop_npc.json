@@ -1,0 +1,15 @@
+{
+  "camp_merchant": {
+    "unlockQuestId": "tut_03",
+    "items": [
+      { "itemId": "hp_potion_small", "price": 10 },
+      { "itemId": "mp_potion_small", "price": 12 },
+      { "itemId": "wooden_sword", "price": 20 },
+      { "itemId": "training_spear", "price": 20 },
+      { "itemId": "training_crossbow", "price": 20 },
+      { "itemId": "paper_fan", "price": 20 },
+      { "itemId": "padded_vest", "price": 15 },
+      { "itemId": "straw_sandals", "price": 8 }
+    ]
+  }
+}

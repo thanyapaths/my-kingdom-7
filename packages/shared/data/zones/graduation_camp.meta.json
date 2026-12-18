@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "zoneId": "graduation_camp",
+  "bounds": {
+    "minX": -22,
+    "minZ": -22,
+    "maxX": 22,
+    "maxZ": 22
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_entry",
+      "x": 0,
+      "z": 16,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [],
+  "areas": []
+}

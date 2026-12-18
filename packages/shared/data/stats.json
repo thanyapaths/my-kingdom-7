@@ -1,0 +1,19 @@
+{
+  "derived": {
+    "hp": { "base": 80, "vit": 15, "level": 12 },
+    "mp": { "base": 40, "spi": 8, "int": 4, "level": 4 },
+    "atk": { "base": 8, "str": 2, "agi": 0.5, "level": 1.5 },
+    "matk": { "base": 8, "int": 2.2, "spi": 0.5, "level": 1.5 },
+    "def": { "base": 2, "vit": 1, "str": 0.3, "level": 1 },
+    "mdef": { "base": 2, "spi": 1, "int": 0.3, "level": 1 },
+    "hit": { "base": 90, "agi": 0.5 },
+    "eva": { "base": 0, "agi": 0.4 },
+    "crit": { "base": 5, "agi": 0.15 }
+  },
+  "speed": { "agiBonusPerPoint": 0.002, "maxBonus": 0.3 },
+  "hitChance": { "min": 50, "max": 100 },
+  "critDamage": 1.5,
+  "regen": { "outOfCombatAfterMs": 5000, "hpPercentPerSecond": 0.02, "mpPercentPerSecond": 0.03 },
+  "damageVariance": [0.95, 1.05],
+  "defMitigation": 0.5
+}

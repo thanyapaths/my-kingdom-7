@@ -26,9 +26,3 @@ export function prismaJoinRepo(prisma: PrismaClient): JoinRepo {
     },
   };
 }
-
-export function prismaSavePosition(prisma: PrismaClient) {
-  return async (characterId: string, pos: { x: number; z: number; facing: number; zoneId: string }) => {
-    await prisma.character.update({ where: { id: characterId }, data: pos });
-  };
-}

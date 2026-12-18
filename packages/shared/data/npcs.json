@@ -1,0 +1,57 @@
+[
+  {
+    "id": "drill_instructor",
+    "name": { "th": "ครูฝึกจางเหลียง", "en": "Drill Instructor Zhang" },
+    "role": "instructor",
+    "model": "officer"
+  },
+  {
+    "id": "camp_merchant",
+    "name": { "th": "พ่อค้าเสบียงค่าย", "en": "Camp Quartermaster" },
+    "role": "shop",
+    "shopId": "camp_merchant",
+    "model": "merchant"
+  },
+  {
+    "id": "master_strategist",
+    "name": { "th": "อาจารย์สำนักพิชัยสงคราม", "en": "Master of Strategy" },
+    "role": "school_master",
+    "schoolId": "strategist",
+    "model": "master"
+  },
+  {
+    "id": "master_mohist",
+    "name": { "th": "อาจารย์สำนักม่อจื๊อ", "en": "Mohist Master" },
+    "role": "school_master",
+    "schoolId": "mohist",
+    "model": "master"
+  },
+  {
+    "id": "master_taoist",
+    "name": { "th": "อาจารย์สำนักเต๋า", "en": "Taoist Master" },
+    "role": "school_master",
+    "schoolId": "taoist",
+    "model": "master"
+  },
+  {
+    "id": "master_confucian",
+    "name": { "th": "อาจารย์สำนักขงจื๊อ", "en": "Confucian Master" },
+    "role": "school_master",
+    "schoolId": "confucian",
+    "model": "master"
+  },
+  {
+    "id": "master_legalist",
+    "name": { "th": "อาจารย์สำนักนิติธรรม", "en": "Legalist Master" },
+    "role": "school_master",
+    "schoolId": "legalist",
+    "model": "master"
+  },
+  {
+    "id": "master_assassin",
+    "name": { "th": "อาจารย์มือสังหาร", "en": "Assassin Master" },
+    "role": "school_master",
+    "schoolId": "assassin",
+    "model": "master"
+  }
+]

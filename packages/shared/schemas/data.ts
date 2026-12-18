@@ -79,6 +79,34 @@ export const GameConfigFile = z.object({
     persistIntervalSeconds: z.number().int().positive(),
   }),
   movement: z.object({ walkSpeed: z.number().positive(), speedTolerance: z.number().min(1) }),
+  combat: z.object({
+    wakeRadius: z.number(),
+    aoiRadius: z.number(),
+    aoiUpdateMs: z.number().int(),
+    spatialCellSize: z.number(),
+    lootEligibilityDamageShare: z.number(),
+    partyLootRadius: z.number(),
+    respawnMs: z.number().int(),
+    respawnHpPercent: z.number(),
+    inCombatMs: z.number().int(),
+    pathMaxExpansions: z.number().int(),
+    /** Total A* node expansions allowed per tick across all requests (time-slices pathfinding). */
+    pathExpansionsPerTick: z.number().int(),
+    pathMaxDistance: z.number(),
+    meleeRangeTolerance: z.number(),
+    monsterWanderIntervalMs: z.tuple([z.number(), z.number()]),
+  }),
+  inventory: z.object({
+    bagSize: z.number().int(),
+    overflowMax: z.number().int(),
+    overflowDays: z.number().int(),
+  }),
+  progress: z.object({
+    qiPerMonsterLevel: z.number(),
+    enlightenmentBaseChance: z.number(),
+    enlightenmentPerSpi: z.number(),
+    enlightenmentMaxChance: z.number(),
+  }),
 });
 export type GameConfigFile = z.infer<typeof GameConfigFile>;
 
@@ -86,6 +114,9 @@ export const MapDef = z.object({
   id: z.string().min(1),
   name: LocalizedText,
   regionId: z.string().nullable(),
+  /** zone = shared open-world room; instance = one room per player/party (e.g. the graduation battle). */
+  kind: z.enum(["zone", "instance"]),
+  returnZoneId: z.string().optional(),
   navgrid: z.string(),
   meta: z.string(),
   scene: z.string(),
@@ -126,5 +157,7 @@ export const ZoneMetaFile = z.object({
   spawnPoints: z.array(Vec2.extend({ id: z.string(), facing: z.number().default(0) })),
   npcs: z.array(Vec2.extend({ id: z.string(), npcId: z.string() })),
   portals: z.array(Vec2.extend({ id: z.string(), targetZoneId: z.string(), radius: z.number().positive() })),
+  /** Named circular areas (e.g. the school trial ground). */
+  areas: z.array(Vec2.extend({ id: z.string(), radius: z.number().positive() })).default([]),
 });
 export type ZoneMetaFile = z.infer<typeof ZoneMetaFile>;

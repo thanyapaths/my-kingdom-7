@@ -105,6 +105,9 @@ importers:
       '@mk7/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      ioredis:
+        specifier: ^6.2.0
+        version: 6.2.0
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -143,6 +146,18 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  tools/loadtest:
+    dependencies:
+      '@colyseus/sdk':
+        specifier: ^0.18.10
+        version: 0.18.10(@colyseus/core@0.18.30)(typescript@6.0.3)(zod@4.6.7)
+      '@mk7/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@mk7/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
 
   tools/map-pipeline:
     dependencies:

@@ -69,6 +69,7 @@ describe("buildZone", () => {
     const r = await buildZone("t", sampleDoc(), io);
     expect(r.meta.spawnPoints).toEqual([{ id: "spawn_a", x: 0, z: -3, facing: 0 }]);
     expect(r.meta.portals).toEqual([{ id: "portal_x", x: 4, z: -4, targetZoneId: "elsewhere", radius: 3 }]);
+    expect(r.meta.areas).toEqual([]);
     const client = await io.readBinary(r.clientGlb);
     const names = client
       .getRoot()

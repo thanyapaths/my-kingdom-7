@@ -7,14 +7,14 @@ import type { NavFlagName } from "@mk7/shared";
  *  mk7_nav    = "walkable" | "block"     ground the player can stand on / footprint that blocks movement
  *  mk7_area   = water | wall_top | pvp | safe_zone | gate   area flag painted onto the navgrid
  *  mk7_helper = true                      server-only helper geometry, stripped from the client .glb
- *  mk7_marker = "spawn" | "npc" | "portal"   empties that become zone meta (spawn points, NPCs, warp gates)
+ *  mk7_marker = "spawn" | "npc" | "portal" | "area"   empties that become zone meta (spawn points, NPCs, warp gates, named areas)
  *    mk7_npc_id, mk7_target_zone, mk7_radius  extra fields for npc / portal markers
  */
 export interface NodeExtras {
   mk7_nav?: "walkable" | "block";
   mk7_area?: Exclude<NavFlagName, "walkable">;
   mk7_helper?: boolean;
-  mk7_marker?: "spawn" | "npc" | "portal";
+  mk7_marker?: "spawn" | "npc" | "portal" | "area";
   mk7_npc_id?: string;
   mk7_target_zone?: string;
   mk7_radius?: number;

@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import {
+  campReward,
+  enlightenmentChance,
+  grantDailyBotTime,
+  meridianBonuses,
+  meridianPointCost,
+  qiFromKill,
+  serverDay,
+  skillQiCost,
+} from "../formulas/progression.ts";
+import { seededRng } from "../formulas/rng.ts";
+import { gameData } from "../gameData.ts";
+
+const H = 3_600_000;
+
+describe("qi and skills (GAME_SPEC 4.4)", () => {
+  it("qi = monsterLevel × qiRate × multiplier", () => {
+    expect(qiFromKill(10, 2, 1)).toBe(20);
+    expect(qiFromKill(10, 2, 0.8)).toBe(16);
+  });
+  it("skill qi cost per level, none beyond 10", () => {
+    const def = gameData().skillById.get("recruit_basic_slash")!;
+    expect(skillQiCost(def, 0)).toBe(def.qiCostByLevel[0]);
+    expect(skillQiCost(def, 9)).toBe(def.qiCostByLevel[9]);
+    expect(skillQiCost(def, 10)).toBeNull();
+  });
+  it("enlightenment 5% + SPI, capped", () => {
+    expect(enlightenmentChance(0, 0.05, 0.001, 0.25)).toBeCloseTo(0.05);
+    expect(enlightenmentChance(100, 0.05, 0.001, 0.25)).toBeCloseTo(0.15);
+    expect(enlightenmentChance(10_000, 0.05, 0.001, 0.25)).toBe(0.25);
+  });
+});
+
+describe("meridians", () => {
+  const cfg = gameData().meridians;
+  it("cost rises per point and per meridian; level gated", () => {
+    expect(meridianPointCost(cfg, 0, 0, 1)).toBe(100);
+    expect(meridianPointCost(cfg, 1, 0, 1)).toBeNull(); // needs Lv 5
+    expect(meridianPointCost(cfg, 1, 0, 5)).toBe(110);
+    expect(meridianPointCost(cfg, 0, 5, 99)).toBeNull(); // full
+  });
+  it("complete meridians add their line bonus", () => {
+    const first = cfg.meridians[0]!;
+    const b = meridianBonuses(cfg, new Map([[first.id, 5]]));
+    for (const [k, v] of Object.entries(first.perPoint)) expect(b.perPoint[k]).toBe(v * 5);
+    expect(b.line).toEqual(first.lineBonus);
+    expect(meridianBonuses(cfg, new Map([[first.id, 4]])).line).toEqual({});
+  });
+});
+
+describe("offline camp (GAME_SPEC 3.4)", () => {
+  const { camp, config } = gameData();
+  const t0 = Date.UTC(2026, 0, 1);
+  it("is computed from server timestamps only", () => {
+    const a = campReward(camp, config.exp, 10, 0, t0, t0 + 2 * H, seededRng(1));
+    const b = campReward(camp, config.exp, 10, 0, t0, t0 + 2 * H, seededRng(1));
+    expect(a).toEqual(b);
+    expect(a.elapsedSeconds).toBe(7200);
+    expect(a.exp).toBeGreaterThan(0);
+  });
+  it("caps at 12 hours", () => {
+    const twelve = campReward(camp, config.exp, 10, 0, t0, t0 + 12 * H, seededRng(1));
+    const week = campReward(camp, config.exp, 10, 0, t0, t0 + 24 * 7 * H, seededRng(1));
+    expect(week.elapsedSeconds).toBe(12 * 3600);
+    expect(week.exp).toBe(twelve.exp);
+    expect(week.qi).toBe(twelve.qi);
+  });
+  it("efficiency 0.5 and camp tier multiply the reward", () => {
+    const r = campReward(camp, config.exp, 10, 0, t0, t0 + H, seededRng(1));
+    expect(r.qi).toBe(Math.floor(10 * camp.qiPerHourPerLevel * 1 * 0.5));
+    const r2 = campReward(camp, config.exp, 10, 2, t0, t0 + H, seededRng(1));
+    expect(r2.qi).toBe(Math.floor(10 * camp.qiPerHourPerLevel * camp.tierMultipliers[2]! * 0.5));
+  });
+  it("a logout time in the future gives nothing", () => {
+    const r = campReward(camp, config.exp, 10, 0, t0 + H, t0, seededRng(1));
+    expect(r).toMatchObject({ elapsedSeconds: 0, exp: 0, qi: 0, silver: 0, items: [] });
+  });
+});
+
+describe("imperial tokens (GAME_SPEC 3.3)", () => {
+  const bot = gameData().bot;
+  it("uses the server timezone for the day boundary", () => {
+    // 2026-01-01 18:00 UTC = 2026-01-02 01:00 in Bangkok
+    expect(serverDay(Date.UTC(2026, 0, 1, 18), "Asia/Bangkok")).toBe("2026-01-02");
+  });
+  it("grants 4 h per day and stores at most 12 h", () => {
+    const now = Date.UTC(2026, 0, 10, 5);
+    const first = grantDailyBotTime(bot, 0, null, now);
+    expect(first.storedSeconds).toBe(4 * 3600);
+    expect(grantDailyBotTime(bot, first.storedSeconds, first.lastGrantDay, now).grantedSeconds).toBe(0);
+    const later = grantDailyBotTime(bot, 4 * 3600, first.lastGrantDay, now + 10 * 24 * H);
+    expect(later.storedSeconds).toBe(12 * 3600);
+  });
+  it("never takes away time bought above the cap", () => {
+    expect(grantDailyBotTime(bot, 13 * 3600, "2026-01-01", Date.UTC(2026, 0, 5)).storedSeconds).toBe(
+      13 * 3600,
+    );
+  });
+});

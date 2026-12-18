@@ -1,0 +1,21 @@
+{
+  "changan_outskirts": [
+    { "id": "boar_meadow", "monsterId": "wild_boar", "x": -32, "z": 18, "radius": 11, "count": 10 },
+    { "id": "bandit_woods", "monsterId": "bandit_scout", "x": -26, "z": -30, "radius": 11, "count": 8 },
+    { "id": "wolf_hollow", "monsterId": "grey_wolf", "x": 30, "z": -34, "radius": 11, "count": 7 },
+    {
+      "id": "trial_dummies",
+      "monsterId": "training_dummy",
+      "x": 41,
+      "z": 26,
+      "radius": 4,
+      "count": 4,
+      "fixed": true
+    }
+  ],
+  "graduation_camp": [
+    { "id": "chief", "monsterId": "bandit_chief", "x": 0, "z": -10, "radius": 1, "count": 1, "fixed": true },
+    { "id": "guards", "monsterId": "bandit_scout", "x": 0, "z": -6, "radius": 5, "count": 4 }
+  ],
+  "test_plain": [{ "id": "test_boars", "monsterId": "wild_boar", "x": 12, "z": 12, "radius": 6, "count": 4 }]
+}

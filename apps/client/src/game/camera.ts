@@ -17,6 +17,9 @@ export class IsoCamera {
   private zoomIndex = CAMERA.defaultZoom;
   private targetAlpha: number;
   private targetRadius: number;
+  private alpha: number;
+  private beta: number;
+  private radius: number;
   rotationEnabled = localStorage.getItem("mk7.rotateCamera") !== "false";
 
   constructor(scene: Scene) {
@@ -25,6 +28,9 @@ export class IsoCamera {
     // so screen-right is +x and screen-up is -z.
     this.targetAlpha = Math.PI / 2;
     this.targetRadius = CAMERA.zoomLevels[this.zoomIndex] ?? 22;
+    this.alpha = this.targetAlpha;
+    this.beta = beta;
+    this.radius = this.targetRadius;
     this.camera = new ArcRotateCamera(
       "iso",
       this.targetAlpha,
@@ -62,8 +68,15 @@ export class IsoCamera {
 
   update(dtSeconds: number, follow: Vector3) {
     const k = 1 - Math.exp(-CAMERA.followSharpness * dtSeconds);
-    this.camera.target = Vector3.Lerp(this.camera.target, follow, k);
-    this.camera.alpha = Lerp(this.camera.alpha, this.targetAlpha, k);
-    this.camera.radius = Lerp(this.camera.radius, this.targetRadius, k);
+    // Assigning `camera.target` makes ArcRotateCamera re-derive alpha/beta/radius from its stale position,
+    // which tilts the view a little more every frame the target moves north/south. Move the target vector in
+    // place and keep our own angles authoritative.
+    const target = this.camera.target;
+    target.copyFrom(Vector3.Lerp(target, follow, k));
+    this.alpha = Lerp(this.alpha, this.targetAlpha, k);
+    this.radius = Lerp(this.radius, this.targetRadius, k);
+    this.camera.alpha = this.alpha;
+    this.camera.beta = this.beta;
+    this.camera.radius = this.radius;
   }
 }

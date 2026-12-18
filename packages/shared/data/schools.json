@@ -1,0 +1,56 @@
+[
+  {
+    "id": "strategist",
+    "name": { "th": "สำนักพิชัยสงคราม", "en": "School of Strategy" },
+    "role": { "th": "ถือทหารเยอะ บัฟกองทัพ", "en": "Large armies, army buffs" },
+    "masterNpcId": "master_strategist",
+    "starterWeapon": "training_spear",
+    "basicSkills": ["strategist_banner_drum", "strategist_pincer", "strategist_feint"],
+    "statHint": ["str", "int"]
+  },
+  {
+    "id": "mohist",
+    "name": { "th": "สำนักม่อจื๊อ", "en": "Mohist School" },
+    "role": { "th": "วิศวกร อาวุธล้อมเมือง ซ่อมกำแพง", "en": "Engineers, siege weapons, wall repair" },
+    "masterNpcId": "master_mohist",
+    "starterWeapon": "training_crossbow",
+    "basicSkills": ["mohist_repeater", "mohist_bulwark", "mohist_caltrops"],
+    "statHint": ["agi", "int"]
+  },
+  {
+    "id": "taoist",
+    "name": { "th": "สำนักเต๋า", "en": "Taoist School" },
+    "role": { "th": "เวท ดีบัฟ อ่านดวงดาว", "en": "Magic, debuffs, star reading" },
+    "masterNpcId": "master_taoist",
+    "starterWeapon": "paper_fan",
+    "basicSkills": ["taoist_thunder_talisman", "taoist_star_reading", "taoist_mist_step"],
+    "statHint": ["int", "spi"]
+  },
+  {
+    "id": "confucian",
+    "name": { "th": "สำนักขงจื๊อ", "en": "Confucian School" },
+    "role": { "th": "ฮีล บัฟ โบนัสงานราชสำนัก", "en": "Healing, buffs, court bonuses" },
+    "masterNpcId": "master_confucian",
+    "starterWeapon": "paper_fan",
+    "basicSkills": ["confucian_rites_of_healing", "confucian_virtue_ward", "confucian_admonish"],
+    "statHint": ["spi", "vit"]
+  },
+  {
+    "id": "legalist",
+    "name": { "th": "สำนักนิติธรรม", "en": "Legalist School" },
+    "role": { "th": "ดีบัฟ โบนัสปกครองเมือง", "en": "Debuffs, city governance bonuses" },
+    "masterNpcId": "master_legalist",
+    "starterWeapon": "paper_fan",
+    "basicSkills": ["legalist_edict_of_iron", "legalist_five_punishments", "legalist_shackle"],
+    "statHint": ["int", "vit"]
+  },
+  {
+    "id": "assassin",
+    "name": { "th": "มือสังหาร", "en": "Assassins" },
+    "role": { "th": "ดาเมจเดี่ยวสูง ลอบสังหารแม่ทัพ", "en": "High single-target damage" },
+    "masterNpcId": "master_assassin",
+    "starterWeapon": "wooden_sword",
+    "basicSkills": ["assassin_shadow_stab", "assassin_smoke_veil", "assassin_vein_cut"],
+    "statHint": ["agi", "str"]
+  }
+]

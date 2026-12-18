@@ -1,9 +1,28 @@
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
-import { CharacterIdParam, CreateCharacterBody, type CharacterSummary } from "@mk7/shared";
+import { CharacterIdParam, CreateCharacterBody, ZoneMetaFile, type CharacterSummary } from "@mk7/shared";
 import type { Character } from "@mk7/db";
 import { requireAuth } from "../auth/guard.ts";
 import { HttpError, parse } from "../http.ts";
 import { audit } from "../audit.ts";
+
+const dataDir = new URL("../../../../packages/shared/data/", import.meta.url);
+const spawnCache = new Map<string, { x: number; z: number }>();
+
+/** New characters appear at the starting zone's first spawn point (the recruit camp), from the generated meta. */
+async function spawnPoint(metaPath: string): Promise<{ x: number; z: number }> {
+  let p = spawnCache.get(metaPath);
+  if (!p) {
+    const meta = ZoneMetaFile.parse(
+      JSON.parse(await readFile(fileURLToPath(new URL(metaPath, dataDir)), "utf8")),
+    );
+    const sp = meta.spawnPoints[0];
+    p = { x: sp?.x ?? 0, z: sp?.z ?? 0 };
+    spawnCache.set(metaPath, p);
+  }
+  return p;
+}
 
 function summary(c: Character): CharacterSummary {
   return {
@@ -35,6 +54,7 @@ export async function characterRoutes(app: FastifyInstance) {
     const accountId = req.auth!.accountId;
     const zone = data.maps.find((m) => m.id === cfg.startingZoneId);
     if (!zone) throw new Error(`starting zone ${cfg.startingZoneId} missing from maps.json`);
+    const spawn = await spawnPoint(zone.meta);
     try {
       const created = await prisma.$transaction(async (tx) => {
         // Lock the account row so concurrent creates cannot exceed the per-server limit.
@@ -51,8 +71,8 @@ export async function characterRoutes(app: FastifyInstance) {
             schoolTier: 0,
             stats: cfg.startingStats,
             zoneId: zone.id,
-            x: 0,
-            z: 0,
+            x: spawn.x,
+            z: spawn.z,
           },
         });
         await audit(tx, {

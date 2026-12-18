@@ -112,6 +112,7 @@ export async function buildZone(zoneId: string, source: Document, io: NodeIO): P
     spawnPoints: [],
     npcs: [],
     portals: [],
+    areas: [],
   };
   for (const n of nodes) {
     const e = extrasOf(n);
@@ -129,6 +130,8 @@ export async function buildZone(zoneId: string, source: Document, io: NodeIO): P
     } else if (e.mk7_marker === "portal") {
       if (!e.mk7_target_zone) throw new Error(`zone ${zoneId}: portal ${id} has no mk7_target_zone`);
       meta.portals.push({ id, x: r(x), z: r(z), targetZoneId: e.mk7_target_zone, radius: e.mk7_radius ?? 2 });
+    } else if (e.mk7_marker === "area") {
+      meta.areas.push({ id: id.replace(/^area_/, ""), x: r(x), z: r(z), radius: e.mk7_radius ?? 5 });
     }
   }
   if (meta.spawnPoints.length === 0) throw new Error(`zone ${zoneId}: needs at least one spawn marker`);

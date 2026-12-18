@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DropFilter, EquipSlot } from "./game.ts";
 
 /**
  * Options a client passes when joining a game room. Only identifiers — never results.
@@ -21,8 +22,28 @@ export const MoveIntent = z.object({
 });
 export type MoveIntent = z.infer<typeof MoveIntent>;
 
+const Empty = z.object({}).strict();
+const Id = z.string().min(1).max(64);
+const Coord = z.number().finite().min(-10_000).max(10_000);
+
+/**
+ * Every client → server message (GAME_SPEC 0: the client sends intents only; the server validates each one).
+ * Unknown types and payloads that fail these schemas are dropped and logged.
+ */
 export const ClientMessages = {
   move: MoveIntent,
+  /** Click on the ground: the server pathfinds on its navgrid. */
+  moveTo: z.object({ x: Coord, z: Coord }),
+  /** Click on a monster: walk into range and auto-attack. */
+  attack: z.object({ targetId: Id }),
+  stop: Empty,
+  respawn: Empty,
+  equip: z.object({ itemId: z.uuid() }),
+  unequip: z.object({ slot: EquipSlot }),
+  useItem: z.object({ itemId: z.uuid() }),
+  claimOverflow: Empty,
+  setDropFilter: DropFilter,
+  inventory: Empty,
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 

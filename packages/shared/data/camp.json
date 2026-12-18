@@ -1,0 +1,15 @@
+{
+  "efficiency": 0.5,
+  "capHours": 12,
+  "capHoursWithManual": 16,
+  "expPerHourFactor": 0.12,
+  "qiPerHourPerLevel": 20,
+  "silverPerHourPerLevel": 4,
+  "tierMultipliers": [1, 1.2, 1.4, 1.6, 1.8],
+  "tierUpgradeCost": [2000, 8000, 25000, 80000],
+  "dropsPerHour": [
+    { "itemId": "promotion_token_wood", "chance": 0.05 },
+    { "itemId": "promotion_token_copper", "chance": 0.01 }
+  ],
+  "minElapsedSeconds": 60
+}
