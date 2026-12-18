@@ -1,4 +1,4 @@
-import type { AuthTokens, CharacterSummary } from "@mk7/shared";
+import type { AuthTokens, CharacterSummary, PaymentOrderView, TopupCatalog } from "@mk7/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 const REFRESH_KEY = "mk7.refreshToken";
@@ -141,6 +141,25 @@ export class Api {
   selectCharacter(id: string) {
     return this.authed<{ character: CharacterSummary; zoneId: string }>("POST", `/characters/${id}/select`);
   }
+
+  // ── phase 7: top-up (GAME_SPEC 3.6). Jade is credited by the server after the gateway's webhook, never here. ──
+  topupCatalog() {
+    return this.authed<TopupCatalog>("GET", "/payments/packages");
+  }
+
+  createPaymentOrder(packageId: string, characterId: string) {
+    return this.authed<PaymentOrderView>("POST", "/payments/orders", { packageId, characterId });
+  }
+
+  paymentOrder(id: string) {
+    return this.authed<PaymentOrderView>("GET", `/payments/orders/${id}`);
+  }
+
+  /** Dev only (mock provider): the server signs and delivers the webhook the gateway would send. */
+  simulatePayment(id: string) {
+    return this.authed<{ ok: boolean; result: string }>("POST", `/payments/mock/orders/${id}/complete`, {});
+  }
+  // ── end phase 7 ──
 
   async requestAccountDeletion() {
     await this.authed<void>("POST", "/account/delete-request");

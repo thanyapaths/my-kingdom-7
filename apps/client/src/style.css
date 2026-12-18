@@ -2007,3 +2007,82 @@ span.gui-cell.empty {
   border-top: 1px dashed #c9b48a;
 }
 /* ── end phase 5: followers ── */
+
+/* ── phase 7: Item Mall, top-up, wallet ── */
+.gui-menu button.gui-wallet {
+  display: grid;
+  gap: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gui-wallet .gui-jade {
+  color: #9fe0ac;
+  font-weight: bold;
+}
+.gui-wallet .gui-bound-jade {
+  color: #cfe3d2;
+  font-size: 0.85em;
+}
+.gui-window.gui-mall,
+.gui-window.gui-topup {
+  width: min(560px, 94vw);
+}
+.gui-mall-head {
+  justify-content: space-between;
+  color: var(--jade);
+  font-weight: bold;
+}
+.gui-mall-list,
+.gui-topup-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 52vh;
+  overflow-y: auto;
+}
+.gui-mall-item,
+.gui-topup-item {
+  padding: 6px 8px;
+  border: 1px solid var(--paper-2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.gui-mall-item.disabled {
+  opacity: 0.6;
+}
+.gui-mall-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-weight: bold;
+}
+.gui-mall-desc {
+  margin: 2px 0 4px;
+  font-size: 0.9em;
+}
+.gui-mall-price {
+  color: var(--jade);
+  font-weight: bold;
+  margin-right: auto;
+}
+.gui-mall .gui-qty {
+  width: 4.5em;
+}
+.gui-topup-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.gui-topup-promo {
+  color: var(--cinnabar);
+  font-weight: bold;
+}
+.gui-topup-order {
+  padding: 6px 8px;
+  border-left: 3px solid var(--gold);
+}
+/* ── end phase 7 ── */

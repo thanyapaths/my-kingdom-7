@@ -22,6 +22,11 @@ import {
   type SkillFx,
   type SkillsMsg,
   type SummonResultMsg,
+  // phase 7
+  type MallMsg,
+  type MallResultMsg,
+  type TopupCreditedMsg,
+  type WalletMsg,
 } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
@@ -41,6 +46,9 @@ import {
   SummonWindow,
 } from "./followers.ts";
 // ── end phase 5: followers ──
+// ── phase 7: Item Mall, top-up, wallet ──
+import { mallToasts, MallUiState, MallWindow, TopupWindow, WalletChip, type TopupApi } from "./mall.ts";
+// ── end phase 7 ──
 import { Hotbar } from "./hotbar.ts";
 import { Hud } from "./hud.ts";
 import { InventoryWindow } from "./inventory.ts";
@@ -88,6 +96,8 @@ export interface GameUiOptions {
   instance?: boolean;
   /** Current zone id: the loyal-guard window lists this zone's monsters as targets. */
   zoneId?: string;
+  /** Phase 7: top-up REST calls for the playing character (no top-up window content without it). */
+  payments?: TopupApi;
 }
 
 export interface GameUi {
@@ -226,6 +236,15 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const summon = new SummonWindow(followerState, followerActions);
   const followerWindows = [barracks, recruit, drill, summon];
   // ── end phase 5: followers ──
+  // ── phase 7: Item Mall, top-up, wallet ──
+  const mallState = new MallUiState();
+  const topup = new TopupWindow(options.payments ?? null);
+  const mall = new MallWindow(mallState, {
+    send: (type, payload) => room.send(type, payload),
+    openTopup: () => topup.open(),
+  });
+  const wallet = new WalletChip(mallState, () => mall.toggle());
+  // ── end phase 7 ──
 
   // Esc closes the most recently opened window first.
   const windows: GameWindow[] = [
@@ -238,6 +257,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     schools,
     forge,
     ...followerWindows,
+    mall, // phase 7
+    topup, // phase 7
   ];
   const stack: (GameWindow | InventoryWindow)[] = [];
   const track = (w: GameWindow | InventoryWindow, open: boolean) => {
@@ -265,6 +286,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.bot", "menu.botHint", bot),
     menuButton("menu.followers", "menu.followersHint", barracks), // phase 5
     menuButton("menu.summon", "menu.summonHint", summon), // phase 5
+    menuButton("menu.mall", "menu.mallHint", mall), // phase 7
+    wallet.el, // phase 7
   );
   const instanceBar = options.instance
     ? h(
@@ -438,6 +461,41 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       else if (m?.role === "drill_master") drill.show(m.npcId);
     }),
     // ── end phase 5: followers ──
+    // ── phase 7: Item Mall, top-up, wallet ──
+    room.onMessage("wallet", (m: WalletMsg) => {
+      if (!m || typeof m.jade !== "number") return;
+      mallState.wallet = m;
+      mallState.changed();
+    }),
+    room.onMessage("mall", (m: MallMsg) => {
+      if (!m || !m.wallet) return;
+      mallState.mall = m;
+      mallState.wallet = m.wallet;
+      mallState.changed();
+    }),
+    room.onMessage("mallResult", (m: MallResultMsg) => {
+      if (!m || typeof m.idempotencyKey !== "string") return;
+      mall.settled(m.idempotencyKey);
+      for (const spec of mallToasts({ t: "result", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("mallFailed", (m: { idempotencyKey?: string }) => {
+      if (typeof m?.idempotencyKey === "string") mall.settled(m.idempotencyKey);
+    }),
+    room.onMessage("monthlyClaimed", (m: { amount: number }) => {
+      if (typeof m?.amount === "number")
+        for (const spec of mallToasts({ t: "monthly", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("expBoost", (m: { until: number; multiplier: number }) => {
+      if (typeof m?.multiplier === "number")
+        for (const spec of mallToasts({ t: "boost", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("topupCredited", (m: TopupCreditedMsg) => {
+      if (!m || typeof m.orderId !== "string") return;
+      topup.credited(m);
+      for (const spec of mallToasts({ t: "credited", m }, loc())) toasts.push(spec);
+      if (mall.isOpen) room.send("mallOpen", {});
+    }),
+    // ── end phase 7 ──
     room.onMessage("fx", (list: SkillFx[]) => {
       if (!Array.isArray(list)) return;
       const selfId = store.me?.id;
@@ -487,6 +545,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     b: bot,
     f: barracks, // phase 5
     g: summon, // phase 5
+    j: mall, // phase 7: Item Mall (หยก = jade)
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -567,6 +626,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       npc.dispose();
       forge.dispose(); // phase 5: equipment
       for (const w of followerWindows) w.dispose(); // phase 5
+      mall.dispose(); // phase 7
+      wallet.dispose(); // phase 7
       gui.remove();
     },
   };

@@ -682,7 +682,7 @@ export class FollowerStore {
    * Summon 1 or 10 generals. Payment (jade / bound jade with ledger rows, or summon tickets), the pity counters, the
    * new General rows, pity souls, summon points and the GachaLog all change in one transaction. The barracks must
    * have room for every result, so nothing pulled is ever lost.
-   * TODO(phase 7): the Item Mall purchase flow (top-up → jade) plugs in here; this spends the existing Wallet only.
+   * Phase 7: jade comes from top-ups (api-server webhook → Wallet); summons spend the same per-character Wallet.
    */
   summon(
     characterId: string,

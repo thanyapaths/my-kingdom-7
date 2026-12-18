@@ -432,7 +432,14 @@ export async function startOnline(
       }
     };
     const isInstance = zone.def.kind === "instance";
-    const gameUi = mountGameUi(s.uiRoot, r, { castSkill, instance: isInstance, zoneId });
+    // phase 7: the top-up window talks to the api-server for this character.
+    const payments = {
+      catalog: () => api.topupCatalog(),
+      createOrder: (packageId: string) => api.createPaymentOrder(packageId, character.id),
+      order: (id: string) => api.paymentOrder(id),
+      simulate: (id: string) => api.simulatePayment(id),
+    };
+    const gameUi = mountGameUi(s.uiRoot, r, { castSkill, instance: isInstance, zoneId, payments });
     cleanups.push(() => gameUi.dispose());
     // Esc cancels a pending ground placement before anything else.
     const onPlaceKey = (e: KeyboardEvent) => {
