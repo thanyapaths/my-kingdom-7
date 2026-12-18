@@ -217,6 +217,35 @@ describe("mountGameUi (jsdom)", () => {
 
   afterEach(() => document.body.replaceChildren());
 
+  it("puts the level badge and the menu in the top bar when one is given", () => {
+    setLocale("en");
+    const root = document.createElement("div");
+    const topBar = document.createElement("div");
+    document.body.append(topBar, root);
+    const { room, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room, { topBar });
+    emit("me", {
+      id: "p1",
+      level: 5,
+      exp: 0,
+      expToNext: 40,
+      qi: 0,
+      hp: 1,
+      maxHp: 1,
+      mp: 1,
+      maxMp: 1,
+      stats: {},
+      dead: false,
+      respawnAt: 0,
+    });
+    expect(topBar.querySelector(".gui-level")?.textContent).toBe("Lv 5");
+    expect(topBar.querySelector(".gui-menu.gui-menu-top")).not.toBeNull();
+    expect(root.querySelector(".gui-level")).toBeNull();
+    expect(root.querySelector(".gui-menu")).toBeNull();
+    ui.dispose();
+    expect(topBar.childElementCount).toBe(0);
+  });
+
   it("renders messages, sends intents and cleans up", () => {
     setLocale("en");
     const root = document.createElement("div");

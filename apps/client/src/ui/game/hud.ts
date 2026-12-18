@@ -41,7 +41,8 @@ class Bar {
 
 /** Player frame (bottom-left) and active rate-event banner (top centre). */
 export class Hud {
-  private readonly level = h("span", { class: "gui-level" });
+  /** Level badge: in the player frame, or moved to the top bar when the session gives one. */
+  readonly level = h("span", { class: "gui-level" });
   private readonly hp = new Bar("hp");
   private readonly mp = new Bar("mp");
   private readonly exp = new Bar("exp");
