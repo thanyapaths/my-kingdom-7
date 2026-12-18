@@ -9,3 +9,4 @@ packages/db/src/generated/
 tools/map-pipeline/out/
 .DS_Store
 __pycache__/
+dump.rdb

@@ -5,14 +5,19 @@ import {
   ClientMessages,
   gameData,
   rollDrops,
+  serverDay,
   synergySkill,
   unspentStatPoints,
+  type BotMsg,
+  type BotSettings,
+  type CampMsg,
   type ClientMessageType,
   type GameData,
   type NpcMsg,
   type NpcOption,
   type ProgressMsg,
   type QuestDef,
+  type Rng,
   type SkillFx,
   type SkillsMsg,
   type ZoneChangeMsg,
@@ -48,6 +53,7 @@ import {
   type QuestState,
 } from "../quests.ts";
 import type { RatesService } from "../rates.ts";
+import { AfkStore, type BotRecord } from "../afk.ts";
 import { Entity, WorldState } from "../state.ts";
 
 export interface WorldDeps {
@@ -58,6 +64,15 @@ export interface WorldDeps {
   /** Phase 3 progression services; built from `store` when omitted. */
   progress?: ProgressStore;
   rates: RatesService;
+  /** Phase 4 bot/camp services; built from `store` when omitted. */
+  afk?: AfkStore;
+  /**
+   * Server clock (epoch ms) for bot time, daily resets and the offline camp. Injected so tests can move time; never
+   * anything the client sends. Defaults to Date.now.
+   */
+  now?: () => number;
+  /** RNG for the offline camp drops (server side). Defaults to Math.random. */
+  campRng?: Rng;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
 
@@ -97,6 +112,27 @@ interface Session {
   prog: SessionProgress;
   /** Set once the character has been moved to another zone (zoneChange sent); later messages are ignored. */
   transfer: { zoneId: string; x: number; z: number; facing: number } | null;
+  bot: BotSession;
+}
+
+/**
+ * The loyal-guard bot for one session (GAME_SPEC 3.3). The automation runs on the client and sends ordinary intents;
+ * the server only meters edict-token time by its own clock and applies the 0.8 gain multiplier while active.
+ */
+interface BotSession {
+  settings: BotSettings | null;
+  active: boolean;
+  /** Stored seconds as last written to the database (grants and settled use applied as deltas). */
+  seconds: number;
+  /** Server time up to which use has been settled (meaningful while active). */
+  since: number;
+  /** Ledger reference of the current run. */
+  runRef: string;
+  lastGrantDay: string | null;
+  purchaseDay: string | null;
+  purchasesToday: number;
+  granting: boolean;
+  stoppedReason?: "tokens" | "zone" | "dead";
 }
 
 type FxEvent = Extract<WorldEvent, { t: "hit" | "death" | "skill" | "buff" | "heal" }> | SkillFx;
@@ -122,6 +158,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   /** Instances (graduation battle) belong to one character (GAME_SPEC 4.3.1 "ดันเจี้ยนเดี่ยว"). */
   private ownerCharacterId: string | null = null;
   private progressStore?: ProgressStore;
+  private afkStore?: AfkStore;
+  private lastBotDayCheck = 0;
   metrics!: TickMetrics;
   /** Time spent encoding and sending state patches (per-client AOI views included). */
   patchMetrics!: TickMetrics;
@@ -140,6 +178,16 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.progressStore ??=
       this.deps.progress ?? new ProgressStore(this.deps.store.prisma, this.deps.store, this.data);
     return this.progressStore;
+  }
+
+  get afk(): AfkStore {
+    this.afkStore ??= this.deps.afk ?? new AfkStore(this.deps.store, this.data);
+    return this.afkStore;
+  }
+
+  /** The server clock (injectable for tests). Client-supplied times are never used. */
+  private nowMs(): number {
+    return this.deps.now?.() ?? Date.now();
   }
 
   /** One validated handler per message type; anything else is dropped and logged (GAME_SPEC 0). */
@@ -294,10 +342,16 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const giver = this.giverNpc(s, def);
       if (!giver || !this.npcInRange(s, giver)) return;
       const p = s.player;
+      // Bot time already used is written first, so the cap is checked against the real balance.
+      if (def.rewards.botSeconds) this.settleBot(s);
       const r = await this.progress.turnInQuest(p.characterId, def, { level: p.level, exp: p.exp });
       if (!r.ok) return this.fail(s, r.reason);
       state.status = "completed";
       if (r.value.exp > 0) this.world.grant(p, r.value.exp, 0);
+      if (def.rewards.botSeconds) {
+        s.bot.seconds += r.value.botSeconds;
+        this.sendBot(s);
+      }
       this.sendQuests(s);
       if (r.value.silver > 0 || r.value.items.length > 0) await this.sendInventory(s);
     },
@@ -372,6 +426,74 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const back = this.zone.def.kind === "instance" ? this.zone.def.returnZoneId : undefined;
       if (!back) return this.fail(s, "not_in_instance");
       await this.transfer(s, back);
+    },
+
+    // ── phase 4: bot and offline camp (GAME_SPEC 3.3–3.4) ──
+    setBotSettings: async (s, m) => {
+      const cfg = this.data.bot;
+      const st = m.settings;
+      if (st.huntRadius < cfg.huntRadius.min || st.huntRadius > cfg.huntRadius.max)
+        return this.fail(s, "bad_hunt_radius");
+      if (st.targetMonsterIds.some((id) => !this.data.monsterById.has(id)))
+        return this.fail(s, "unknown_monster");
+      if (st.skillOrder.length > cfg.maxSkills) return this.fail(s, "too_many_skills");
+      if (st.skillOrder.some((id) => !s.player.skills.has(id))) return this.fail(s, "unknown_skill");
+      const settings: BotSettings = {
+        ...st,
+        targetMonsterIds: [...new Set(st.targetMonsterIds)],
+        skillOrder: [...new Set(st.skillOrder)],
+        keepGrades: [...new Set(st.keepGrades)],
+      };
+      await this.afk.saveBotSettings(s.player.characterId, settings);
+      s.bot.settings = settings;
+      // Same objective in memory, or the next quest save would overwrite the database (tutorial lesson 5).
+      this.questEvent(s, { type: "bot_setup" });
+      this.sendBot(s);
+    },
+    botStart: (s) => {
+      const b = s.bot;
+      if (b.active) return this.sendBot(s);
+      if (!b.settings) return this.fail(s, "bot_no_settings");
+      if (this.zone.def.kind !== "zone") return this.fail(s, "bot_not_here");
+      if (s.player.dead) return this.fail(s, "dead");
+      if (b.seconds <= 0) return this.fail(s, "bot_no_time");
+      const now = this.nowMs();
+      b.active = true;
+      b.since = now;
+      b.runRef = `bot:${this.roomId}:${now}`;
+      b.stoppedReason = undefined;
+      s.player.gainMultiplier = this.data.bot.expQiMultiplier;
+      this.sendBot(s);
+    },
+    botStop: (s) => {
+      this.stopBot(s);
+    },
+    buyBotTime: async (s) => {
+      this.settleBot(s);
+      const r = await this.afk.buyBotTime(s.player.characterId, this.nowMs());
+      if (!r.ok) return this.fail(s, r.reason);
+      s.bot.seconds += r.value.added;
+      s.bot.purchaseDay = r.value.day;
+      s.bot.purchasesToday = r.value.purchasesToday;
+      this.sendBot(s);
+      await this.sendInventory(s);
+    },
+    claimCamp: async (s) => {
+      const p = s.player;
+      const r = await this.afk.claimCamp(p.characterId, { level: p.level, exp: p.exp, qi: p.qi });
+      if (!r.ok) return this.fail(s, r.reason);
+      const got = r.value.pending;
+      // Same EXP/qi in memory (level-ups as from kills); the camp reward is not reduced by the bot multiplier.
+      if (got.exp > 0 || got.qi > 0) this.world.grant(p, got.exp, got.qi);
+      s.client.send("camp", await this.afk.camp(p.characterId));
+      await this.sendInventory(s);
+    },
+    upgradeCamp: async (s) => {
+      const r = await this.afk.upgradeCamp(s.player.characterId);
+      if (!r.ok) return this.fail(s, r.reason);
+      const msg: CampMsg = r.value;
+      s.client.send("camp", msg);
+      await this.sendInventory(s);
     },
   };
 
@@ -477,15 +599,25 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     // One live connection per account: a newer login kicks the older one.
     const previous = this.byAccount.get(accountId);
     if (previous && previous !== client) {
+      // Bot time the old session used is written before this login reads the balance (same per-character queue).
+      const old = this.sessions.get(previous.sessionId);
+      if (old) this.stopBot(old, "zone", false);
       previous.send("kicked", { reason: "duplicate_login" });
       previous.leave(4001, "duplicate_login");
     }
     this.byAccount.set(accountId, client);
 
-    const [loaded, equipment, snap] = await Promise.all([
+    const zoneId = this.zone.def.id;
+    const [loaded, equipment, snap, afk] = await Promise.all([
       this.deps.store.loadCharacter(character.id),
       this.deps.store.equipped(character.id),
       this.progress.loadProgress(character.id),
+      // Daily bot time and the offline camp, from the server clock only (GAME_SPEC 3.4).
+      this.afk.login(character.id, {
+        now: this.nowMs(),
+        rng: this.deps.campRng ?? Math.random,
+        rate: (key, level) => this.deps.rates.multiplier(key, zoneId, level),
+      }),
     ]);
     if (!loaded) return client.leave(4003, "character_missing");
     const player = this.world.addPlayer({
@@ -524,6 +656,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         quests: new Map(snap.quests.map((q) => [q.questId, q])),
       },
       transfer: null,
+      bot: this.botSession(afk.bot),
     };
     this.sessions.set(client.sessionId, s);
     client.view = new StateView();
@@ -535,6 +668,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.sendSkills(s);
     this.sendProgress(s);
     this.sendQuests(s);
+    this.sendBot(s);
+    client.send("camp", afk.camp);
     await this.sendInventory(s);
     client.send("rateEvents", this.deps.rates.activeEvents(this.zone.def.id, player.level));
   }
@@ -545,6 +680,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const accountId = client.auth?.accountId;
     if (accountId && this.byAccount.get(accountId) === client) this.byAccount.delete(accountId);
     if (!s) return;
+    this.stopBot(s, "zone", false);
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
     this.entities.delete(s.player.id);
@@ -554,6 +690,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
 
   override async onDispose() {
     liveRooms.delete(this);
+    for (const s of this.sessions.values()) this.stopBot(s, "zone", false);
     await Promise.all([...this.sessions.values()].map((s) => this.save(s, true)));
   }
 
@@ -573,7 +710,6 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   private save(s: Session, leaving = false) {
     s.lastSave = Date.now();
     const p = s.player;
-    void leaving;
     // After a zone change the destination is what gets saved, never this room's zone.
     const at = s.transfer ?? { zoneId: this.zone.def.id, x: p.x, z: p.z, facing: p.facing };
     return this.deps.store
@@ -587,6 +723,9 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         qi: p.qi,
         hp: p.dead ? 1 : p.hp,
         mp: p.mp,
+        // Leaving starts the offline camp (server time). While online it is cleared, so a logout time written by an
+        // older session that left after this one joined (zone change, duplicate login) is never counted as offline.
+        lastLogoutAt: leaving ? new Date(this.nowMs()) : null,
       })
       .catch((err) => this.deps.log?.("save failed", { characterId: p.characterId, err: String(err) }));
   }
@@ -825,6 +964,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (!def) return this.fail(s, "unknown_zone");
     const target = await loadZone(def);
     const spawn = target.meta.spawnPoints[0] ?? { x: 0, z: 0, facing: 0 };
+    this.stopBot(s, "zone");
     s.transfer = { zoneId, x: spawn.x, z: spawn.z, facing: spawn.facing };
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
@@ -836,6 +976,107 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.clock.setTimeout(() => {
       if (this.sessions.get(s.client.sessionId) === s) s.client.leave();
     }, 15_000);
+  }
+
+  // ───────────────────────────── phase 4: bot (GAME_SPEC 3.3) ─────────────────────────────
+
+  private botSession(r: BotRecord): BotSession {
+    return {
+      settings: r.settings,
+      active: false,
+      seconds: r.storedSeconds,
+      since: 0,
+      runRef: "",
+      lastGrantDay: r.lastGrantDay,
+      purchaseDay: r.purchaseDay,
+      purchasesToday: r.purchasesToday,
+      granting: false,
+    };
+  }
+
+  /** Edict-token seconds left right now (drained by the server clock while the bot is active). */
+  private botSeconds(s: Session, now = this.nowMs()): number {
+    const b = s.bot;
+    return b.active ? Math.max(0, b.seconds - (now - b.since) / 1000) : b.seconds;
+  }
+
+  /**
+   * Write the whole seconds used since the last settle (one ledger row).
+   * TODO(phase 10): if the process crashes while a bot runs, the unsettled time is not charged; settle periodically
+   * (or keep the run start in Redis) once crash recovery is designed. Memory is updated synchronously and the
+   * write is queued per character, so a grant queued after it sees the settled balance.
+   */
+  private settleBot(s: Session, now = this.nowMs()) {
+    const b = s.bot;
+    if (!b.active) return;
+    const used = Math.min(b.seconds, Math.floor(Math.max(0, now - b.since) / 1000));
+    if (used <= 0) return;
+    b.seconds -= used;
+    b.since += used * 1000;
+    void this.afk
+      .useBotSeconds(s.player.characterId, used, b.runRef)
+      .catch((err) => this.deps.log?.("bot use save failed", { err: String(err) }));
+  }
+
+  private stopBot(s: Session, reason?: BotSession["stoppedReason"], notify = true) {
+    const b = s.bot;
+    if (b.active) {
+      const now = this.nowMs();
+      // Out of time: everything left is used (the fraction of the last second included).
+      if (reason === "tokens") b.since = Math.min(now, b.since + b.seconds * 1000);
+      this.settleBot(s, now);
+      b.active = false;
+      s.player.gainMultiplier = 1;
+    }
+    b.stoppedReason = reason;
+    if (notify) this.sendBot(s);
+  }
+
+  sendBot(s: Session) {
+    const cfg = this.data.bot;
+    const now = this.nowMs();
+    const b = s.bot;
+    const msg: BotMsg = {
+      settings: b.settings,
+      active: b.active,
+      storedSeconds: Math.floor(this.botSeconds(s, now)),
+      asOf: now,
+      maxStoredSeconds: cfg.maxStoredSeconds,
+      purchasesToday: b.purchaseDay === serverDay(now, cfg.timezone) ? b.purchasesToday : 0,
+      maxPurchasesPerDay: cfg.purchase.maxPerDay,
+      purchaseSeconds: cfg.purchase.seconds,
+      purchasePriceSilver: cfg.purchase.priceSilver,
+      gainMultiplier: cfg.expQiMultiplier,
+      ...(b.stoppedReason ? { stoppedReason: b.stoppedReason } : {}),
+    };
+    s.client.send("bot", msg);
+  }
+
+  /** Per tick: stop bots that died or ran out of time; once a second, the daily grant at server-day rollover. */
+  private tickBots() {
+    const now = this.nowMs();
+    for (const s of this.sessions.values()) {
+      if (!s.bot.active || s.transfer) continue;
+      if (s.player.dead) this.stopBot(s, "dead");
+      else if (this.botSeconds(s, now) <= 0) this.stopBot(s, "tokens");
+    }
+    if (Math.abs(now - this.lastBotDayCheck) < 1000) return;
+    this.lastBotDayCheck = now;
+    const today = serverDay(now, this.data.bot.timezone);
+    for (const s of this.sessions.values()) {
+      if (s.transfer || s.bot.granting || s.bot.lastGrantDay === today) continue;
+      s.bot.granting = true;
+      this.settleBot(s, now);
+      void this.afk
+        .dailyGrant(s.player.characterId, now)
+        .then((g) => {
+          s.bot.seconds += g.granted;
+          s.bot.lastGrantDay = g.day;
+          if (this.sessions.get(s.client.sessionId) === s) this.sendBot(s);
+        })
+        .catch((err) => this.deps.log?.("daily bot grant failed", { err: String(err) }))
+        .finally(() => (s.bot.granting = false));
+    }
   }
 
   // ───────────────────────────── tick ─────────────────────────────
@@ -859,6 +1100,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       for (const s of this.sessions.values())
         s.client.send("rateEvents", this.deps.rates.activeEvents(this.zone.def.id, s.player.level));
     }
+    this.tickBots();
     const persistMs = this.data.config.server.persistIntervalSeconds * 1000;
     for (const s of this.sessions.values()) {
       if (s.player.dirty) this.sendMe(s);
@@ -993,8 +1235,10 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     );
     if (roll.silver === 0 && roll.items.length === 0) return;
     const refId = `${this.roomId}:${m.id}:${Date.now()}`;
+    // While the bot runs, equipment of grades its settings do not keep is converted to silver (GAME_SPEC 3.3).
+    const keep = s?.bot.active ? (s.bot.settings?.keepGrades ?? []) : undefined;
     void this.deps.store
-      .grantLoot(p.characterId, roll, refId)
+      .grantLoot(p.characterId, roll, refId, "monster_drop", keep)
       .then(async (res) => {
         const live = this.sessions.get(p.id);
         if (!live) return;

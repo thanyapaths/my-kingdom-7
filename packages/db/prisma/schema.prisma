@@ -1,5 +1,5 @@
 // GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items,
-// 3 skills/meridians/quests.
+// 3 skills/meridians/quests, 4 bot/offline camp.
 
 generator client {
   provider     = "prisma-client"
@@ -36,13 +36,13 @@ model Account {
 }
 
 model RefreshToken {
-  id         String    @id @default(uuid()) @db.Uuid
-  accountId  String    @db.Uuid
-  sessionId  String    @db.Uuid
-  tokenHash  String    @unique
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @db.Uuid
+  sessionId String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 
   account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
@@ -64,45 +64,55 @@ model PasswordResetToken {
 }
 
 model Character {
-  id               String    @id @default(uuid()) @db.Uuid
-  accountId        String    @db.Uuid
-  serverId         String
-  name             String
-  level            Int       @default(1)
-  exp              BigInt    @default(0)
+  id                String    @id @default(uuid()) @db.Uuid
+  accountId         String    @db.Uuid
+  serverId          String
+  name              String
+  level             Int       @default(1)
+  exp               BigInt    @default(0)
   /// null while the character is still a recruit (ทหารฝึกหัด, schoolTier 0)
-  school           String?
-  schoolTier       Int       @default(0)
-  mainPath         String?
-  subPath          String?
-  stats            Json
-  zoneId           String
-  x                Float
-  z                Float
-  facing           Float     @default(0)
-  rankMilitary     Int       @default(0)
-  rankCivil        Int       @default(0)
-  favor            Int       @default(0)
-  qi               BigInt    @default(0)
-  lastLogoutAt     DateTime?
-  campTier         Int       @default(0)
-  botTokensSeconds Int       @default(0)
+  school            String?
+  schoolTier        Int       @default(0)
+  mainPath          String?
+  subPath           String?
+  stats             Json
+  zoneId            String
+  x                 Float
+  z                 Float
+  facing            Float     @default(0)
+  rankMilitary      Int       @default(0)
+  rankCivil         Int       @default(0)
+  favor             Int       @default(0)
+  qi                BigInt    @default(0)
+  lastLogoutAt      DateTime?
+  campTier          Int       @default(0)
+  /// ป้ายราชโองการ: stored bot seconds (GAME_SPEC 3.3), capped at bot.json maxStoredSeconds; ledgered as bot_seconds.
+  botTokensSeconds  Int       @default(0)
+  /// Saved bot settings (BotSettings in @mk7/shared); null until the player saves them.
+  botSettings       Json?
+  /// Server day (YYYY-MM-DD, bot.json timezone) of the last free daily bot-time grant.
+  botLastGrantDay   String?
+  /// Server day of the purchase counter below (reset when the day changes).
+  botPurchaseDay    String?
+  botPurchasesToday Int       @default(0)
+  /// Unclaimed offline-camp reward (CampPending in @mk7/shared), computed with the server clock on login.
+  campPending       Json?
   /// Current HP/MP; null = full (new character or never saved in combat).
-  hp               Int?
-  mp               Int?
+  hp                Int?
+  mp                Int?
   /// GAME_SPEC 3.8 ตัวกรองดรอป, validated by DropFilter in @mk7/shared.
-  dropFilter       Json      @default("{\"convertGrades\":[]}")
+  dropFilter        Json      @default("{\"convertGrades\":[]}")
   /// Stat resets that cost nothing (one is granted when joining a school, GAME_SPEC 4.3.2).
-  freeStatResets   Int       @default(0)
+  freeStatResets    Int       @default(0)
   /// GAME_SPEC 4.5 ท่วงท่า: balanced | offense | defense | void.
-  stance           String    @default("balanced")
+  stance            String    @default("balanced")
   /// Skill ids on the hotbar (null = empty slot).
-  hotbar           Json      @default("[]")
+  hotbar            Json      @default("[]")
   /// Schools left with a resignation letter: [{ schoolId, tier }]. Their skills stay locked until the character
   /// returns, and returning restores the tier reached there.
-  formerSchools    Json      @default("[]")
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  formerSchools     Json      @default("[]")
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   account        Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
   wallet         Wallet?
@@ -133,6 +143,8 @@ enum Currency {
   silver
   jade
   bound_jade
+  /// ป้ายราชโองการ bot time, in seconds (GAME_SPEC 3.2/3.3). The balance lives in Character.botTokensSeconds.
+  bot_seconds
 }
 
 /// TODO(GAME_SPEC 10/13): jade may move to the account level when Item Mall arrives (phase 7). Per character for now.

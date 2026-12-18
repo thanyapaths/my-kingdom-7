@@ -1,6 +1,8 @@
 import type { Room } from "@colyseus/sdk";
 import {
   gameData,
+  type BotMsg,
+  type CampMsg,
   type NpcMsg,
   type ProgressMsg,
   type QuestsMsg,
@@ -10,6 +12,8 @@ import {
 } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { BotIndicator, BotWindow } from "./bot.ts";
+import { CampModal } from "./camp.ts";
 import { CharacterWindow } from "./character.ts";
 import { DeathOverlay } from "./death.ts";
 import { Hotbar } from "./hotbar.ts";
@@ -24,6 +28,7 @@ import {
   type InventoryMsg,
   type LootMsg,
   type MeMsg,
+  type ToastSpec,
 } from "./logic.ts";
 import { MeridiansWindow } from "./meridians.ts";
 import { NpcDialog, SchoolChooser } from "./npc.ts";
@@ -56,6 +61,8 @@ export interface GameUiOptions {
   castSkill?: (skillId: string) => boolean;
   /** The current zone is an instance: show a "leave" button that sends "leaveInstance". */
   instance?: boolean;
+  /** Current zone id: the loyal-guard window lists this zone's monsters as targets. */
+  zoneId?: string;
 }
 
 export interface GameUi {
@@ -67,6 +74,10 @@ export interface GameUi {
   error(code: string): void;
   /** Latest "me" (the world layer reads MP / dead state for targeting). */
   readonly store: UiStore;
+  /** Show a toast (auto-play notices from the world layer). */
+  toast(spec: ToastSpec): void;
+  /** A skill cast sent by the world layer outside the hotbar (auto play): used to sync the server clock. */
+  noteCast(skillId: string): void;
 }
 
 /**
@@ -126,6 +137,26 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     resign: () => room.send("resignSchool", {}),
     choosePath: (slot, pathId) => room.send("choosePath", { slot, pathId }),
   });
+  const camp = new CampModal({
+    claim: () => room.send("claimCamp", {}),
+    upgrade: () => room.send("upgradeCamp", {}),
+  });
+  const bot = new BotWindow(
+    store,
+    {
+      save: (settings) => room.send("setBotSettings", { settings }),
+      start: () => {
+        if (!store.inventory) requestInventory();
+        room.send("botStart", {});
+      },
+      stop: () => room.send("botStop", {}),
+      buy: () => room.send("buyBotTime", {}),
+      upgradeCamp: () => room.send("upgradeCamp", {}),
+      openCamp: () => camp.open(),
+    },
+    options.zoneId,
+  );
+  const botIndicator = new BotIndicator(store, () => room.send("botStop", {}));
   const meridians = new MeridiansWindow(store, (meridianId) => room.send("openMeridian", { meridianId }));
   const questLog = new QuestLog(store);
   const tracker = new QuestTracker(store, (id) => questLog.show(id));
@@ -147,7 +178,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   );
 
   // Esc closes the most recently opened window first.
-  const windows: GameWindow[] = [skills, character, meridians, questLog, npc, schools];
+  const windows: GameWindow[] = [skills, character, meridians, questLog, bot, npc, schools];
   const stack: (GameWindow | InventoryWindow)[] = [];
   const track = (w: GameWindow | InventoryWindow, open: boolean) => {
     const i = stack.indexOf(w);
@@ -171,6 +202,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.character", "menu.characterHint", character),
     menuButton("menu.meridians", "menu.meridiansHint", meridians),
     menuButton("menu.quests", "menu.questsHint", questLog),
+    menuButton("menu.bot", "menu.botHint", bot),
   );
   const instanceBar = options.instance
     ? h(
@@ -193,6 +225,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     { class: "gui" },
     hud.events,
     instanceBar,
+    botIndicator.el,
     tracker.el,
     hud.frame,
     hotbar.el,
@@ -201,6 +234,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     inventory.el,
     ...windows.map((w) => w.el),
     inventory.tooltip,
+    camp.el,
     death.el,
   );
   root.append(gui);
@@ -224,7 +258,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     room.onMessage("gain", (m: GainMsg) => {
       for (const spec of gainToasts(m, loc())) toasts.push(spec);
     }),
-    room.onMessage("error", (m: ErrorMsg) => toasts.error(gameErrorKey(String(m?.code ?? "")))),
+    room.onMessage("error", (m: ErrorMsg) => {
+      toasts.error(gameErrorKey(String(m?.code ?? "")));
+      camp.failed();
+    }),
     room.onMessage("rateEvents", (m: RateEvent[]) => hud.setEvents(Array.isArray(m) ? m : [])),
     room.onMessage("skills", (m: SkillsMsg) => {
       const now = Date.now();
@@ -261,6 +298,24 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       store.set("quests", m);
     }),
     room.onMessage("npc", (m: NpcMsg) => npc.show(m)),
+    room.onMessage("bot", (m: BotMsg) => {
+      if (!m || typeof m.storedSeconds !== "number") return;
+      // asOf is server time: a clock sample for the countdown only (a stale asOf must not skew cooldowns).
+      store.botClock.add(m.asOf - Date.now());
+      const prev = store.bot;
+      store.set("bot", m);
+      botIndicator.render();
+      for (const spec of botToasts(prev, m)) toasts.push(spec);
+    }),
+    room.onMessage("camp", (m: CampMsg) => {
+      if (!m || typeof m.campTier !== "number") return;
+      const prev = store.camp;
+      store.set("camp", m);
+      camp.set(m);
+      if (prev?.pending && !m.pending) toasts.push({ kind: "gain", key: "camp.claimed", vars: {} });
+      else if (prev && m.campTier > prev.campTier)
+        toasts.push({ kind: "level", key: "camp.upgraded", vars: { n: m.campTier + 1 }, rare: true });
+    }),
     room.onMessage("fx", (list: SkillFx[]) => {
       if (!Array.isArray(list)) return;
       const selfId = store.me?.id;
@@ -286,6 +341,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   ];
 
   const closeTop = () => {
+    if (camp.isOpen) {
+      camp.close();
+      return true;
+    }
     while (stack.length) {
       const top = stack.pop()!;
       if (top.isOpen) {
@@ -303,6 +362,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     c: character,
     m: meridians,
     l: questLog,
+    b: bot,
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -335,6 +395,12 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   };
   window.addEventListener("keydown", onKey, true);
   const ticker = setInterval(() => hud.tick(Date.now()), 30_000);
+  // Edict-token countdown (display only; the server drains the tokens).
+  const botTicker = setInterval(() => {
+    if (!store.bot?.active) return;
+    botIndicator.tick();
+    bot.tick();
+  }, 1000);
 
   return {
     store,
@@ -348,9 +414,16 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     error(code: string) {
       toasts.error(gameErrorKey(code));
     },
+    toast(spec: ToastSpec) {
+      toasts.push(spec);
+    },
+    noteCast(skillId: string) {
+      recentCasts.set(skillId, Date.now());
+    },
     dispose() {
       window.removeEventListener("keydown", onKey, true);
       clearInterval(ticker);
+      clearInterval(botTicker);
       for (const off of unsubs) off();
       toasts.dispose();
       death.dispose();
@@ -359,9 +432,28 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       character.dispose();
       meridians.dispose();
       questLog.dispose();
+      bot.dispose();
+      camp.dispose();
       tracker.dispose();
       npc.dispose();
       gui.remove();
     },
   };
+}
+
+/** Toasts for a bot state change: started, stopped (and why, when the server stopped it). */
+export function botToasts(prev: BotMsg | null, next: BotMsg): ToastSpec[] {
+  if (!prev) return [];
+  if (!prev.active && next.active) return [{ kind: "info", key: "bot.started", vars: {} }];
+  if (prev.active && !next.active)
+    return [
+      next.stoppedReason
+        ? { kind: "error", key: `bot.stopped.${next.stoppedReason}`, vars: {} }
+        : { kind: "info", key: "bot.stoppedPlain", vars: {} },
+    ];
+  if (next.storedSeconds > prev.storedSeconds + 1 && next.purchasesToday > prev.purchasesToday)
+    return [
+      { kind: "gain", key: "bot.bought", vars: { n: next.purchasesToday, max: next.maxPurchasesPerDay } },
+    ];
+  return [];
 }

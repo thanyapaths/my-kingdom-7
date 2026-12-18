@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  campPendingFor,
   campReward,
+  mergeCampPending,
   enlightenmentChance,
   grantDailyBotTime,
   meridianBonuses,
@@ -87,6 +89,48 @@ describe("offline camp (GAME_SPEC 3.4)", () => {
   it("a logout time in the future gives nothing", () => {
     const r = campReward(camp, config.exp, 10, 0, t0 + H, t0, seededRng(1));
     expect(r).toMatchObject({ elapsedSeconds: 0, exp: 0, qi: 0, silver: 0, items: [] });
+  });
+  it("pending reward: nothing below minElapsedSeconds, capped flag past 12 h", () => {
+    const short = t0 + (camp.minElapsedSeconds - 1) * 1000;
+    expect(
+      campPendingFor(camp, campReward(camp, config.exp, 10, 0, t0, short, seededRng(1)), t0, short),
+    ).toBe(null);
+    const three = campPendingFor(
+      camp,
+      campReward(camp, config.exp, 10, 0, t0, t0 + 3 * H, seededRng(1)),
+      t0,
+      t0 + 3 * H,
+    )!;
+    expect(three).toMatchObject({
+      elapsedSeconds: 3 * 3600,
+      capped: false,
+      capHours: 12,
+      computedAt: t0 + 3 * H,
+    });
+    const long = campPendingFor(
+      camp,
+      campReward(camp, config.exp, 10, 0, t0, t0 + 30 * H, seededRng(1)),
+      t0,
+      t0 + 30 * H,
+    )!;
+    expect(long).toMatchObject({ elapsedSeconds: 12 * 3600, capped: true });
+  });
+  it("unclaimed periods add up, each capped on its own", () => {
+    const rng = () => 0; // every drop roll succeeds
+    const p = (from: number, to: number) =>
+      campPendingFor(camp, campReward(camp, config.exp, 10, 0, from, to, rng), from, to);
+    const a = p(t0, t0 + 30 * H)!;
+    const b = p(t0 + 40 * H, t0 + 43 * H)!;
+    const m = mergeCampPending(a, b)!;
+    expect(m.elapsedSeconds).toBe(15 * 3600);
+    expect(m.exp).toBe(a.exp + b.exp);
+    expect(m.qi).toBe(a.qi + b.qi);
+    expect(m.silver).toBe(a.silver + b.silver);
+    expect(m).toMatchObject({ logoutAt: t0, computedAt: t0 + 43 * H, capped: true });
+    const wood = (x: typeof a) => x.items.find((i) => i.itemId === "promotion_token_wood")?.qty ?? 0;
+    expect(wood(m)).toBe(wood(a) + wood(b));
+    expect(mergeCampPending(null, b)).toBe(b);
+    expect(mergeCampPending(a, null)).toBe(a);
   });
 });
 

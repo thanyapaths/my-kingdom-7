@@ -10,7 +10,16 @@ import {
 import type { Api } from "../api.ts";
 import { getLocale, t } from "../i18n.ts";
 import { h, mount } from "../ui/dom.ts";
-import { mountGameUi } from "../ui/game/index.ts";
+import { mountGameUi, type GameUi } from "../ui/game/index.ts";
+import { freeBagCells } from "../ui/game/logic.ts";
+import {
+  AUTO_TICK_MS,
+  decideAuto,
+  newAutoState,
+  type AutoAction,
+  type AutoState,
+  type AutoView,
+} from "./autoplay.ts";
 import { GameScene } from "./scene.ts";
 import { Input } from "./input.ts";
 import { EntityWorld, groundAt, type EntityState, type EntityView } from "./entities.ts";
@@ -277,6 +286,8 @@ const TALK_CLOSE_RANGE = 8;
 /** One joined zone room with everything bound to it; disposed on zone change or exit. */
 interface ZoneConnection {
   frame(realDt: number, dt: number, now: number): void;
+  /** The player took manual control (Esc / movement / click): stops auto mode if it is on. */
+  manual(): void;
   dispose(): void;
 }
 
@@ -299,7 +310,10 @@ export async function startOnline(
       s.dispose();
       exit();
     },
-    onEscape: () => room?.send("stop", {}),
+    onEscape: () => {
+      conn?.manual();
+      room?.send("stop", {});
+    },
   });
   // Warm the shared models while connecting.
   for (const m of ["characters/humanoid.glb", "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
@@ -418,7 +432,7 @@ export async function startOnline(
       }
     };
     const isInstance = zone.def.kind === "instance";
-    const gameUi = mountGameUi(s.uiRoot, r, { castSkill, instance: isInstance });
+    const gameUi = mountGameUi(s.uiRoot, r, { castSkill, instance: isInstance, zoneId });
     cleanups.push(() => gameUi.dispose());
     // Esc cancels a pending ground placement before anything else.
     const onPlaceKey = (e: KeyboardEvent) => {
@@ -478,12 +492,68 @@ export async function startOnline(
       pendingTalk = null;
       r.send("npcTalk", { npcId: v.state.defId });
     };
+    // ── loyal-guard auto play (GAME_SPEC 3.3): runs only while the server says the bot is active ──
+    let auto: AutoState | null = null;
+    let autoTimer = 0;
+    /** botStop was sent; the loop stays idle until the server confirms the bot is off. */
+    let autoStopping = false;
+    /**
+     * Any manual movement or attack while auto mode is on stops it (botStop) rather than pausing it: the
+     * player is playing by hand again, so edict time is not drained and full manual EXP/qi applies.
+     */
+    const manualOverride = () => {
+      if (!gameUi.store.bot?.active || autoStopping) return;
+      autoStopping = true;
+      auto = null;
+      r.send("botStop", {});
+      gameUi.toast({ kind: "info", key: "bot.manualStop", vars: {} });
+    };
+    const runAction = (a: AutoAction) => {
+      switch (a.type) {
+        case "attack":
+          return r.send("attack", { targetId: a.targetId });
+        case "moveTo":
+          return r.send("moveTo", { x: a.x, z: a.z });
+        case "useItem":
+          return r.send("useItem", { itemId: a.itemId });
+        case "useSkill":
+          gameUi.noteCast(a.skillId);
+          return r.send(
+            "useSkill",
+            a.targetId ? { skillId: a.skillId, targetId: a.targetId } : { skillId: a.skillId },
+          );
+        case "botStop":
+          autoStopping = true;
+          gameUi.toast({ kind: "info", key: "bot.bagFull", vars: {} });
+          return r.send("botStop", {});
+      }
+    };
+    const stepAuto = (dt: number) => {
+      const bot = gameUi.store.bot;
+      const self = world.self;
+      if (!bot?.active) {
+        auto = null;
+        autoStopping = false;
+        return;
+      }
+      if (autoStopping || !bot.settings || !self) return;
+      // The anchor is where the character stood when auto mode started.
+      auto ??= newAutoState({ x: self.state.x, z: self.state.z });
+      autoTimer += dt * 1000;
+      if (autoTimer < AUTO_TICK_MS) return;
+      autoTimer = 0;
+      const view = autoView(gameUi, world, zone.spawn);
+      if (!view) return;
+      for (const a of decideAuto(bot.settings, auto, view)) runAction(a);
+    };
+
     const pointer = bindPointer(
       canvas,
       s,
       world,
       {
         onEntity: (v) => {
+          manualOverride();
           if (v.state.kind === "npc") {
             if (distTo(v) <= TALK_RANGE) return talk(v);
             pendingTalk = v.id;
@@ -494,6 +564,7 @@ export async function startOnline(
           r.send("attack", { targetId: v.id });
         },
         onGround: (x, z) => {
+          manualOverride();
           pendingTalk = null;
           s.markers.click(x, z, performance.now());
           r.send("moveTo", { x: round2(x), z: round2(z) });
@@ -528,7 +599,10 @@ export async function startOnline(
         const dir = s.game.cam.screenToWorld(right, up);
         const n = dead ? { dirX: 0, dirZ: 0 } : normaliseIntent(dir.dx, dir.dz);
         const intent = { dx: Math.round(n.dirX * 1000) / 1000, dz: Math.round(n.dirZ * 1000) / 1000 };
-        if (intent.dx || intent.dz) pendingTalk = null;
+        if (intent.dx || intent.dz) {
+          pendingTalk = null;
+          manualOverride();
+        }
         resendTimer += dt;
         if (
           intent.dx !== lastSent.dx ||
@@ -567,12 +641,14 @@ export async function startOnline(
           );
           if (!v || distTo(v) > TALK_CLOSE_RANGE) gameUi.closeNpc();
         }
+        if (!dead) stepAuto(realDt);
         world.update(realDt, now);
         while (fxQueue.length && fxQueue[0]!.at <= now) showFx(s, world, fxQueue.shift()!.ev, now);
         pointer.update();
         updateTargetRing(s, world);
         if (self) s.game.cam.update(dt, self.anchor.position);
       },
+      manual: manualOverride,
       dispose() {
         switching = true;
         setPlacing(null);
@@ -602,6 +678,43 @@ export async function startOnline(
 }
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Reach used when no weapon is equipped (skills with range 0 use the weapon's reach). */
+const UNARMED_RANGE = 2;
+
+/** Snapshot of what the auto-play decision needs, from the latest server messages and the synced world. */
+function autoView(ui: GameUi, world: EntityWorld, spawn: { x: number; z: number }): AutoView | null {
+  const self = world.self;
+  const me = ui.store.me;
+  if (!self || !me) return null;
+  const inv = ui.store.inventory;
+  const weapon = inv?.items.find((i) => i.location === "equip" && i.equipSlot === "weapon");
+  const monsters = [];
+  for (const v of world.views.values())
+    if (v.state.kind === "monster")
+      monsters.push({ id: v.id, defId: v.state.defId, x: v.state.x, z: v.state.z, dead: !v.alive });
+  return {
+    now: performance.now(),
+    serverNow: ui.store.clock.now(Date.now()),
+    self: {
+      x: self.state.x,
+      z: self.state.z,
+      hp: me.hp,
+      maxHp: me.maxHp,
+      mp: me.mp,
+      maxMp: me.maxMp,
+      level: me.level,
+      dead: me.dead,
+      targetId: self.state.targetId,
+    },
+    monsters,
+    known: ui.store.skills?.known ?? [],
+    cooldowns: ui.store.skills?.cooldowns ?? {},
+    bag: inv ? { items: inv.items, free: freeBagCells(inv.items, inv.bagSize) } : null,
+    attackRange: (weapon && gameData().itemById.get(weapon.itemDefId)?.range) || UNARMED_RANGE,
+    spawn,
+  };
+}
 
 /**
  * Offline scene test: same scene, camera, models and movement code, simulated locally against the generated

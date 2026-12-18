@@ -4,6 +4,7 @@
  * apps/game-server/src/rooms/WorldRoom.ts; phase 3 adds the ones below.
  */
 import type { StatBlock } from "./data.ts";
+import type { BotSettings } from "./game.ts";
 
 export interface KnownSkill {
   skillId: string;
@@ -85,3 +86,45 @@ export type SkillFx =
   | { t: "buff"; id: string; stat: string; durationMs: number; x: number; z: number }
   | { t: "heal"; id: string; amount: number; x: number; z: number }
   | { t: "enlightened"; skillId: string };
+
+// ── phase 4: loyal-guard bot and offline camp (GAME_SPEC 3.3–3.4) ──
+
+/** "bot": sent on join and after any bot change (settings, start/stop, purchase, daily grant, tokens ran out). */
+export interface BotMsg {
+  settings: BotSettings | null;
+  active: boolean;
+  /** Edict-token time left, in seconds, as of `asOf` (server clock). While active it drains 1 s per second. */
+  storedSeconds: number;
+  asOf: number;
+  maxStoredSeconds: number;
+  purchasesToday: number;
+  maxPurchasesPerDay: number;
+  purchaseSeconds: number;
+  purchasePriceSilver: number;
+  /** EXP/qi multiplier while the bot is active (0.8). */
+  gainMultiplier: number;
+  /** Why the bot last stopped on the server side, if it did ("tokens" = ran out, "zone" = left the zone). */
+  stoppedReason?: "tokens" | "zone" | "dead";
+}
+
+export interface CampPending {
+  /** Server timestamps; the elapsed time is never taken from the client. */
+  logoutAt: number;
+  computedAt: number;
+  elapsedSeconds: number;
+  /** True when the 12 h cap cut the elapsed time. */
+  capped: boolean;
+  capHours: number;
+  exp: number;
+  qi: number;
+  silver: number;
+  items: { itemId: string; qty: number }[];
+}
+
+/** "camp": sent on join and after claimCamp / upgradeCamp. */
+export interface CampMsg {
+  pending: CampPending | null;
+  campTier: number;
+  /** Silver for the next tier, or null at max tier. */
+  nextUpgradeCost: number | null;
+}

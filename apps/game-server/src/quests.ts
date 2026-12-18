@@ -114,7 +114,7 @@ export function applyQuestEvent(
           if (ev.type === "study") add = 1;
           break;
         case "bot_setup":
-          // TODO(phase 4): the bot settings window sends this once the bot system exists.
+          // Saving bot settings (setBotSettings) sends this.
           if (ev.type === "bot_setup") add = o.count - cur;
           break;
       }

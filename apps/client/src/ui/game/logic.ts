@@ -226,6 +226,19 @@ export const PHASE3_ERRORS = [
   "path_level",
 ] as const;
 
+/** Phase 4 (loyal-guard bot, offline camp) server error codes. */
+export const PHASE4_ERRORS = [
+  "bad_hunt_radius",
+  "unknown_monster",
+  "too_many_skills",
+  "bot_no_settings",
+  "bot_not_here",
+  "bot_no_time",
+  "bot_purchase_limit",
+  "bot_time_full",
+  "nothing_to_claim",
+] as const;
+
 const KNOWN_ERRORS = new Set<string>([
   "not_in_bag",
   "not_equipment",
@@ -240,6 +253,7 @@ const KNOWN_ERRORS = new Set<string>([
   "cannot_respawn",
   "server_error",
   ...PHASE3_ERRORS,
+  ...PHASE4_ERRORS,
 ]);
 
 /** Translation key for a game-server error code; unknown codes map to a generic message. */

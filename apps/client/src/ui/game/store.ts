@@ -1,10 +1,10 @@
-import type { ProgressMsg, QuestsMsg, SkillsMsg } from "@mk7/shared";
+import type { BotMsg, CampMsg, ProgressMsg, QuestsMsg, SkillsMsg } from "@mk7/shared";
 import { t } from "../../i18n.ts";
 import { h } from "../dom.ts";
 import type { InventoryMsg, MeMsg } from "./logic.ts";
 import { ServerClock } from "./progression.ts";
 
-export type StoreKey = "me" | "skills" | "progress" | "quests" | "inventory";
+export type StoreKey = "me" | "skills" | "progress" | "quests" | "inventory" | "bot" | "camp";
 
 /**
  * Latest server snapshots shared by the phase 3 windows. Each window subscribes to the parts it shows, so a
@@ -16,7 +16,12 @@ export class UiStore {
   progress: ProgressMsg | null = null;
   quests: QuestsMsg | null = null;
   inventory: InventoryMsg | null = null;
+  /** Phase 4: loyal-guard bot state and the offline-camp summary. */
+  bot: BotMsg | null = null;
+  camp: CampMsg | null = null;
   readonly clock = new ServerClock();
+  /** Offset samples from "bot" asOf stamps (kept apart: a stale asOf only makes the countdown lag). */
+  readonly botClock = new ServerClock();
   private listeners = new Set<{ keys: readonly StoreKey[]; fn: () => void }>();
 
   subscribe(keys: readonly StoreKey[], fn: () => void): () => void {
@@ -43,6 +48,14 @@ export class UiStore {
 
   get level() {
     return this.me?.level ?? 1;
+  }
+
+  /** Server time for the edict-token countdown: the best of the cast-synced clock and the bot stamps. */
+  botServerNow(clientNow = Date.now()): number {
+    if (this.clock.synced && this.botClock.synced)
+      return Math.max(this.clock.now(clientNow), this.botClock.now(clientNow));
+    if (this.botClock.synced) return this.botClock.now(clientNow);
+    return this.clock.now(clientNow);
   }
 
   get silver() {

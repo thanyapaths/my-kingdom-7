@@ -51,6 +51,11 @@ export interface CharacterSave {
   qi: number;
   hp: number;
   mp: number;
+  /**
+   * Offline-camp start (GAME_SPEC 3.4): the server time of a logout, or null while the character is online (periodic
+   * saves clear a stale value left by an older session). Omitted = unchanged.
+   */
+  lastLogoutAt?: Date | null;
 }
 
 export interface LootResult {
@@ -136,6 +141,7 @@ export class GameStore {
           qi: BigInt(Math.floor(s.qi)),
           hp: Math.round(s.hp),
           mp: Math.round(s.mp),
+          ...(s.lastLogoutAt !== undefined ? { lastLogoutAt: s.lastLogoutAt } : {}),
         },
       });
     });
@@ -219,6 +225,43 @@ export class GameStore {
       });
     }
     return w.silver;
+  }
+
+  /**
+   * Change ป้ายราชโองการ bot seconds inside a transaction, with a bot_seconds ledger row (GAME_SPEC 3.2).
+   * Grants stop at `cap` (never taking away time already above it); spends never go below zero.
+   * Returns the amount actually applied and the balance after.
+   */
+  async addBotSeconds(
+    tx: Tx,
+    characterId: string,
+    delta: number,
+    reason: string,
+    refId?: string,
+    cap = this.data.bot.maxStoredSeconds,
+  ): Promise<{ applied: number; after: number }> {
+    const c = await tx.character.findUniqueOrThrow({
+      where: { id: characterId },
+      select: { botTokensSeconds: true },
+    });
+    const before = c.botTokensSeconds;
+    const d = Math.trunc(delta);
+    const after = d >= 0 ? Math.max(before, Math.min(cap, before + d)) : Math.max(0, before + d);
+    const applied = after - before;
+    if (applied !== 0) {
+      await tx.character.update({ where: { id: characterId }, data: { botTokensSeconds: after } });
+      await tx.currencyLedger.create({
+        data: {
+          characterId,
+          currency: "bot_seconds",
+          delta: BigInt(applied),
+          balanceAfter: BigInt(after),
+          reason,
+          refId: refId ?? null,
+        },
+      });
+    }
+    return { applied, after };
   }
 
   // ───────────────────────────── items ─────────────────────────────
@@ -364,12 +407,16 @@ export class GameStore {
     }
   }
 
-  /** Personal loot from one kill (rolled by the server), applying the player's drop filter. */
+  /**
+   * Personal loot from one kill (rolled by the server), applying the player's drop filter. While the bot is active
+   * (`botKeepGrades` given) equipment of any grade not kept by the bot settings is converted too (GAME_SPEC 3.3).
+   */
   grantLoot(
     characterId: string,
     roll: DropRoll,
     refId: string,
     multiplierReason = "monster_drop",
+    botKeepGrades?: readonly string[],
   ): Promise<LootResult> {
     return this.tx(characterId, async (tx) => {
       const c = await tx.character.findUniqueOrThrow({
@@ -378,6 +425,7 @@ export class GameStore {
       });
       const filter = DropFilter.safeParse(c.dropFilter);
       const convert = new Set<string>(filter.success ? filter.data.convertGrades : []);
+      if (botKeepGrades) for (const g of GRADES) if (!botKeepGrades.includes(g)) convert.add(g);
       const out: LootResult = { silver: roll.silver, items: [] };
       if (roll.silver > 0) await this.addSilver(tx, characterId, roll.silver, multiplierReason, refId);
       for (const it of roll.items) {

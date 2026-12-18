@@ -189,6 +189,12 @@ function validateReferences(d: GameData) {
     for (const s of c.sequence) need(d.skillById.has(s), `combo ${c.id}: unknown skill ${s}`);
   for (const s of d.paths.synergies)
     need(d.skillById.has(s.unlocksSkill), `synergy: unknown skill ${s.unlocksSkill}`);
+  for (const dr of d.camp.dropsPerHour)
+    need(d.itemById.has(dr.itemId), `camp: unknown drop item ${dr.itemId}`);
+  need(
+    d.camp.tierUpgradeCost.length === d.camp.tierMultipliers.length - 1,
+    "camp: tierUpgradeCost needs one entry per tier above 0",
+  );
   if (d.meridians.meridians.length !== d.meridians.costMultiplierByMeridian.length)
     errors.push("meridians: cost table length");
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);

@@ -1757,3 +1757,124 @@ span.gui-cell.empty {
   font-size: 14px;
   color: #ff9c8a;
 }
+
+/* phase 4: loyal guard (bot) and training camp */
+.gui-bot-ind {
+  position: absolute;
+  top: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 6px 4px 12px;
+  background: linear-gradient(90deg, rgba(44, 62, 107, 0.92), rgba(63, 122, 74, 0.92));
+  color: #fff7e8;
+  border: 1px solid var(--imperial);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.gui-bot-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7cf08a;
+  box-shadow: 0 0 6px #7cf08a;
+  animation: gui-pulse 0.9s ease-in-out infinite alternate;
+}
+.gui-bot-left {
+  font-variant-numeric: tabular-nums;
+}
+.gui-bot-note {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffe9a8;
+  font-size: 0.75rem;
+}
+.gui-window.gui-bot {
+  width: 480px;
+}
+.gui-bot-time .gui-bot-left {
+  font-size: 1.1rem;
+  color: var(--indigo);
+}
+.gui-bot input[type="range"] {
+  flex: 1;
+  min-width: 140px;
+}
+.gui-bot-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.gui-bot-order li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+}
+.gui-bot-order li > span:nth-child(2) {
+  flex: 1;
+}
+.gui-bot-n {
+  width: 1.6em;
+  text-align: right;
+  opacity: 0.7;
+}
+.gui-bot-potion {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.gui-bot-potion input {
+  width: 4.5em;
+}
+.gui-camp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 14, 8, 0.55);
+  z-index: 15;
+}
+.gui-camp-box {
+  display: grid;
+  gap: 8px;
+  min-width: 320px;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 20px 28px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 6px var(--paper-2),
+    0 0 0 8px var(--ink),
+    0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.gui-camp-box h2 {
+  color: var(--jade);
+  font-size: 1.4rem;
+  text-align: center;
+}
+.gui-camp-box p {
+  margin: 0;
+}
+.gui-camp-capped {
+  color: var(--cinnabar);
+}
+.gui-camp-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gui-camp-items li {
+  color: var(--grade, var(--ink));
+}
+.gui-camp-actions {
+  justify-content: center;
+}
+.gui-camp-claim {
+  min-width: 120px;
+}

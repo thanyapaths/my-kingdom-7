@@ -1,4 +1,5 @@
 import type { CampFile, MeridiansFile, SkillDef, BotFile } from "../schemas/game.ts";
+import type { CampPending } from "../schemas/serverMessages.ts";
 import { expToNext, type ExpCurve } from "./exp.ts";
 import type { Rng } from "./rng.ts";
 
@@ -97,6 +98,53 @@ export function campReward(
     qi: Math.floor(level * cfg.qiPerHourPerLevel * k * rateMultipliers.qi),
     silver: Math.floor(level * cfg.silverPerHourPerLevel * k * rateMultipliers.silver),
     items,
+  };
+}
+
+/**
+ * One offline period as a pending camp reward, or null when it gives nothing (shorter than minElapsedSeconds).
+ * `logoutAtMs` and `nowMs` are server timestamps; the period is capped at `capHours` on its own.
+ */
+export function campPendingFor(
+  cfg: CampFile,
+  reward: CampReward,
+  logoutAtMs: number,
+  nowMs: number,
+  capHours = cfg.capHours,
+): CampPending | null {
+  if (reward.elapsedSeconds < cfg.minElapsedSeconds) return null;
+  return {
+    logoutAt: logoutAtMs,
+    computedAt: nowMs,
+    elapsedSeconds: reward.elapsedSeconds,
+    capped: nowMs - logoutAtMs > capHours * 3_600_000,
+    capHours,
+    exp: reward.exp,
+    qi: reward.qi,
+    silver: reward.silver,
+    items: reward.items.map((i) => ({ ...i })),
+  };
+}
+
+/**
+ * Add a new offline period to a reward that was not claimed yet: amounts and elapsed time are summed (each period
+ * was already capped on its own), `logoutAt` stays the first logout and `computedAt` becomes the latest.
+ */
+export function mergeCampPending(prev: CampPending | null, next: CampPending | null): CampPending | null {
+  if (!prev) return next;
+  if (!next) return prev;
+  const items = new Map<string, number>();
+  for (const it of [...prev.items, ...next.items]) items.set(it.itemId, (items.get(it.itemId) ?? 0) + it.qty);
+  return {
+    logoutAt: Math.min(prev.logoutAt, next.logoutAt),
+    computedAt: Math.max(prev.computedAt, next.computedAt),
+    elapsedSeconds: prev.elapsedSeconds + next.elapsedSeconds,
+    capped: prev.capped || next.capped,
+    capHours: next.capHours,
+    exp: prev.exp + next.exp,
+    qi: prev.qi + next.qi,
+    silver: prev.silver + next.silver,
+    items: [...items].map(([itemId, qty]) => ({ itemId, qty })),
   };
 }
 

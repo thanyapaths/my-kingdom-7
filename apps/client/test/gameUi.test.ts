@@ -224,6 +224,8 @@ describe("mountGameUi (jsdom)", () => {
     const { room, handlers, sent, emit } = fakeRoom();
     const ui = mountGameUiOn(root, room);
     expect([...handlers.keys()].sort()).toEqual([
+      "bot",
+      "camp",
       "error",
       "fx",
       "gain",

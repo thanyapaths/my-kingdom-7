@@ -3,6 +3,7 @@ import { resetDb, testPrisma } from "@mk7/db/test-helpers";
 import { gameData, rollEnlightenment, seededRng, SCRIPTURE_PREFIX, type QuestDef } from "@mk7/shared";
 import { GameStore } from "../src/store.ts";
 import { ProgressStore, skillStates, type QiWallet } from "../src/progress.ts";
+import { AfkStore } from "../src/afk.ts";
 import {
   applyQuestEvent,
   canAccept,
@@ -15,6 +16,7 @@ const prisma = testPrisma();
 const data = gameData();
 const store = new GameStore(prisma, data);
 const progress = new ProgressStore(prisma, store, data);
+const afk = new AfkStore(store, data);
 let characterId: string;
 
 /** In-memory qi as the World keeps it. */
@@ -310,9 +312,18 @@ describe("tutorial chain tut_01 → tut_10 (GAME_SPEC 4.3.1)", () => {
     await run("tut_04", [{ type: "study" }], async () => {
       expect(await bagItem(`${SCRIPTURE_PREFIX}recruit_whirlwind`)).not.toBeNull();
     });
-    // Lesson 5: bot setup arrives in phase 4; the store method stands in for it.
+    // Lesson 5: saving bot settings completes the bot_setup objective (the room also applies it in memory).
     await run("tut_05", [], async () => {
-      for (const id of await progress.recordBotSetup(characterId)) {
+      const settings = {
+        huntRadius: 10,
+        targetMonsterIds: ["wild_boar"],
+        skillOrder: [],
+        useHpPotionBelow: 0.3,
+        useMpPotionBelow: 0.2,
+        keepGrades: ["blue" as const],
+        returnWhenBagFull: true,
+      };
+      for (const id of await afk.saveBotSettings(characterId, settings)) {
         const st = quests.get(id)!;
         st.counts = st.counts.map((_, i) => quest(id).objectives[i]!.count);
       }
@@ -343,9 +354,17 @@ describe("tutorial chain tut_01 → tut_10 (GAME_SPEC 4.3.1)", () => {
       .filter((q) => q.chain === "recruit")
       .reduce((n, q) => n + (q.rewards.silver ?? 0), 0);
     expect(silverExpected).toBe(rewards - 10);
-    expect(await prisma.currencyLedger.count({ where: { characterId, reason: "quest_reward" } })).toBe(
-      data.quests.filter((q) => q.chain === "recruit" && q.rewards.silver).length,
-    );
+    expect(
+      await prisma.currencyLedger.count({
+        where: { characterId, currency: "silver", reason: "quest_reward" },
+      }),
+    ).toBe(data.quests.filter((q) => q.chain === "recruit" && q.rewards.silver).length);
+    // Bot time from lesson 5 is ledgered too (GAME_SPEC 3.2).
+    expect(
+      await prisma.currencyLedger.count({
+        where: { characterId, currency: "bot_seconds", reason: "quest_reward" },
+      }),
+    ).toBe(data.quests.filter((q) => q.chain === "recruit" && q.rewards.botSeconds).length);
     const c = await prisma.character.findUniqueOrThrow({ where: { id: characterId } });
     expect(c.level).toBeGreaterThanOrEqual(10);
     expect(await prisma.questProgress.count({ where: { characterId, status: "completed" } })).toBe(10);

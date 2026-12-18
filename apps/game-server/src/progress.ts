@@ -559,34 +559,9 @@ export class ProgressStore {
   }
 
   /**
-   * Mark bot_setup objectives done (tutorial lesson 5).
-   * TODO(phase 4): called when the client first saves its bot settings; until then only tests and tools use it.
-   * Online characters must also get the in-memory quest event (WorldRoom.questEvent) or the next save overwrites it.
-   */
-  recordBotSetup(characterId: string): Promise<string[]> {
-    return this.store.tx(characterId, async (tx) => {
-      const rows = await tx.questProgress.findMany({ where: { characterId, status: "active" } });
-      const done: string[] = [];
-      for (const row of rows) {
-        const def = this.quest(row.questId);
-        if (!def || !def.objectives.some((o) => o.type === "bot_setup")) continue;
-        const p = parseProgress(def, row.progress);
-        def.objectives.forEach((o, i) => {
-          if (o.type === "bot_setup") p.counts[i] = o.count;
-        });
-        await tx.questProgress.update({
-          where: { characterId_questId: { characterId, questId: row.questId } },
-          data: { progress: { counts: p.counts, seen: p.seen } },
-        });
-        done.push(row.questId);
-      }
-      return done;
-    });
-  }
-
-  /**
    * Turn in a finished quest: rewards are granted exactly once, in the transaction that marks it completed.
-   * Silver and items are ledgered; bot seconds go to Character.botTokensSeconds. EXP lives in the World's memory, so
+   * Silver, items and bot seconds are ledgered (bot seconds stop at bot.json maxStoredSeconds, so `botSeconds` in the
+   * result is what was actually added). EXP lives in the World's memory, so
    * the post-reward level/EXP computed from `exp` (the in-memory snapshot) is written here too; the caller then
    * applies the same EXP in memory.
    */
@@ -617,14 +592,16 @@ export class ProgressStore {
         data: {
           level: after.level,
           exp: BigInt(after.exp),
-          ...(r.botSeconds ? { botTokensSeconds: { increment: r.botSeconds } } : {}),
         },
       });
+      const bot = r.botSeconds
+        ? await this.store.addBotSeconds(tx, characterId, r.botSeconds, "quest_reward", def.id)
+        : { applied: 0 };
       return ok({
         exp: r.exp ?? 0,
         silver: r.silver ?? 0,
         items: r.items ?? [],
-        botSeconds: r.botSeconds ?? 0,
+        botSeconds: bot.applied,
       });
     });
   }

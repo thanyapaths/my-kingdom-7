@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DropFilter, EquipSlot } from "./game.ts";
+import { BotSettings, DropFilter, EquipSlot } from "./game.ts";
 import { StatBlock } from "./data.ts";
 
 /**
@@ -87,6 +87,19 @@ export const ClientMessages = {
   startGraduation: Empty,
   /** Leave an instance and return to its return zone; the server answers with "zoneChange". */
   leaveInstance: Empty,
+
+  // ── phase 4: loyal-guard bot and offline camp (GAME_SPEC 3.3–3.4) ──
+  /** Save bot settings (validated by BotSettings; ids checked against data). Completes tut_05's bot_setup. */
+  setBotSettings: z.object({ settings: BotSettings }),
+  /** Start auto mode: needs saved settings and edict-token time. The server drains tokens by its own clock. */
+  botStart: Empty,
+  botStop: Empty,
+  /** Buy one block of bot time with silver (bot.json purchase; limited per server day, capped at max stored). */
+  buyBotTime: Empty,
+  /** Claim the pending offline-camp reward computed by the server at login. */
+  claimCamp: Empty,
+  /** Upgrade the training camp one tier with silver (camp.json tierUpgradeCost). */
+  upgradeCamp: Empty,
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 
