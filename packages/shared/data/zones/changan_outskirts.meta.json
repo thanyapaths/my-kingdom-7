@@ -17,6 +17,12 @@
   ],
   "npcs": [
     {
+      "id": "npc_camp_blacksmith",
+      "x": -10,
+      "z": 44,
+      "npcId": "camp_blacksmith"
+    },
+    {
       "id": "npc_camp_merchant",
       "x": -6,
       "z": 41,

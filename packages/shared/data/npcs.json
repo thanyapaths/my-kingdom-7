@@ -53,5 +53,12 @@
     "role": "school_master",
     "schoolId": "assassin",
     "model": "master"
+  },
+  {
+    "id": "camp_blacksmith",
+    "name": { "th": "ช่างตีเหล็กเฒ่าโอว", "en": "Old Smith Ou" },
+    "role": "blacksmith",
+    "shopId": "blacksmith",
+    "model": "smith"
   }
 ]

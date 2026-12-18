@@ -11,5 +11,17 @@
       { "itemId": "padded_vest", "price": 15 },
       { "itemId": "straw_sandals", "price": 8 }
     ]
+  },
+  "blacksmith": {
+    "items": [
+      { "itemId": "iron_ore", "price": 5 },
+      { "itemId": "hardwood", "price": 5 },
+      { "itemId": "hemp_cloth", "price": 5 },
+      { "itemId": "crystal_shard", "price": 30 },
+      { "itemId": "fine_steel", "price": 45 },
+      { "itemId": "enhance_stone_low", "price": 20 },
+      { "itemId": "enhance_stone_mid", "price": 80 },
+      { "itemId": "refine_stone", "price": 200 }
+    ]
   }
 }

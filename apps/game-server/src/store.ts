@@ -7,7 +7,15 @@ import {
   type EquipSlot,
   type GameData,
   type ItemDef,
+  // phase 5: equipment
+  gearContribution,
+  isEquipment,
+  ItemOptionsData,
+  rollDropOptions,
+  type GearContribution,
+  type Rng,
 } from "@mk7/shared";
+import { cryptoRng } from "./cryptoRng.ts"; // phase 5: equipment
 
 export type Tx = Prisma.TransactionClient;
 
@@ -21,6 +29,24 @@ export interface InventoryItem {
   slot: number | null;
   equipSlot: string | null;
   expiresAt: string | null;
+  // phase 5: equipment
+  enhanceFailStack: number;
+  options: ItemOptionsData | null;
+  craftedBy: string | null;
+}
+
+/** Phase 5: equipment — set on a newly created instance (rolled options, crafted colour, maker signature). */
+export interface NewItemExtra {
+  options?: ItemOptionsData | null;
+  grade?: string;
+  craftedBy?: string | null;
+}
+
+/** Stored options JSON → ItemOptionsData (null when absent or malformed). */
+export function parseItemOptions(raw: unknown): ItemOptionsData | null {
+  if (raw === null || raw === undefined) return null;
+  const r = ItemOptionsData.safeParse(raw);
+  return r.success ? r.data : null;
 }
 
 export interface InventorySnapshot {
@@ -76,6 +102,8 @@ const gradeRank = (g: string) => GRADES.indexOf(g as (typeof GRADES)[number]);
  */
 export class GameStore {
   private readonly queues = new Map<string, Promise<unknown>>();
+  /** Phase 5: equipment — RNG for option rolls on equipment drops (crypto-backed; tests may replace it). */
+  optionRng: Rng = cryptoRng;
 
   constructor(
     readonly prisma: PrismaClient,
@@ -181,17 +209,30 @@ export class GameStore {
         slot: i.slot,
         equipSlot: i.equipSlot,
         expiresAt: i.expiresAt?.toISOString() ?? null,
+        // phase 5: equipment
+        enhanceFailStack: i.enhanceFailStack,
+        options: parseItemOptions(i.options),
+        craftedBy: i.craftedBy,
       })),
     };
   }
 
-  async equipped(characterId: string): Promise<{ slot: string; def: ItemDef }[]> {
+  async equipped(characterId: string): Promise<{ slot: string; def: ItemDef; gear: GearContribution }[]> {
     const rows = await this.prisma.itemInstance.findMany({
       where: { ownerId: characterId, location: "equip" },
     });
     return rows.flatMap((r) => {
       const def = this.data.itemById.get(r.itemDefId);
-      return def && r.equipSlot ? [{ slot: r.equipSlot, def }] : [];
+      if (!def || !r.equipSlot) return [];
+      // phase 5: equipment — enhanced main stats and option lines.
+      const gear = gearContribution(
+        def,
+        r.enhance,
+        parseItemOptions(r.options),
+        this.data.enhance,
+        this.data.optionById,
+      );
+      return [{ slot: r.equipSlot, def, gear }];
     });
   }
 
@@ -266,7 +307,8 @@ export class GameStore {
 
   // ───────────────────────────── items ─────────────────────────────
 
-  private async freeBagSlot(tx: Tx, characterId: string): Promise<number | null> {
+  /** First free bag slot, or null when the bag is full (public for phase 5 crafting). */
+  async freeBagSlot(tx: Tx, characterId: string): Promise<number | null> {
     const used = await tx.itemInstance.findMany({
       where: { ownerId: characterId, location: "bag" },
       select: { slot: true },
@@ -287,6 +329,7 @@ export class GameStore {
     qty: number,
     reason: string,
     refId?: string,
+    extra?: NewItemExtra,
   ): Promise<"bag" | "overflow" | "converted"> {
     const def = this.def(itemDefId);
     let remaining = qty;
@@ -312,13 +355,20 @@ export class GameStore {
       const slot = await this.freeBagSlot(tx, characterId);
       if (slot !== null) {
         const it = await tx.itemInstance.create({
-          data: { ownerId: characterId, itemDefId, qty: chunk, grade: def.grade, location: "bag", slot },
+          data: {
+            ownerId: characterId,
+            itemDefId,
+            qty: chunk,
+            location: "bag",
+            slot,
+            ...this.extraData(def, extra),
+          },
         });
         await tx.itemLedger.create({
           data: { characterId, itemDefId, itemInstanceId: it.id, delta: chunk, reason, refId: refId ?? null },
         });
       } else {
-        to = await this.toOverflow(tx, characterId, def, chunk, reason, refId);
+        to = await this.toOverflow(tx, characterId, def, chunk, reason, refId, extra);
       }
       remaining -= chunk;
     }
@@ -332,6 +382,7 @@ export class GameStore {
     qty: number,
     reason: string,
     refId?: string,
+    extra?: NewItemExtra,
   ): Promise<"overflow" | "converted"> {
     const inv = this.data.config.inventory;
     const existing = await tx.itemInstance.findMany({
@@ -371,8 +422,8 @@ export class GameStore {
         ownerId: characterId,
         itemDefId: def.id,
         qty,
-        grade: def.grade,
         location: "overflow",
+        ...this.extraData(def, extra),
         expiresAt: new Date(Date.now() + inv.overflowDays * DAY),
       },
     });
@@ -387,6 +438,15 @@ export class GameStore {
       },
     });
     return "overflow";
+  }
+
+  /** Phase 5: equipment — grade, options and maker of a new instance. */
+  private extraData(def: ItemDef, extra?: NewItemExtra) {
+    return {
+      grade: extra?.grade ?? def.grade,
+      ...(extra?.options ? { options: extra.options } : {}),
+      ...(extra?.craftedBy ? { craftedBy: extra.craftedBy } : {}),
+    };
   }
 
   private async purgeOverflow(tx: Tx, characterId: string) {
@@ -417,6 +477,8 @@ export class GameStore {
     refId: string,
     multiplierReason = "monster_drop",
     botKeepGrades?: readonly string[],
+    /** Phase 5: equipment — equipment drops roll option lines from this source (GAME_SPEC 6.2). */
+    optionSource?: "monster" | "boss",
   ): Promise<LootResult> {
     return this.tx(characterId, async (tx) => {
       const c = await tx.character.findUniqueOrThrow({
@@ -438,6 +500,16 @@ export class GameStore {
           });
           out.silver += def.sellPrice * it.qty;
           out.items.push({ itemDefId: def.id, qty: it.qty, to: "converted" });
+          continue;
+        }
+        // phase 5: equipment — every dropped piece rolls its own options.
+        if (optionSource && isEquipment(def)) {
+          let to: "bag" | "overflow" | "converted" = "bag";
+          for (let n = 0; n < it.qty; n++) {
+            const options = rollDropOptions(this.data.itemOptions, def, optionSource, this.optionRng);
+            to = await this.addItem(tx, characterId, def.id, 1, multiplierReason, refId, { options });
+          }
+          out.items.push({ itemDefId: def.id, qty: it.qty, to });
           continue;
         }
         const to = await this.addItem(tx, characterId, def.id, it.qty, multiplierReason, refId);

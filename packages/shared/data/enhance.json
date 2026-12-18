@@ -1,0 +1,27 @@
+{
+  "steps": [
+    { "chance": 1.0, "failDrop": 0, "stones": 1, "silver": 100 },
+    { "chance": 1.0, "failDrop": 0, "stones": 1, "silver": 150 },
+    { "chance": 0.95, "failDrop": 0, "stones": 1, "silver": 250 },
+    { "chance": 0.85, "failDrop": 0, "stones": 2, "silver": 400 },
+    { "chance": 0.75, "failDrop": 0, "stones": 2, "silver": 600 },
+    { "chance": 0.6, "failDrop": 1, "stones": 3, "silver": 900 },
+    { "chance": 0.45, "failDrop": 1, "stones": 3, "silver": 1300 },
+    { "chance": 0.3, "failDrop": 1, "stones": 4, "silver": 1800 },
+    { "chance": 0.2, "failDrop": 1, "stones": 4, "silver": 2500 },
+    { "chance": 0.1, "failDrop": 1, "stones": 5, "silver": 3500 }
+  ],
+  "bonusByLevel": [0, 0.03, 0.06, 0.1, 0.14, 0.19, 0.25, 0.32, 0.4, 0.5, 0.65],
+  "failStackBonus": 0.03,
+  "silverPerItemLevel": 5,
+  "stones": [
+    { "itemId": "enhance_stone_low", "maxItemLevel": 39 },
+    { "itemId": "enhance_stone_mid", "maxItemLevel": 79 },
+    { "itemId": "enhance_stone_high", "maxItemLevel": 120 }
+  ],
+  "protectionTalismanId": "talisman_protection",
+  "fortuneTalismanId": "talisman_fortune",
+  "fortuneBonus": 0.1,
+  "announceFromLevel": 6,
+  "glowLevel": 10
+}

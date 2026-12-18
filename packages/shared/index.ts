@@ -15,3 +15,10 @@ export * from "./formulas/drops.ts";
 export * from "./formulas/progression.ts";
 export * from "./types/index.ts";
 export * from "./gameData.ts";
+// ── phase 5: equipment ──
+export * from "./schemas/equipment.ts";
+export * from "./formulas/itemOptions.ts";
+export * from "./formulas/enhance.ts";
+export * from "./formulas/craft.ts";
+export * from "./equipmentData.ts";
+// ── end phase 5: equipment ──

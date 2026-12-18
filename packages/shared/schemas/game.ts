@@ -291,7 +291,8 @@ export const NpcsFile = z.array(
   z.object({
     id: z.string(),
     name: LocalizedText,
-    role: z.enum(["instructor", "shop", "school_master"]),
+    // phase 5: equipment adds "blacksmith" (enhance, craft, refine, dismantle, professions and recipes).
+    role: z.enum(["instructor", "shop", "school_master", "blacksmith"]),
     shopId: z.string().optional(),
     schoolId: z.string().optional(),
     model: z.string(),

@@ -26,6 +26,7 @@ import {
   type StanceId,
   type StatBlock,
   type StatBonuses,
+  type GearContribution, // phase 5: equipment
 } from "@mk7/shared";
 import { Pathfinder, type Waypoint } from "./pathfind.ts";
 import { SpatialHash } from "./spatialHash.ts";
@@ -33,6 +34,8 @@ import { SpatialHash } from "./spatialHash.ts";
 export interface EquippedItem {
   slot: string;
   def: ItemDef;
+  /** Phase 5: equipment — enhanced main stats and option bonuses (absent = the item's base stats only). */
+  gear?: GearContribution;
 }
 
 /** A skill the character knows (GAME_SPEC 4.4). `usable` is false for skills of a school they resigned from. */
@@ -485,9 +488,19 @@ export class World {
    * Bonuses = meridians + stance + active buffs (GAME_SPEC 4.4–4.5); called on change only, never per tick.
    */
   recalc(p: PlayerEnt) {
-    const gear = p.equipment.map((e) => e.def.baseStats ?? {});
+    const gear = p.equipment.map((e) => e.gear?.stats ?? e.def.baseStats ?? {});
     const mer = meridianStatBonuses(this.opts.data, p.meridians);
     const b = mer.bonuses;
+    // phase 5: equipment — option lines (flat, percent and qi gain).
+    let gearQiGain = 0;
+    for (const e of p.equipment) {
+      if (!e.gear) continue;
+      for (const [k, v] of Object.entries(e.gear.flat) as [keyof StatBonuses["flat"], number][])
+        b.flat[k] = (b.flat[k] ?? 0) + v;
+      for (const [k, v] of Object.entries(e.gear.percent) as [keyof StatBonuses["percent"], number][])
+        b.percent[k] = (b.percent[k] ?? 0) + v;
+      gearQiGain += e.gear.qiGain;
+    }
     const pct = (k: keyof StatBonuses["percent"], v: number) => (b.percent[k] = (b.percent[k] ?? 0) + v);
     let speed = 0;
     let eva = 0;
@@ -495,7 +508,7 @@ export class World {
       damageTaken: 1 + mer.damageTaken,
       reflect: 0,
       critDamageBonus: mer.critDamage,
-      qiGain: mer.qiGain,
+      qiGain: mer.qiGain + gearQiGain,
       stunned: false,
     };
     const stance = this.opts.data.stances.stances.find((x) => x.id === p.stance)?.modifiers;

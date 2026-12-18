@@ -5,6 +5,7 @@
  */
 import type { StatBlock } from "./data.ts";
 import type { BotSettings } from "./game.ts";
+import type { CraftGrade, CraftType, ItemOptionsData, OptionLine } from "./equipment.ts"; // phase 5: equipment
 
 export interface KnownSkill {
   skillId: string;
@@ -67,7 +68,9 @@ export type NpcOption =
   | { kind: "joinSchool"; schoolId: string }
   | { kind: "advanceTier"; tier: number; fee: number; levelReq: number }
   | { kind: "trySchoolSkill"; schoolId: string; skillId: string }
-  | { kind: "startGraduation" };
+  | { kind: "startGraduation" }
+  // phase 5: equipment — the blacksmith's forge window (enhance, craft, refine, dismantle).
+  | { kind: "forge" };
 
 /** "npc": reply to npcTalk. */
 export interface NpcMsg {
@@ -128,3 +131,77 @@ export interface CampMsg {
   /** Silver for the next tier, or null at max tier. */
   nextUpgradeCost: number | null;
 }
+
+// ── phase 5: equipment (GAME_SPEC 6) ──
+
+/** Extra fields of an equipment entry in "inventory" (alongside id, itemDefId, grade, enhance …). */
+export interface InventoryEquipmentFields {
+  enhanceFailStack: number;
+  /** Rolled option lines; null for items bought from shops or given by quests. */
+  options: ItemOptionsData | null;
+  /** ลายเซ็นช่าง: the crafter's character name (superior and masterwork crafts). */
+  craftedBy: string | null;
+}
+
+export interface ProfessionState {
+  craftType: CraftType;
+  level: number;
+  exp: number;
+  /** EXP needed for the next level; 0 at the max level. */
+  expToNext: number;
+}
+
+/** "crafting": professions and known recipes; sent on join and after any change. */
+export interface CraftingMsg {
+  professions: ProfessionState[];
+  maxProfessions: number;
+  recipes: string[];
+}
+
+/** "enhanceResult": answer to "enhance". */
+export interface EnhanceResultMsg {
+  itemId: string;
+  itemDefId: string;
+  success: boolean;
+  from: number;
+  to: number;
+  /** The chance that was rolled against (after rate, fail stack and talisman). */
+  chance: number;
+  failStack: number;
+  /** The protection talisman kept the level. */
+  saved: boolean;
+}
+
+/** "craftResult": answer to "craft". */
+export interface CraftResultMsg {
+  itemId: string;
+  itemDefId: string;
+  craftGrade: CraftGrade;
+  grade: string;
+  options: OptionLine[];
+  signed: boolean;
+  profession: ProfessionState;
+  levelUp: boolean;
+}
+
+/** "refineResult": answer to "refine". */
+export interface RefineResultMsg {
+  itemId: string;
+  line: number;
+  before: OptionLine;
+  after: OptionLine;
+}
+
+/** "dismantleResult": answer to "dismantle". */
+export interface DismantleResultMsg {
+  itemDefId: string;
+  items: { itemId: string; qty: number }[];
+}
+
+/** "enhanceAnnounce": broadcast to the zone when someone reaches +6 or higher (players can hide these). */
+export interface EnhanceAnnounceMsg {
+  name: string;
+  itemDefId: string;
+  level: number;
+}
+// ── end phase 5: equipment ──

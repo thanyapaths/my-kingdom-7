@@ -21,6 +21,13 @@ import {
   type SkillFx,
   type SkillsMsg,
   type ZoneChangeMsg,
+  // phase 5: equipment
+  type CraftingMsg,
+  type CraftResultMsg,
+  type DismantleResultMsg,
+  type EnhanceAnnounceMsg,
+  type EnhanceResultMsg,
+  type RefineResultMsg,
 } from "@mk7/shared";
 import type { z } from "zod";
 import { authoriseJoin, type JoinCharacter, type JoinRepo } from "../auth.ts";
@@ -55,6 +62,7 @@ import {
 import type { RatesService } from "../rates.ts";
 import { AfkStore, type BotRecord } from "../afk.ts";
 import { Entity, WorldState } from "../state.ts";
+import { EquipmentStore } from "../equipment.ts"; // phase 5: equipment
 
 export interface WorldDeps {
   secret: string;
@@ -73,6 +81,8 @@ export interface WorldDeps {
   now?: () => number;
   /** RNG for the offline camp drops (server side). Defaults to Math.random. */
   campRng?: Rng;
+  /** Phase 5: equipment services (enhance, craft, refine, dismantle); built from `store` when omitted. */
+  equipment?: EquipmentStore;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
 
@@ -159,6 +169,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   private ownerCharacterId: string | null = null;
   private progressStore?: ProgressStore;
   private afkStore?: AfkStore;
+  private equipmentStore?: EquipmentStore; // phase 5: equipment
   private lastBotDayCheck = 0;
   metrics!: TickMetrics;
   /** Time spent encoding and sending state patches (per-client AOI views included). */
@@ -183,6 +194,12 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   get afk(): AfkStore {
     this.afkStore ??= this.deps.afk ?? new AfkStore(this.deps.store, this.data);
     return this.afkStore;
+  }
+
+  // phase 5: equipment
+  get equipment(): EquipmentStore {
+    this.equipmentStore ??= this.deps.equipment ?? new EquipmentStore(this.deps.store, this.data);
+    return this.equipmentStore;
   }
 
   /** The server clock (injectable for tests). Client-supplied times are never used. */
@@ -495,6 +512,77 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       s.client.send("camp", msg);
       await this.sendInventory(s);
     },
+
+    // ── phase 5: equipment (GAME_SPEC 6) — every action needs a blacksmith in range ──
+    enhance: async (s, m) => {
+      if (!this.forgeInRange(s)) return;
+      const p = s.player;
+      const rate = this.deps.rates.multiplier("enhanceSuccess", this.zone.def.id, p.level);
+      const r = await this.equipment.enhance(p.characterId, m.itemId, {
+        protect: m.protect,
+        fortune: m.fortune,
+        rate,
+      });
+      if (!r.ok) return this.fail(s, r.reason);
+      const msg: EnhanceResultMsg = r.value.result;
+      s.client.send("enhanceResult", msg);
+      // TODO(GAME_SPEC 6.1): announce to the whole region (แคว้น) once cross-room chat exists (world-service, phase 8).
+      if (r.value.announce) {
+        const ann: EnhanceAnnounceMsg = { name: p.name, itemDefId: msg.itemDefId, level: msg.to };
+        this.broadcast("enhanceAnnounce", ann);
+      }
+      if (r.value.equipped) await this.refreshEquipment(s);
+      else await this.sendInventory(s);
+    },
+    craft: async (s, m) => {
+      if (!this.forgeInRange(s)) return;
+      const p = s.player;
+      const rate = this.deps.rates.multiplier("craftGreatSuccess", this.zone.def.id, p.level);
+      const r = await this.equipment.craft(p.characterId, m.recipeId, {
+        ...(m.catalystItemId ? { catalystItemId: m.catalystItemId } : {}),
+        rate,
+      });
+      if (!r.ok) return this.fail(s, r.reason);
+      const msg: CraftResultMsg = r.value;
+      s.client.send("craftResult", msg);
+      await this.sendCrafting(s);
+      await this.sendInventory(s);
+    },
+    refine: async (s, m) => {
+      if (!this.forgeInRange(s)) return;
+      const r = await this.equipment.refine(s.player.characterId, m.itemId, m.locks);
+      if (!r.ok) return this.fail(s, r.reason);
+      const { equipped, ...rest } = r.value;
+      const msg: RefineResultMsg = rest;
+      s.client.send("refineResult", msg);
+      if (equipped) await this.refreshEquipment(s);
+      else await this.sendInventory(s);
+    },
+    dismantle: async (s, m) => {
+      if (!this.forgeInRange(s)) return;
+      const r = await this.equipment.dismantle(s.player.characterId, m.itemId);
+      if (!r.ok) return this.fail(s, r.reason);
+      const msg: DismantleResultMsg = r.value;
+      s.client.send("dismantleResult", msg);
+      await this.sendInventory(s);
+    },
+    learnProfession: async (s, m) => {
+      if (!this.forgeInRange(s)) return;
+      const r = await this.equipment.learnProfession(s.player.characterId, m.craftType);
+      if (!r.ok) return this.fail(s, r.reason);
+      const msg: CraftingMsg = r.value;
+      s.client.send("crafting", msg);
+    },
+    learnRecipe: async (s, m) => {
+      if (!this.forgeInRange(s)) return;
+      const r = await this.equipment.learnRecipe(s.player.characterId, m.recipeId);
+      if (!r.ok) return this.fail(s, r.reason);
+      const msg: CraftingMsg = r.value;
+      s.client.send("crafting", msg);
+      await this.sendInventory(s);
+    },
+    crafting: (s) => this.sendCrafting(s),
+    // ── end phase 5: equipment ──
   };
 
   override messages = Object.fromEntries([
@@ -671,6 +759,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.sendBot(s);
     client.send("camp", afk.camp);
     await this.sendInventory(s);
+    await this.sendCrafting(s); // phase 5: equipment
     client.send("rateEvents", this.deps.rates.activeEvents(this.zone.def.id, player.level));
   }
 
@@ -889,6 +978,24 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     return def.giver ?? null;
   }
 
+  // ── phase 5: equipment ──
+  /** A blacksmith of this zone within talk range; sends the error itself. */
+  private forgeInRange(s: Session): boolean {
+    const smiths = this.data.npcs.filter((n) => n.role === "blacksmith" && this.npcPos.has(n.id));
+    if (smiths.length === 0) {
+      this.fail(s, "no_forge");
+      return false;
+    }
+    const nearest = smiths.reduce((a, b) => (this.npcDistance(s, b.id) < this.npcDistance(s, a.id) ? b : a));
+    return this.npcInRange(s, nearest.id);
+  }
+
+  async sendCrafting(s: Session) {
+    const msg: CraftingMsg = await this.equipment.crafting(s.player.characterId);
+    s.client.send("crafting", msg);
+  }
+  // ── end phase 5: equipment ──
+
   private npcDistance(s: Session, npcId: string): number {
     const pos = this.npcPos.get(npcId);
     return pos ? Math.hypot(pos.x - s.player.x, pos.z - s.player.z) : Infinity;
@@ -938,6 +1045,12 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const shop = this.data.shops[npc.shopId];
       const open = !shop?.unlockQuestId || s.prog.quests.get(shop.unlockQuestId)?.status === "completed";
       if (shop && open) options.push({ kind: "shop", items: shop.items.map((i) => ({ ...i })) });
+    }
+    // phase 5: equipment — the blacksmith sells materials and opens the forge.
+    if (npc.role === "blacksmith") {
+      const shop = npc.shopId ? this.data.shops[npc.shopId] : undefined;
+      if (shop) options.push({ kind: "shop", items: shop.items.map((i) => ({ ...i })) });
+      options.push({ kind: "forge" });
     }
     if (npc.role === "school_master" && npc.schoolId) {
       const graduated = !grad || s.prog.quests.get(grad.id)?.status === "completed";
@@ -1238,7 +1351,15 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     // While the bot runs, equipment of grades its settings do not keep is converted to silver (GAME_SPEC 3.3).
     const keep = s?.bot.active ? (s.bot.settings?.keepGrades ?? []) : undefined;
     void this.deps.store
-      .grantLoot(p.characterId, roll, refId, "monster_drop", keep)
+      .grantLoot(
+        p.characterId,
+        roll,
+        refId,
+        "monster_drop",
+        keep,
+        // phase 5: equipment — option lines by drop source (GAME_SPEC 6.2).
+        this.data.itemOptions.bossMonsterIds.includes(m.def.id) ? "boss" : "monster",
+      )
       .then(async (res) => {
         const live = this.sessions.get(p.id);
         if (!live) return;

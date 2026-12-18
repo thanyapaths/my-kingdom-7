@@ -102,6 +102,8 @@ def changan_outskirts():
     marker("spawn_camp", c["markers"], 0, 46, mk7_marker="spawn")
     marker("npc_drill_instructor", c["markers"], 3, 40, mk7_marker="npc", mk7_npc_id="drill_instructor")
     marker("npc_camp_merchant", c["markers"], -6, 41, mk7_marker="npc", mk7_npc_id="camp_merchant")
+    # phase 5: equipment — the camp blacksmith (enhance / craft / refine / dismantle).
+    marker("npc_camp_blacksmith", c["markers"], -10, 44, mk7_marker="npc", mk7_npc_id="camp_blacksmith")
     for i, school in enumerate(["strategist", "mohist", "taoist", "confucian", "legalist", "assassin"]):
         marker(f"npc_master_{school}", c["markers"], 33 + i * 3, 18, mk7_marker="npc", mk7_npc_id=f"master_{school}")
 

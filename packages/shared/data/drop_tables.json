@@ -39,7 +39,8 @@
         { "itemId": "straw_sandals", "chance": 0.05, "min": 1, "max": 1 },
         { "itemId": "bronze_jian", "chance": 0.02, "min": 1, "max": 1 },
         { "itemId": "scripture:recruit_whirlwind", "chance": 0.02, "min": 1, "max": 1 },
-        { "itemId": "promotion_token_wood", "chance": 0.01, "min": 1, "max": 1 }
+        { "itemId": "promotion_token_wood", "chance": 0.01, "min": 1, "max": 1 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 3 }
       ]
     },
     "grey_wolf": {
@@ -49,7 +50,8 @@
         { "itemId": "hp_potion_small", "chance": 0.2, "min": 1, "max": 2 },
         { "pool": "path_all", "chance": 0.02, "min": 1, "max": 1 },
         { "itemId": "complete_scripture_set", "chance": 0.002, "min": 1, "max": 1 },
-        { "itemId": "promotion_token_wood", "chance": 0.015, "min": 1, "max": 1 }
+        { "itemId": "promotion_token_wood", "chance": 0.015, "min": 1, "max": 1 },
+        { "itemId": "hardwood", "chance": 0.2, "min": 1, "max": 2 }
       ]
     },
     "bandit_chief": {
@@ -57,7 +59,14 @@
       "items": [
         { "itemId": "promotion_token_wood", "chance": 1, "min": 1, "max": 1 },
         { "itemId": "bronze_jian", "chance": 0.5, "min": 1, "max": 1 },
-        { "pool": "path_all", "chance": 0.3, "min": 1, "max": 1 }
+        { "pool": "path_all", "chance": 0.3, "min": 1, "max": 1 },
+        { "itemId": "fine_steel", "chance": 0.5, "min": 1, "max": 3 },
+        { "itemId": "recipe_crescent_glaive", "chance": 0.08, "min": 1, "max": 1 },
+        { "itemId": "talisman_fortune", "chance": 0.05, "min": 1, "max": 1 },
+        { "itemId": "talisman_protection", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "catalyst_crit", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "catalyst_str", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "option_lock", "chance": 0.02, "min": 1, "max": 1 }
       ]
     }
   }

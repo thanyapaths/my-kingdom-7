@@ -1,5 +1,5 @@
 // GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items,
-// 3 skills/meridians/quests, 4 bot/offline camp.
+// 3 skills/meridians/quests, 4 bot/offline camp, 5 equipment (crafting professions and recipes).
 
 generator client {
   provider     = "prisma-client"
@@ -122,6 +122,9 @@ model Character {
   skills         Skill[]
   meridians      Meridian[]
   quests         QuestProgress[]
+  // phase 5: equipment
+  craftingSkills CraftingSkill[]
+  knownRecipes   KnownRecipe[]
 
   @@unique([serverId, name])
   @@index([accountId, serverId])
@@ -271,3 +274,33 @@ model QuestProgress {
   @@id([characterId, questId])
   @@index([characterId, status])
 }
+
+// ── phase 5: equipment (GAME_SPEC 6.3) ──
+// Equipment itself lives in ItemInstance: grade (colour), enhance, enhanceFailStack, options (ItemOptionsData in
+// @mk7/shared) and craftedBy (ลายเซ็นช่าง).
+
+/// สายช่าง: a crafting profession the character took up (at most crafting.json maxProfessions). Level 1–100.
+model CraftingSkill {
+  characterId String   @db.Uuid
+  craftType   String
+  level       Int      @default(1)
+  exp         Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, craftType])
+}
+
+/// A recipe the character can craft (taught by the master smith, or read from a boss / quest scroll).
+model KnownRecipe {
+  characterId String   @db.Uuid
+  recipeId    String
+  learnedAt   DateTime @default(now())
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, recipeId])
+}
+// ── end phase 5: equipment ──

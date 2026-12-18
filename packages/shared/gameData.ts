@@ -41,6 +41,9 @@ import {
   type ItemDef,
   SCRIPTURE_PREFIX,
 } from "./schemas/game.ts";
+// ── phase 5: equipment ──
+import { equipmentItems, loadEquipmentData, validateEquipment } from "./equipmentData.ts";
+// ── end phase 5: equipment ──
 
 /**
  * Every data file is validated with its Zod schema when first loaded (GAME_SPEC 11), then cross-checked
@@ -63,7 +66,10 @@ export function loadGameData() {
       teachesSkill: s.id,
       sellPrice: s.path ? 50 : 10,
     }));
-  const items = [...baseItems, ...scriptureItems];
+  // ── phase 5: equipment ── (equipment_items.json: crafted gear, materials, stones, talismans, recipe scrolls)
+  const items = [...baseItems, ...equipmentItems(), ...scriptureItems];
+  const equipment = loadEquipmentData();
+  // ── end phase 5: equipment ──
 
   const data = {
     rates: RatesFile.parse(ratesJson),
@@ -90,6 +96,9 @@ export function loadGameData() {
     quests: QuestsFile.parse(questsJson),
     camp: CampFile.parse(campJson),
     bot: BotFile.parse(botJson),
+    // ── phase 5: equipment ──
+    ...equipment,
+    // ── end phase 5: equipment ──
   };
   validateReferences(data);
   return data;
@@ -197,6 +206,10 @@ function validateReferences(d: GameData) {
   );
   if (d.meridians.meridians.length !== d.meridians.costMultiplierByMeridian.length)
     errors.push("meridians: cost table length");
+  // ── phase 5: equipment ──
+  need(new Set(d.items.map((i) => i.id)).size === d.items.length, "items: duplicate ids");
+  errors.push(...validateEquipment(d));
+  // ── end phase 5: equipment ──
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);
 }
 

@@ -1,0 +1,485 @@
+[
+  {
+    "id": "iron_ore",
+    "name": {
+      "th": "แร่เหล็ก",
+      "en": "Iron Ore"
+    },
+    "type": "material",
+    "grade": "white",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 2
+  },
+  {
+    "id": "hardwood",
+    "name": {
+      "th": "ไม้เนื้อแข็ง",
+      "en": "Hardwood"
+    },
+    "type": "material",
+    "grade": "white",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 2
+  },
+  {
+    "id": "hemp_cloth",
+    "name": {
+      "th": "ผ้าป่าน",
+      "en": "Hemp Cloth"
+    },
+    "type": "material",
+    "grade": "white",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 2
+  },
+  {
+    "id": "crystal_shard",
+    "name": {
+      "th": "เศษผลึกหิน",
+      "en": "Crystal Shard"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 10
+  },
+  {
+    "id": "fine_steel",
+    "name": {
+      "th": "เหล็กกล้าหลอม",
+      "en": "Refined Steel"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 15
+  },
+  {
+    "id": "option_fragment",
+    "name": {
+      "th": "เศษออปชั่น",
+      "en": "Option Fragment"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 8
+  },
+  {
+    "id": "enhance_stone_low",
+    "name": {
+      "th": "หินตีบวกขั้นต้น",
+      "en": "Lesser Forging Stone"
+    },
+    "type": "material",
+    "grade": "white",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 5
+  },
+  {
+    "id": "enhance_stone_mid",
+    "name": {
+      "th": "หินตีบวกขั้นกลาง",
+      "en": "Forging Stone"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 20
+  },
+  {
+    "id": "enhance_stone_high",
+    "name": {
+      "th": "หินตีบวกขั้นสูง",
+      "en": "Greater Forging Stone"
+    },
+    "type": "material",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 60
+  },
+  {
+    "id": "refine_stone",
+    "name": {
+      "th": "หินขัดเกลา",
+      "en": "Honing Stone"
+    },
+    "type": "material",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 40
+  },
+  {
+    "id": "talisman_protection",
+    "name": {
+      "th": "ยันต์คุ้มกัน",
+      "en": "Warding Talisman"
+    },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 50
+  },
+  {
+    "id": "talisman_fortune",
+    "name": {
+      "th": "ยันต์มงคล",
+      "en": "Fortune Talisman"
+    },
+    "type": "special",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 30
+  },
+  {
+    "id": "option_lock",
+    "name": {
+      "th": "ตราผนึกออปชั่น",
+      "en": "Option Seal"
+    },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 30
+  },
+  {
+    "id": "catalyst_crit",
+    "name": {
+      "th": "ตัวเร่งคริติคอล",
+      "en": "Catalyst of Precision"
+    },
+    "type": "material",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 40
+  },
+  {
+    "id": "catalyst_str",
+    "name": {
+      "th": "ตัวเร่งพละกำลัง",
+      "en": "Catalyst of Strength"
+    },
+    "type": "material",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 40
+  },
+  {
+    "id": "catalyst_vit",
+    "name": {
+      "th": "ตัวเร่งทนทาน",
+      "en": "Catalyst of Vitality"
+    },
+    "type": "material",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 40
+  },
+  {
+    "id": "catalyst_atk",
+    "name": {
+      "th": "ตัวเร่งพลังโจมตี",
+      "en": "Catalyst of Might"
+    },
+    "type": "material",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 40
+  },
+  {
+    "id": "recipe_crescent_glaive",
+    "name": {
+      "th": "ตำราสูตร: ง้าวจันทร์เสี้ยว",
+      "en": "Recipe: Crescent Glaive"
+    },
+    "type": "special",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 20
+  },
+  {
+    "id": "recipe_ganjiang",
+    "name": {
+      "th": "ตำราสูตร: ดาบกันเจียง",
+      "en": "Recipe: Ganjiang Sword"
+    },
+    "type": "special",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 20
+  },
+  {
+    "id": "recipe_moye",
+    "name": {
+      "th": "ตำราสูตร: ดาบม่อเสีย",
+      "en": "Recipe: Moye Sword"
+    },
+    "type": "special",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 20
+  },
+  {
+    "id": "iron_jian",
+    "name": {
+      "th": "ดาบตรงเหล็ก",
+      "en": "Iron Jian"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "grade": "green",
+    "levelReq": 10,
+    "baseStats": {
+      "atk": 22
+    },
+    "range": 2.5,
+    "attackIntervalMs": 950,
+    "model": "weapons/sword.glb",
+    "sellPrice": 60
+  },
+  {
+    "id": "iron_spear",
+    "name": {
+      "th": "ทวนเหล็ก",
+      "en": "Iron Spear"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "grade": "green",
+    "levelReq": 10,
+    "baseStats": {
+      "atk": 25
+    },
+    "range": 3.2,
+    "attackIntervalMs": 1150,
+    "model": "weapons/spear.glb",
+    "sellPrice": 60
+  },
+  {
+    "id": "crescent_glaive",
+    "name": {
+      "th": "ง้าวจันทร์เสี้ยว",
+      "en": "Crescent Glaive"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "spear",
+    "grade": "blue",
+    "levelReq": 15,
+    "baseStats": {
+      "atk": 34
+    },
+    "range": 3.4,
+    "attackIntervalMs": 1300,
+    "model": "weapons/spear.glb",
+    "sellPrice": 120
+  },
+  {
+    "id": "qin_crossbow",
+    "name": {
+      "th": "หน้าไม้ฉิน",
+      "en": "Qin Crossbow"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "crossbow",
+    "grade": "green",
+    "levelReq": 10,
+    "baseStats": {
+      "atk": 18
+    },
+    "range": 10,
+    "attackIntervalMs": 1350,
+    "model": "weapons/crossbow.glb",
+    "sellPrice": 60
+  },
+  {
+    "id": "crane_feather_fan",
+    "name": {
+      "th": "พัดขนกระเรียน",
+      "en": "Crane Feather Fan"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "fan",
+    "grade": "green",
+    "levelReq": 10,
+    "baseStats": {
+      "matk": 22
+    },
+    "range": 7,
+    "attackIntervalMs": 1150,
+    "model": "weapons/fan.glb",
+    "sellPrice": 60
+  },
+  {
+    "id": "ganjiang_sword",
+    "name": {
+      "th": "ดาบกันเจียง",
+      "en": "Ganjiang Sword"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "grade": "gold",
+    "levelReq": 30,
+    "baseStats": {
+      "atk": 70
+    },
+    "range": 2.6,
+    "attackIntervalMs": 900,
+    "model": "weapons/sword.glb",
+    "sellPrice": 800
+  },
+  {
+    "id": "moye_sword",
+    "name": {
+      "th": "ดาบม่อเสีย",
+      "en": "Moye Sword"
+    },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "grade": "gold",
+    "levelReq": 30,
+    "baseStats": {
+      "atk": 66,
+      "matk": 20
+    },
+    "range": 2.6,
+    "attackIntervalMs": 900,
+    "model": "weapons/sword.glb",
+    "sellPrice": 800
+  },
+  {
+    "id": "lamellar_armor",
+    "name": {
+      "th": "เกราะเกล็ดเหล็ก",
+      "en": "Lamellar Armour"
+    },
+    "type": "armor",
+    "slot": "armor",
+    "grade": "green",
+    "levelReq": 10,
+    "baseStats": {
+      "def": 16
+    },
+    "sellPrice": 60
+  },
+  {
+    "id": "iron_helmet",
+    "name": {
+      "th": "หมวกเหล็ก",
+      "en": "Iron Helmet"
+    },
+    "type": "armor",
+    "slot": "helmet",
+    "grade": "green",
+    "levelReq": 8,
+    "baseStats": {
+      "def": 8
+    },
+    "sellPrice": 40
+  },
+  {
+    "id": "traveler_boots",
+    "name": {
+      "th": "รองเท้าเดินทาง",
+      "en": "Traveller's Boots"
+    },
+    "type": "armor",
+    "slot": "boots",
+    "grade": "green",
+    "levelReq": 8,
+    "baseStats": {
+      "def": 6
+    },
+    "sellPrice": 40
+  },
+  {
+    "id": "bronze_ring",
+    "name": {
+      "th": "แหวนสำริด",
+      "en": "Bronze Ring"
+    },
+    "type": "armor",
+    "slot": "accessory",
+    "grade": "green",
+    "levelReq": 8,
+    "baseStats": {
+      "mdef": 4
+    },
+    "sellPrice": 40
+  },
+  {
+    "id": "officer_seal",
+    "name": {
+      "th": "ตราประจำตัวนายทหาร",
+      "en": "Officer's Seal"
+    },
+    "type": "armor",
+    "slot": "seal",
+    "grade": "green",
+    "levelReq": 10,
+    "baseStats": {
+      "def": 3,
+      "mdef": 3
+    },
+    "sellPrice": 50
+  },
+  {
+    "id": "battering_ram_kit",
+    "name": {
+      "th": "ชุดประกอบรถกระทุ้ง",
+      "en": "Battering Ram Kit"
+    },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 20,
+    "stackable": true,
+    "maxStack": 10,
+    "sellPrice": 200
+  }
+]

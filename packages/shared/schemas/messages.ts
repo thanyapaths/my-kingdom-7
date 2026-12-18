@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { BotSettings, DropFilter, EquipSlot } from "./game.ts";
 import { StatBlock } from "./data.ts";
+import { CraftType } from "./equipment.ts"; // phase 5: equipment
 
 /**
  * Options a client passes when joining a game room. Only identifiers — never results.
@@ -100,6 +101,30 @@ export const ClientMessages = {
   claimCamp: Empty,
   /** Upgrade the training camp one tier with silver (camp.json tierUpgradeCost). */
   upgradeCamp: Empty,
+
+  // ── phase 5: equipment (GAME_SPEC 6) — all at a blacksmith NPC in range ──
+  /**
+   * ตีบวก one level: stones + silver; `protect` uses a ยันต์คุ้มกัน (only consumed on steps that can lose a level),
+   * `fortune` a ยันต์มงคล. Bag or equipped items. The server rolls; the client only asks.
+   */
+  enhance: z.object({
+    itemId: z.uuid(),
+    protect: z.boolean().default(false),
+    fortune: z.boolean().default(false),
+  }),
+  /** Craft a known recipe; `catalystItemId` (item definition id) fixes the first option line. */
+  craft: z.object({ recipeId: Id, catalystItemId: Id.optional() }),
+  /** ขัดเกลา: re-roll the value of one random unlocked line; each locked line costs one option seal. */
+  refine: z.object({ itemId: z.uuid(), locks: z.array(z.number().int().min(0).max(5)).max(5) }),
+  /** ย่อย a bag item into materials and option fragments. */
+  dismantle: z.object({ itemId: z.uuid() }),
+  /** Take up a crafting profession (at most crafting.json maxProfessions). */
+  learnProfession: z.object({ craftType: CraftType }),
+  /** Learn a recipe: NPC recipes for silver, boss/quest recipes by reading the scroll from the bag. */
+  learnRecipe: z.object({ recipeId: Id }),
+  /** Ask for the "crafting" state again. */
+  crafting: Empty,
+  // ── end phase 5: equipment ──
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 
