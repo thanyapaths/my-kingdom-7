@@ -141,7 +141,11 @@ export class EquipmentStore {
     });
   }
 
-  /** NPC recipes cost silver; boss and quest recipes are read from their scroll (consumed). */
+  /**
+   * NPC recipes cost silver; boss and quest recipes are read from their scroll (consumed).
+   * TODO(GAME_SPEC 6.3/6.4): the legendary quest chain that hands out recipe_ganjiang / recipe_moye, and the
+   * Ganjiang–Moye pair set bonus, come with the quest content (phase 9); the scrolls only drop from nowhere yet.
+   */
   learnRecipe(characterId: string, recipeId: string): Promise<StoreResult<CraftingMsg>> {
     return this.guarded(characterId, async (tx) => {
       const recipe = this.data.recipeById.get(recipeId);
