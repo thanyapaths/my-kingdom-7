@@ -42,6 +42,7 @@
   "game.disconnected": "Disconnected from the server",
   "game.leave": "Back to character select",
   "settings.rotate": "Allow camera rotation",
+  "settings.ink": "Ink style",
   "world.nameLevel": "{name} Lv.{level}",
   "world.miss": "Miss",
   "world.crit": "{dmg}!",

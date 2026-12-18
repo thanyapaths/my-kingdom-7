@@ -42,6 +42,7 @@
   "game.disconnected": "ขาดการเชื่อมต่อจากเซิร์ฟเวอร์",
   "game.leave": "ออกไปหน้าเลือกตัวละคร",
   "settings.rotate": "หมุนกล้องได้",
+  "settings.ink": "ลายเส้นหมึก",
   "world.nameLevel": "{name} Lv.{level}",
   "world.miss": "พลาด",
   "world.crit": "{dmg}!",

@@ -50,6 +50,10 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     game.cam.rotationEnabled = rotate.checked;
     localStorage.setItem("mk7.rotateCamera", String(rotate.checked));
   });
+  // Hand-drawn ink look (inkStyle.ts): on = full lines + cel + paper, off = plain renderer. `?ink=1` = lite.
+  const ink = h("input", { type: "checkbox" }) as HTMLInputElement;
+  ink.checked = game.ink.current > 0;
+  ink.addEventListener("change", () => game.setInkQuality(ink.checked ? 2 : 0));
   const hud = h(
     "div",
     { class: "hud" },
@@ -59,6 +63,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       h("strong", {}, title),
       fps,
       h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
+      h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
       h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
     ),
     h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
