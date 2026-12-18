@@ -337,6 +337,15 @@ export class FollowerController {
     st.pity = r.pity;
   }
 
+  // ── phase 7: the Item Mall / a top-up changed jade, bound jade or the barracks outside follower requests ──
+  async refresh(ownerId: string): Promise<void> {
+    const st = this.states.get(ownerId);
+    if (!st || st.closed) return;
+    await this.reload(st);
+    this.send(st);
+  }
+  // ── end phase 7 ──
+
   /** Write memory progress first (queued per character), then re-read everything. */
   private async reload(st: FollowerState, authoritative: ReadonlySet<string> = new Set()) {
     await this.flush(st);

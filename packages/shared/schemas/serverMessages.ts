@@ -255,7 +255,7 @@ export interface FollowersMsg {
   barracks: { used: number; capacity: number; max: number; nextExpandCost: number | null };
   slots: { openWorld: number; dungeon: number; maxGenerals: number; inInstance: boolean };
   summonPoints: number;
-  /** Jade balances for the summon window (TODO(phase 7): the Item Mall owns top-ups). */
+  /** Jade balances for the summon window (phase 7: also pushed on their own as "wallet", see schemas/mall.ts). */
   jade: number;
   boundJade: number;
   /** bannerId → pity counters. */

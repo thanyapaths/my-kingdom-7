@@ -1,5 +1,6 @@
 // GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items,
-// 3 skills/meridians/quests, 4 bot/offline camp, 5 equipment (crafting professions and recipes).
+// 3 skills/meridians/quests, 4 bot/offline camp, 5 equipment (crafting professions and recipes),
+// 7 Item Mall / top-up (payment orders, shop purchases, monthly package, mall perks).
 
 generator client {
   provider     = "prisma-client"
@@ -33,6 +34,10 @@ model Account {
   refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
   characters          Character[]
+  // ── phase 7: Item Mall and top-up ──
+  paymentOrders       PaymentOrder[]
+  shopPurchases       ShopPurchase[]
+  // ── end phase 7 ──
 }
 
 model RefreshToken {
@@ -133,6 +138,12 @@ model Character {
   gachaLog       GachaLog[]
   followerAcct   FollowerAccount?
   // ── end phase 5: followers ──
+  // ── phase 7: Item Mall and top-up ──
+  paymentOrders  PaymentOrder[]
+  shopPurchases  ShopPurchase[]
+  monthlyPass    MonthlyPass?
+  perks          CharacterPerks?
+  // ── end phase 7 ──
 
   @@unique([serverId, name])
   @@index([accountId, serverId])
@@ -160,7 +171,9 @@ enum Currency {
   summon_points
 }
 
-/// TODO(GAME_SPEC 10/13): jade may move to the account level when Item Mall arrives (phase 7). Per character for now.
+/// Phase 7 decision (GAME_SPEC 10/13 "หยกผูกกับบัญชีหรือกับตัวละคร"): jade stays per character. A top-up order names
+/// the character to credit; the market (phase 8), gacha, mall and ledger all work per character, and a character's
+/// jade never crosses servers. See README "เฟส 7".
 model Wallet {
   characterId String   @id @db.Uuid
   silver      BigInt   @default(0)
@@ -430,3 +443,104 @@ model GachaLog {
 }
 
 // ───────────────────────────── end phase 5: followers ─────────────────────────────
+
+// ───────────────────────────── phase 7: Item Mall and top-up (GAME_SPEC 3.5, 3.6, 10) ─────────────────────────────
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  /// Rejected by the provider, or the paid amount / currency did not match the order (needs a manual look).
+  FAILED
+  REFUNDED
+}
+
+/// A real-money top-up (GAME_SPEC 3.6). Price and package come from topup.json when the order is created; jade is
+/// credited only by a signed provider webhook, once (status check under a row lock + unique providerTxnId).
+model PaymentOrder {
+  id            String        @id @default(uuid()) @db.Uuid
+  accountId     String        @db.Uuid
+  /// The character whose wallet receives the jade / monthly package (jade is per character, see Wallet). Set to null
+  /// if the character is deleted: the order (a financial record) stays.
+  characterId   String?       @db.Uuid
+  packageId     String
+  /// Minor units of `currency` (satang for THB).
+  amount        Int
+  currency      String
+  status        PaymentStatus @default(PENDING)
+  /// PaymentProvider name (mock, …).
+  provider      String
+  /// The provider's checkout / charge reference returned when the order was created.
+  providerRef   String?
+  /// The provider's transaction id from the paid webhook; unique so one payment can never pay twice.
+  providerTxnId String?       @unique
+  jadeGranted   Int           @default(0)
+  bonusJade     Int           @default(0)
+  /// This order used the account's first top-up bonus (once per account).
+  firstTopup    Boolean       @default(false)
+  failReason    String?
+  createdAt     DateTime      @default(now())
+  paidAt        DateTime?
+  refundedAt    DateTime?
+  updatedAt     DateTime      @updatedAt
+
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  character Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
+
+  @@index([accountId, status])
+  @@index([characterId])
+}
+
+/// One Item Mall purchase (GAME_SPEC 3.5). The idempotency key is unique per character: a repeated request returns
+/// `result` instead of charging again.
+model ShopPurchase {
+  id             String   @id @default(uuid()) @db.Uuid
+  accountId      String   @db.Uuid
+  characterId    String   @db.Uuid
+  productId      String
+  qty            Int
+  /// jade | bound_jade
+  currency       String
+  /// Total price paid (after discount).
+  priceJade      Int
+  idempotencyKey String
+  /// Server day (shop.json timezone) of the purchase, for per-day / per-week limits.
+  day            String
+  /// The MallResultMsg sent for this purchase.
+  result         Json
+  createdAt      DateTime @default(now())
+
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, idempotencyKey])
+  @@index([accountId, productId, day])
+}
+
+/// เบี้ยหวัดขุนนาง: bound jade once per server day from startDay to endDay (inclusive).
+model MonthlyPass {
+  characterId     String   @id @db.Uuid
+  startDay        String
+  endDay          String
+  boundJadePerDay Int
+  lastClaimDay    String?
+  updatedAt       DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+/// Lasting Item Mall effects on a character.
+model CharacterPerks {
+  characterId        String    @id @db.Uuid
+  /// Extra bag slots on top of game_config inventory.bagSize (shop.json maxBagSlotsBonus at most).
+  bagSlotsBonus      Int       @default(0)
+  /// ตำราเร่งฝึก: offline camp uses camp.json capHoursWithManual for logouts before this time.
+  campManualUntil    DateTime?
+  /// EXP elixir: kill EXP × expBoostMultiplier until this time.
+  expBoostUntil      DateTime?
+  expBoostMultiplier Float     @default(1)
+  updatedAt          DateTime  @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────────────── end phase 7 ─────────────────────────────

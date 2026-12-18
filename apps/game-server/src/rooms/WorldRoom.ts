@@ -68,6 +68,11 @@ import { FollowerStore } from "../followers.ts";
 import { delegateFollowerHandlers, FollowerController } from "../followerRoom.ts";
 import type { FollowerEnt } from "../sim/followerAi.ts";
 // ── end phase 5: followers ──
+// ── phase 7: Item Mall and top-up ──
+import type { WalletEvent } from "@mk7/shared";
+import { MallStore } from "../mall.ts";
+import { delegateMallHandlers, MallController } from "../mallRoom.ts";
+// ── end phase 7 ──
 
 export interface WorldDeps {
   secret: string;
@@ -94,6 +99,8 @@ export interface WorldDeps {
   /** RNG for recruiting, growth rolls, summons and the follower AI. Defaults to Math.random. */
   followerRng?: Rng;
   // ── end phase 5: followers ──
+  /** Phase 7: Item Mall services; built from `store` when omitted. */
+  mall?: MallStore;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
 
@@ -191,6 +198,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   // ── phase 5: followers ──
   followers!: FollowerController;
   // ── end phase 5: followers ──
+  mall!: MallController; // phase 7
 
   override maxClients = gameData().config.server.zoneSoftCap;
   override maxMessagesPerSecond = 40;
@@ -255,6 +263,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       if (s.player.dead) return;
       const now = Date.now();
       if (now < s.itemCooldownUntil) return s.client.send("error", { code: "cooldown" });
+      if (await this.mall.tryUse(s, m.itemId)) return this.onItemUsed(s, "exp_elixir"); // phase 7: EXP elixir
       const r = await this.deps.store.consume(s.player.characterId, m.itemId, 1, "use_item", (def) =>
         def.use ? null : "not_usable",
       );
@@ -601,6 +610,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     // ── end phase 5: equipment ──
     // ── phase 5: followers (GAME_SPEC 5) — implemented in followerRoom.ts ──
     ...delegateFollowerHandlers(() => this.followers),
+    // ── phase 7: Item Mall (GAME_SPEC 3.5) — implemented in mallRoom.ts ──
+    ...delegateMallHandlers(() => this.mall),
   };
 
   override messages = Object.fromEntries([
@@ -657,7 +668,9 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       data: this.data,
       spawns: this.data.spawns[def.id] ?? [],
       rng: Math.random,
-      rate: (key, p) => this.deps.rates.multiplier(key, def.id, p.level),
+      rate: (key, p) =>
+        this.deps.rates.multiplier(key, def.id, p.level) *
+        (key === "exp" ? (this.mall?.expMultiplier(p.characterId) ?? 1) : 1), // phase 7: EXP elixir
       areas: this.zone.meta.areas,
     });
     // ── phase 5: followers ──
@@ -694,6 +707,23 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       this.npcIds.push(id);
     }
     // ── end phase 5: followers ──
+    // ── phase 7: Item Mall ──
+    this.mall = new MallController(
+      {
+        now: () => this.nowMs(),
+        sendInventory: (s) => this.sendInventory(s as Session),
+        settleBot: (s) => this.settleBot(s as Session),
+        botSecondsAdded: (o, seconds) => {
+          const s = o as Session;
+          s.bot.seconds += seconds;
+          this.sendBot(s);
+        },
+        followersChanged: (s) => this.followers.refresh(s.player.id),
+        log: this.deps.log,
+      },
+      this.deps.mall ?? new MallStore(this.deps.store, this.data),
+    );
+    // ── end phase 7 ──
     this.world.spawnMonsters(Date.now());
     for (const m of this.world.monsters.values()) this.syncEntity(m);
     for (const n of this.zone.meta.npcs) {
@@ -820,6 +850,10 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         this.deps.log?.("followers join failed", { characterId: character.id, err: String(err) }),
       );
     // ── end phase 5: followers ──
+    // phase 7: wallet balances and a running EXP elixir.
+    await this.mall
+      .join(s)
+      .catch((err) => this.deps.log?.("mall join failed", { characterId: character.id, err: String(err) }));
   }
 
   override async onLeave(client: GameClient) {
@@ -830,6 +864,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (!s) return;
     this.stopBot(s, "zone", false);
     const followersSaved = this.followers.leave(s.player.id); // phase 5
+    this.mall.leave(s.player.characterId); // phase 7
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
     this.entities.delete(s.player.id);
@@ -843,6 +878,17 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     await Promise.all([...this.sessions.values()].map((s) => this.save(s, true)));
     await this.followers?.dispose(); // phase 5
   }
+
+  // ── phase 7: a top-up credited by the api-server (Redis "mk7:wallet") for a character in this room ──
+  async walletEvent(ev: WalletEvent): Promise<boolean> {
+    for (const s of this.sessions.values()) {
+      if (s.player.characterId !== ev.characterId || s.transfer) continue;
+      await this.mall.walletEvent(s, ev);
+      return true;
+    }
+    return false;
+  }
+  // ── end phase 7 ──
 
   /** Hook for subclasses / later phases (bot timers). */
   protected onPlayerJoined(_s: Session) {}

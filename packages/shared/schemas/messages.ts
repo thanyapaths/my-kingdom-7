@@ -2,6 +2,7 @@ import { z } from "zod";
 import { BotSettings, DropFilter, EquipSlot } from "./game.ts";
 import { StatBlock } from "./data.ts";
 import { CraftType } from "./equipment.ts"; // phase 5: equipment
+import { MallBuyMsg } from "./mall.ts"; // phase 7
 
 /**
  * Options a client passes when joining a game room. Only identifiers — never results.
@@ -156,6 +157,14 @@ export const ClientMessages = {
   summonShopBuy: z.object({ offerId: Id, generalId: Id.optional() }),
   useGeneralExpManual: z.object({ generalId: z.uuid(), qty: z.number().int().min(1).max(999) }),
   // ── end phase 5: followers ──
+  // ── phase 7: Item Mall (GAME_SPEC 3.5) ──
+  /** Ask for the Item Mall state ("mall" + "wallet" messages). */
+  mallOpen: Empty,
+  /** Buy a mall product: the price comes from shop.json on the server; repeats of idempotencyKey charge once. */
+  mallBuy: MallBuyMsg,
+  /** Claim today's เบี้ยหวัดขุนนาง bound jade (once per server day while the monthly package runs). */
+  claimMonthly: Empty,
+  // ── end phase 7 ──
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 

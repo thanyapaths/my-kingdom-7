@@ -7,6 +7,7 @@ import { createGameServer } from "./createServer.ts";
 import { prismaJoinRepo } from "./repo.ts";
 import { GameStore } from "./store.ts";
 import { RatesService } from "./rates.ts";
+import { subscribeWalletEvents } from "./walletEvents.ts"; // phase 7
 
 const env = z
   .object({
@@ -40,5 +41,8 @@ const server = createGameServer({
   rates,
   log,
 });
+// phase 7: paid top-ups from the api-server reach the player's room over Redis.
+if (env.REDIS_URL) await subscribeWalletEvents(new Redis(env.REDIS_URL), log);
+else log("REDIS_URL not set: top-up notifications are not received");
 await server.listen(env.GAME_PORT);
 console.log(`game-server listening on ws://localhost:${env.GAME_PORT}`);

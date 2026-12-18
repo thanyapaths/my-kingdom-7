@@ -1,0 +1,40 @@
+[
+  {
+    "id": "exp_elixir",
+    "name": { "th": "โอสถเร่งปัญญา", "en": "Elixir of Swift Insight" },
+    "type": "consumable",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "use": { "cooldownMs": 1000, "expBoost": { "multiplier": 1.5, "minutes": 60 } },
+    "sellPrice": 0
+  },
+  {
+    "id": "outfit_crimson_hanfu",
+    "name": { "th": "ชุดฮั่นฝูแดงชาด", "en": "Cinnabar Hanfu" },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": false,
+    "sellPrice": 0
+  },
+  {
+    "id": "skin_cloud_pattern_blade",
+    "name": { "th": "สกินอาวุธลายเมฆม้วน", "en": "Curling Cloud Weapon Skin" },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": false,
+    "sellPrice": 0
+  },
+  {
+    "id": "mount_ferghana_horse",
+    "name": { "th": "ม้าเหงื่อโลหิตแห่งต้าหว่าน", "en": "Blood-Sweating Horse of Dayuan" },
+    "type": "special",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": false,
+    "sellPrice": 0
+  }
+]

@@ -47,6 +47,9 @@ import { equipmentItems, loadEquipmentData, validateEquipment } from "./equipmen
 // ── phase 5: followers (GAME_SPEC 5) ──
 import { followerItems, loadFollowerData, mergeFollowerDrops, validateFollowerData } from "./followerData.ts";
 // ── end phase 5: followers ──
+// ── phase 7: Item Mall and top-up (GAME_SPEC 3.5, 3.6) ──
+import { loadMallData, mallItems, validateMallData } from "./mallData.ts";
+// ── end phase 7 ──
 
 /**
  * Every data file is validated with its Zod schema when first loaded (GAME_SPEC 11), then cross-checked
@@ -71,7 +74,8 @@ export function loadGameData() {
     }));
   // ── phase 5: equipment ── (equipment_items.json: crafted gear, materials, stones, talismans, recipe scrolls)
   // phase 5: followers — follower items (souls, tokens, manuals, line materials) live in follower_items.json.
-  const items = [...baseItems, ...equipmentItems(), ...scriptureItems, ...followerItems()];
+  // phase 7: Item Mall items (EXP elixir, outfits, mounts) live in mall_items.json.
+  const items = [...baseItems, ...equipmentItems(), ...scriptureItems, ...followerItems(), ...mallItems()];
   const equipment = loadEquipmentData();
   // ── end phase 5: equipment ──
 
@@ -106,6 +110,9 @@ export function loadGameData() {
     // ── phase 5: followers (GAME_SPEC 5) ──
     followers: loadFollowerData(),
     // ── end phase 5: followers ──
+    // ── phase 7: Item Mall catalog (shop.json) and top-up packages (topup.json) ──
+    mall: loadMallData(),
+    // ── end phase 7 ──
   };
   // phase 5: followers — follower drops are merged into the monster drop tables (one roll per kill).
   mergeFollowerDrops(data.dropTables, data.monsters);
@@ -228,6 +235,9 @@ function validateReferences(d: GameData) {
     }),
   );
   // ── end phase 5: followers ──
+  // ── phase 7 ──
+  errors.push(...validateMallData(d.mall, { itemIds: new Set(d.itemById.keys()) }));
+  // ── end phase 7 ──
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);
 }
 

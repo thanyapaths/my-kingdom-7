@@ -197,7 +197,7 @@ export class GameStore {
     const filter = DropFilter.safeParse(c.dropFilter);
     return {
       silver: Number(wallet?.silver ?? 0n),
-      bagSize: this.data.config.inventory.bagSize,
+      bagSize: await this.bagSize(tx, characterId), // phase 7: + Item Mall bag slots
       dropFilter: filter.success ? filter.data : { convertGrades: [] },
       items: items.map((i) => ({
         id: i.id,
@@ -309,6 +309,15 @@ export class GameStore {
 
   // ───────────────────────────── items ─────────────────────────────
 
+  /** Phase 7: bag size = game_config inventory.bagSize + slots bought in the Item Mall. */
+  async bagSize(tx: Tx, characterId: string): Promise<number> {
+    const perks = await tx.characterPerks.findUnique({
+      where: { characterId },
+      select: { bagSlotsBonus: true },
+    });
+    return this.data.config.inventory.bagSize + (perks?.bagSlotsBonus ?? 0);
+  }
+
   /** First free bag slot, or null when the bag is full (public for phase 5 crafting). */
   async freeBagSlot(tx: Tx, characterId: string): Promise<number | null> {
     const used = await tx.itemInstance.findMany({
@@ -316,7 +325,8 @@ export class GameStore {
       select: { slot: true },
     });
     const taken = new Set(used.map((u) => u.slot));
-    for (let i = 0; i < this.data.config.inventory.bagSize; i++) if (!taken.has(i)) return i;
+    const size = await this.bagSize(tx, characterId); // phase 7
+    for (let i = 0; i < size; i++) if (!taken.has(i)) return i;
     return null;
   }
 
