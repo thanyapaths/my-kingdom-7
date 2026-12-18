@@ -36,6 +36,8 @@ export interface EquippedItem {
   def: ItemDef;
   /** Phase 5: equipment — enhanced main stats and option bonuses (absent = the item's base stats only). */
   gear?: GearContribution;
+  /** Phase 5: equipment — enhancement level (+10 makes the weapon glow). */
+  enhance?: number;
 }
 
 /** A skill the character knows (GAME_SPEC 4.4). `usable` is false for skills of a school they resigned from. */
@@ -134,7 +136,8 @@ export interface PlayerEnt extends Mover {
   equipment: EquippedItem[];
   stats: DerivedStats;
   bonuses: StatBonuses;
-  weapon: { range: number; intervalMs: number; magic: boolean; model: string };
+  /** `glow`: phase 5 — the weapon is enhanced to enhance.json glowLevel (+10). */
+  weapon: { range: number; intervalMs: number; magic: boolean; model: string; glow?: boolean };
   targetId: string | null;
   nextAttackAt: number;
   lastCombatAt: number;
@@ -558,13 +561,15 @@ export class World {
     p.stats = deriveStats(p.baseStats, p.level, this.opts.data.stats, gear, b);
     p.stats.speedMul *= Math.max(0.1, 1 + speed);
     p.stats.eva += eva;
-    const w = p.equipment.find((e) => e.slot === "weapon")?.def;
+    const worn = p.equipment.find((e) => e.slot === "weapon");
+    const w = worn?.def;
     p.weapon = w
       ? {
           range: w.range ?? UNARMED.range,
           intervalMs: w.attackIntervalMs ?? UNARMED.intervalMs,
           magic: (w.baseStats?.matk ?? 0) > (w.baseStats?.atk ?? 0),
           model: w.model ?? "",
+          glow: (worn?.enhance ?? 0) >= this.opts.data.enhance.glowLevel, // phase 5: equipment
         }
       : UNARMED;
     if (p.stats && p.hp > p.stats.maxHp) p.hp = p.stats.maxHp;

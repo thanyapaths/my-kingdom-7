@@ -3,6 +3,13 @@ import {
   gameData,
   type BotMsg,
   type CampMsg,
+  // phase 5: equipment
+  type CraftingMsg,
+  type CraftResultMsg,
+  type DismantleResultMsg,
+  type EnhanceAnnounceMsg,
+  type EnhanceResultMsg,
+  type RefineResultMsg,
   type NpcMsg,
   type ProgressMsg,
   type QuestsMsg,
@@ -16,6 +23,7 @@ import { BotIndicator, BotWindow } from "./bot.ts";
 import { CampModal } from "./camp.ts";
 import { CharacterWindow } from "./character.ts";
 import { DeathOverlay } from "./death.ts";
+import { ForgeWindow, forgeToasts } from "./forge.ts"; // phase 5: equipment
 import { Hotbar } from "./hotbar.ts";
 import { Hud } from "./hud.ts";
 import { InventoryWindow } from "./inventory.ts";
@@ -161,6 +169,20 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const questLog = new QuestLog(store);
   const tracker = new QuestTracker(store, (id) => questLog.show(id));
   const schools = new SchoolChooser(store, (schoolId) => room.send("joinSchool", { schoolId }));
+  // phase 5: equipment — the blacksmith's forge.
+  const forge = new ForgeWindow(store, {
+    enhance: (itemId, protect, fortune) => room.send("enhance", { itemId, protect, fortune }),
+    craft: (recipeId, catalystItemId) =>
+      room.send("craft", catalystItemId ? { recipeId, catalystItemId } : { recipeId }),
+    refine: (itemId, locks) => room.send("refine", { itemId, locks }),
+    dismantle: (itemId) => room.send("dismantle", { itemId }),
+    learnProfession: (craftType) => room.send("learnProfession", { craftType }),
+    learnRecipe: (recipeId) => room.send("learnRecipe", { recipeId }),
+    request: () => {
+      requestInventory();
+      room.send("crafting", {});
+    },
+  });
   const npc = new NpcDialog(
     store,
     {
@@ -173,12 +195,13 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       trySchoolSkill: (schoolId) => room.send("trySchoolSkill", { schoolId }),
       startGraduation: () => room.send("startGraduation", {}),
       requestInventory,
+      openForge: () => forge.openAt(npc.npcId), // phase 5: equipment
     },
     (offered) => schools.show(offered),
   );
 
   // Esc closes the most recently opened window first.
-  const windows: GameWindow[] = [skills, character, meridians, questLog, bot, npc, schools];
+  const windows: GameWindow[] = [skills, character, meridians, questLog, bot, npc, schools, forge];
   const stack: (GameWindow | InventoryWindow)[] = [];
   const track = (w: GameWindow | InventoryWindow, open: boolean) => {
     const i = stack.indexOf(w);
@@ -316,6 +339,26 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       else if (prev && m.campTier > prev.campTier)
         toasts.push({ kind: "level", key: "camp.upgraded", vars: { n: m.campTier + 1 }, rare: true });
     }),
+    // ── phase 5: equipment ──
+    room.onMessage("crafting", (m: CraftingMsg) => {
+      if (m && Array.isArray(m.professions)) store.set("crafting", m);
+    }),
+    room.onMessage("enhanceResult", (m: EnhanceResultMsg) => {
+      for (const spec of forgeToasts({ t: "enhance", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("craftResult", (m: CraftResultMsg) => {
+      for (const spec of forgeToasts({ t: "craft", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("refineResult", (m: RefineResultMsg) => {
+      for (const spec of forgeToasts({ t: "refine", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("dismantleResult", (m: DismantleResultMsg) => {
+      for (const spec of forgeToasts({ t: "dismantle", m }, loc())) toasts.push(spec);
+    }),
+    room.onMessage("enhanceAnnounce", (m: EnhanceAnnounceMsg) => {
+      for (const spec of forgeToasts({ t: "announce", m }, loc())) toasts.push(spec);
+    }),
+    // ── end phase 5: equipment ──
     room.onMessage("fx", (list: SkillFx[]) => {
       if (!Array.isArray(list)) return;
       const selfId = store.me?.id;
@@ -405,11 +448,12 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   return {
     store,
     get npcOpen() {
-      return npc.isOpen ? npc.npcId : null;
+      return npc.isOpen ? npc.npcId : forge.isOpen ? forge.npcId : null; // phase 5: the forge counts too
     },
     closeNpc() {
       npc.close();
       schools.close();
+      forge.close(); // phase 5: equipment
     },
     error(code: string) {
       toasts.error(gameErrorKey(code));
@@ -436,6 +480,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       camp.dispose();
       tracker.dispose();
       npc.dispose();
+      forge.dispose(); // phase 5: equipment
       gui.remove();
     },
   };

@@ -217,7 +217,9 @@ export class GameStore {
     };
   }
 
-  async equipped(characterId: string): Promise<{ slot: string; def: ItemDef; gear: GearContribution }[]> {
+  async equipped(
+    characterId: string,
+  ): Promise<{ slot: string; def: ItemDef; gear: GearContribution; enhance: number }[]> {
     const rows = await this.prisma.itemInstance.findMany({
       where: { ownerId: characterId, location: "equip" },
     });
@@ -232,7 +234,7 @@ export class GameStore {
         this.data.enhance,
         this.data.optionById,
       );
-      return [{ slot: r.equipSlot, def, gear }];
+      return [{ slot: r.equipSlot, def, gear, enhance: r.enhance }];
     });
   }
 

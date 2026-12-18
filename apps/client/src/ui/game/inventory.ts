@@ -1,6 +1,7 @@
 import { EQUIP_SLOTS, gameData, type EquipSlot, type ItemDef } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { equipmentTipTexts } from "./forge.ts"; // phase 5: equipment
 import {
   bagAction,
   bagLayout,
@@ -338,6 +339,8 @@ export class InventoryWindow {
       if (d.use)
         lines.push(h("span", { class: "gui-muted" }, t("tip.cooldown", { s: d.use.cooldownMs / 1000 })));
     }
+    // phase 5: equipment — enhancement bonus, craft grade, option lines, maker, fail stack.
+    for (const line of equipmentTipTexts(it, loc)) lines.push(h("span", { class: line.cls }, line.text));
     if (where === "overflow") {
       const days = overflowDaysLeft(it.expiresAt, Date.now());
       if (days !== null) lines.push(h("span", { class: "gui-muted" }, t(daysLeftKey(days), { days })));

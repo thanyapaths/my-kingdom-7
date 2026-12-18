@@ -1242,6 +1242,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const maxHp = ent.kind === "monster" ? ent.def.hp : ent.stats.maxHp;
     const dead = ent.kind === "monster" ? ent.state === "dead" : ent.dead;
     const weapon = ent.kind === "player" ? ent.weapon.model : "";
+    const weaponGlow = ent.kind === "player" && !!ent.weapon.glow; // phase 5: equipment
     const action = ent.actionSeq & 0xffff;
     const targetId = ent.targetId ?? "";
     // Only assign what changed, so unchanged fields cost nothing in the patch.
@@ -1254,6 +1255,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (e.maxHp !== maxHp) e.maxHp = maxHp;
     if (e.dead !== dead) e.dead = dead;
     if (e.weapon !== weapon) e.weapon = weapon;
+    if (e.weaponGlow !== weaponGlow) e.weaponGlow = weaponGlow; // phase 5: equipment
     if (e.action !== action) e.action = action;
     if (e.targetId !== targetId) e.targetId = targetId;
   }

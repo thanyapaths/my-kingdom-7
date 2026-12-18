@@ -497,7 +497,7 @@ export function rewardParts(def: QuestDef, locale: Locale): RewardPart[] {
 export interface NpcOptionView {
   /** Stable key for focus restore and tests. */
   id: string;
-  section: "quest" | "shop" | "school" | "trial";
+  section: "quest" | "shop" | "school" | "trial" | "forge";
   /** Translation key + vars for the button / heading. */
   key: string;
   vars: Record<string, string | number>;
@@ -512,7 +512,7 @@ export function npcOptionViews(
   ctx: { quests: QuestsMsg | null; level: number; silver: number | null; school: string | null },
   locale: Locale,
 ): NpcOptionView[] {
-  const order = { quest: 0, school: 1, trial: 2, shop: 3 } as const;
+  const order = { quest: 0, school: 1, trial: 2, forge: 3, shop: 4 } as const;
   const views: NpcOptionView[] = [];
   for (const o of msg.options ?? []) {
     switch (o.kind) {
@@ -587,6 +587,10 @@ export function npcOptionViews(
           option: o,
           blocked: null,
         });
+        break;
+      // phase 5: equipment
+      case "forge":
+        views.push({ id: "forge", section: "forge", key: "npc.forge", vars: {}, option: o, blocked: null });
         break;
       case "startGraduation":
         views.push({

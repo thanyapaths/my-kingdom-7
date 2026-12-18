@@ -3,6 +3,7 @@ import {
   GRADES,
   type DropFilter,
   type EquipSlot,
+  type ItemOptionsData,
   type Grade,
   type ItemDef,
   type Locale,
@@ -40,6 +41,10 @@ export interface InvItem {
   slot: number | null;
   equipSlot: string | null;
   expiresAt: string | null;
+  // phase 5: equipment (InventoryEquipmentFields in @mk7/shared; optional so older fixtures still type-check)
+  enhanceFailStack?: number;
+  options?: ItemOptionsData | null;
+  craftedBy?: string | null;
 }
 
 export interface InventoryMsg {
@@ -226,6 +231,33 @@ export const PHASE3_ERRORS = [
   "path_level",
 ] as const;
 
+/** Phase 5: equipment server error codes (enhance, craft, refine, dismantle, professions). */
+export const PHASE5_EQUIPMENT_ERRORS = [
+  "no_forge",
+  "max_enhance",
+  "no_enhance_stone",
+  "no_talisman",
+  "unknown_profession",
+  "profession_known",
+  "profession_limit",
+  "unknown_recipe",
+  "recipe_known",
+  "recipe_not_known",
+  "no_profession",
+  "no_recipe_scroll",
+  "craft_level_too_low",
+  "siege_school_only",
+  "not_a_catalyst",
+  "catalyst_wrong_slot",
+  "not_enough_materials",
+  "no_catalyst",
+  "no_options",
+  "bad_locks",
+  "all_locked",
+  "no_refine_stone",
+  "no_option_seal",
+] as const;
+
 /** Phase 4 (loyal-guard bot, offline camp) server error codes. */
 export const PHASE4_ERRORS = [
   "bad_hunt_radius",
@@ -254,6 +286,7 @@ const KNOWN_ERRORS = new Set<string>([
   "server_error",
   ...PHASE3_ERRORS,
   ...PHASE4_ERRORS,
+  ...PHASE5_EQUIPMENT_ERRORS,
 ]);
 
 /** Translation key for a game-server error code; unknown codes map to a generic message. */

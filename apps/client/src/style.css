@@ -1878,3 +1878,63 @@ span.gui-cell.empty {
 .gui-camp-claim {
   min-width: 120px;
 }
+
+/* ── phase 5: equipment — forge window and equipment tooltips ── */
+.gui-forge {
+  left: 12px;
+  right: auto;
+  width: 540px;
+}
+.gui-window.gui-forge {
+  max-height: calc(100vh - 250px);
+}
+.gui-forge-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+}
+.gui .gui-forge-items button.active {
+  outline: 2px solid var(--gold);
+}
+.gui-forge-detail,
+.gui-forge-recipe {
+  border-top: 1px solid var(--paper-2);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.gui-forge-recipe.unknown {
+  opacity: 0.8;
+}
+.gui-forge-profs,
+.gui-forge-recipes,
+.gui-forge-lines {
+  list-style: none;
+  padding: 0;
+}
+.gui-forge-foot {
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+.gui-tip .gui-tip-opt {
+  color: var(--jade);
+}
+.gui-tip .gui-tip-opt.special {
+  color: var(--gold);
+  font-weight: 600;
+}
+.gui-tip .gui-tip-enh,
+.gui-tip .gui-tip-craft {
+  color: #3b5f8a;
+}
+.gui-tip .gui-tip-glow {
+  color: var(--gold);
+  text-shadow: 0 0 6px rgba(255, 210, 90, 0.9);
+  font-weight: 600;
+}
+.gui-tip .gui-tip-maker {
+  font-style: italic;
+  color: #5a4630;
+}
+/* ── end phase 5: equipment ── */

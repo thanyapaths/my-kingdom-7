@@ -25,6 +25,8 @@ export const Entity = schema(
     targetId: t.string(),
     /** Players only: last move intent sequence the server applied, for client reconciliation. */
     ackSeq: t.uint32(),
+    /** Phase 5: equipment — the player's weapon is +10 and glows (GAME_SPEC 6.1). */
+    weaponGlow: t.boolean(),
   },
   "Entity",
 );

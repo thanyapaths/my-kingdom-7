@@ -30,6 +30,8 @@ export interface EntityState {
   action: number;
   targetId: string;
   ackSeq: number;
+  /** Phase 5: equipment — +10 weapon glow. */
+  weaponGlow?: boolean;
 }
 
 /** How an entity looks: which .glb, how big, which tint and (for bandits) a cosmetic weapon. */
@@ -50,6 +52,7 @@ const NPC_TINTS: Record<string, string> = {
   officer: "#2e5c8a",
   merchant: "#c9a227",
   master: "#6b4a8a",
+  smith: "#8a3b2e", // phase 5: equipment
 };
 
 export function lookFor(kind: string, defId: string): Look {
@@ -137,6 +140,7 @@ class BarMaterials {
 const LABEL_W = 512;
 const LABEL_H = 96;
 const BAR_W = 1.1;
+const GLOW_COLOR = new Color3(1, 0.82, 0.3); // phase 5: equipment
 const BAR_H = 0.11;
 type AnimName = "idle" | "walk" | "run" | "attack" | "die";
 
@@ -157,6 +161,8 @@ export class EntityView {
   private weaponModel: ModelInstance | null = null;
   private weaponPath = "";
   private weaponToken = 0;
+  /** Phase 5: equipment — +10 weapons glow gold (per-mesh overlay, materials stay shared). */
+  private glow = false;
   private label: Mesh;
   private labelTex: DynamicTexture;
   private labelText = "";
@@ -182,6 +188,7 @@ export class EntityView {
     readonly isSelf: boolean,
   ) {
     this.state = { ...s };
+    this.glow = !!s.weaponGlow; // phase 5: equipment
     this.look = lookFor(s.kind, s.defId);
     this.lastAction = s.action;
     this.anchor = new TransformNode(`ent_${id}`, scene);
@@ -269,6 +276,7 @@ export class EntityView {
       this.weaponModel = inst;
       for (const m of inst.meshes) this.shadows.addShadowCaster(m, false);
       this.attachWeapon();
+      this.applyGlow();
     });
   }
 
@@ -278,6 +286,15 @@ export class EntityView {
     if (hand) this.weaponModel.root.parent = hand;
     else if (this.model) this.weaponModel.root.parent = this.body; // model without attach point: hold it at the side
     this.weaponModel.root.setEnabled(this.model !== null);
+  }
+
+  // phase 5: equipment
+  private applyGlow() {
+    for (const m of this.weaponModel?.meshes ?? []) {
+      m.renderOverlay = this.glow;
+      m.overlayColor = GLOW_COLOR;
+      m.overlayAlpha = 0.45;
+    }
   }
 
   private disposeWeapon() {
@@ -309,6 +326,10 @@ export class EntityView {
       if (!s.dead) this.attackUntil = now + this.animDuration("attack", 0.8) * 1000;
     }
     if (s.kind === "player") this.setWeapon(s.weapon);
+    if (!!s.weaponGlow !== this.glow) {
+      this.glow = !!s.weaponGlow;
+      this.applyGlow();
+    }
     const changedLabel = prev.name !== s.name || prev.level !== s.level;
     const changedHp = prev.hp !== s.hp || prev.maxHp !== s.maxHp;
     Object.assign(this.state, s);

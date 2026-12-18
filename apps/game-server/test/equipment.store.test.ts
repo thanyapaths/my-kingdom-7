@@ -420,5 +420,6 @@ describe("equipment drops (GAME_SPEC 6.2)", () => {
     const [eq] = await store.equipped(characterId);
     expect(eq!.gear.stats.atk).toBe(Math.round(22 * 1.65));
     expect(eq!.gear.flat.str).toBe(5);
+    expect(eq!.enhance).toBe(10); // +10: the weapon glows (World sets weapon.glow → Entity.weaponGlow)
   });
 });

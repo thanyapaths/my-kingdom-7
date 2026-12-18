@@ -27,6 +27,8 @@ export interface NpcActions {
   trySchoolSkill(schoolId: string): void;
   startGraduation(): void;
   requestInventory(): void;
+  /** Phase 5: equipment — open the blacksmith's forge window. */
+  openForge?(): void;
 }
 
 type Tab = "talk" | "buy" | "sell";
@@ -231,6 +233,24 @@ export class NpcDialog extends GameWindow {
           confirmButton(
             { key: v.id, label: t("npc.graduationBtn"), confirmLabel: t("npc.graduationConfirm") },
             () => this.actions.startGraduation(),
+          ),
+        );
+      // phase 5: equipment
+      case "forge":
+        return h(
+          "section",
+          { class: "gui-npc-opt opt-forge" },
+          h("h3", {}, t(v.key)),
+          h("p", {}, t("npc.forgeDesc")),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "gui-primary",
+              "data-key": v.id,
+              onclick: () => this.actions.openForge?.(),
+            },
+            t("npc.forgeBtn"),
           ),
         );
       default:
