@@ -35,6 +35,7 @@ export class SnapshotBuffer {
   readonly samples: Snapshot[] = [];
 
   push(s: Snapshot) {
+    if (!Number.isFinite(s.facing)) s = { ...s, facing: 0 }; // unset schema field (static NPCs)
     const last = this.samples[this.samples.length - 1];
     if (last && s.t <= last.t) {
       // Same frame / clock hiccup: replace instead of storing a zero-length segment.
