@@ -308,6 +308,10 @@ export class World {
   private readonly combosByLast = new Map<string, ComboDef[]>();
   private readonly hourOf: (now: number) => number;
   private hourCache = { at: -Infinity, hour: 12 };
+  // ── phase 5: followers ──
+  /** Followers monsters can fight (sim/followerAi.ts). Null in zones without followers. */
+  followerTargets: FollowerTargets | null = null;
+  // ── end phase 5: followers ──
 
   constructor(readonly opts: WorldOptions) {
     this.cfg = opts.data.config;
@@ -802,6 +806,7 @@ export class World {
           def.ignoreDefPercent ?? 0,
           def.critBonus ?? 0,
           def.damage.kind === "magic",
+          def.era, // phase 5: followers — โบนัสพ้องยุค
         );
       } else if (m.state !== "dead") this.provoke(m, p);
       if (!landed || m.state === "dead") continue;
@@ -1112,6 +1117,7 @@ export class World {
     ignoreDef: number,
     critBonus = 0,
     magic = p.weapon.magic,
+    era: string | null = null,
   ): boolean {
     const stats = this.opts.data.stats;
     p.lastCombatAt = this.now;
@@ -1127,6 +1133,11 @@ export class World {
         skillMultiplier: multiplier,
         defense: m.def.def * m.mods.defMul,
         pathModifier: this.playerPathModifier(p),
+        // phase 5: followers — GAME_SPEC 4.5 โบนัสพ้องยุค: +5% per deployed general of the skill's era.
+        eraBonus:
+          era && this.followerTargets
+            ? 1 + this.opts.data.paths.eraBonusPerGeneral * this.followerTargets.generalsOfEra(p.id, era)
+            : 1,
         critChancePercent: p.stats.crit + critBonus * 100,
         critDamage: stats.critDamage,
         critDamageBonus: p.mods.critDamageBonus,
@@ -1360,6 +1371,8 @@ export class World {
   }
 
   private tickChase(m: MonsterEnt, dt: number) {
+    // phase 5: followers — a monster fighting a follower.
+    if (m.targetId && this.followerTargets?.get(m.targetId)) return this.chaseFollower(m, dt);
     const p = m.targetId ? this.players.get(m.targetId) : undefined;
     if (!p || p.dead || m.pathFails >= 2 || Math.hypot(m.x - m.homeX, m.z - m.homeZ) > m.def.leashRadius) {
       this.disengage(m);
@@ -1438,4 +1451,53 @@ export class World {
       // TODO(GAME_SPEC 13): death penalty (EXP loss / durability) is undecided.
     }
   }
+
+  // ───────────────────────────── phase 5: followers ─────────────────────────────
+
+  /** Monsters chasing `id` (a follower that was injured or recalled) give up and go home. */
+  releaseTarget(id: string) {
+    for (const m of this.monsters.values()) if (m.targetId === id) this.disengage(m);
+  }
+
+  /** Make a monster fight a follower (it hit the monster, or a shield line taunted it). */
+  provokeBy(m: MonsterEnt, followerId: string, force = false) {
+    if (m.def.behavior === "dummy" || m.state === "dead") return;
+    if (!force && m.state === "chase" && m.targetId) return;
+    m.state = "chase";
+    m.targetId = followerId;
+    m.path = null;
+  }
+
+  /** Same as chasing a player, but the hit itself is resolved by the follower simulation. */
+  private chaseFollower(m: MonsterEnt, dt: number) {
+    const f = this.followerTargets!.get(m.targetId!);
+    if (!f || f.dead || m.pathFails >= 2 || Math.hypot(m.x - m.homeX, m.z - m.homeZ) > m.def.leashRadius) {
+      this.disengage(m);
+      return;
+    }
+    const dist = Math.hypot(f.x - m.x, f.z - m.z);
+    if (dist > m.def.attackRange + this.cfg.combat.meleeRangeTolerance * 0.5) {
+      this.approach(m, f.x, f.z, m.def.moveSpeed * m.mods.speedMul, dt);
+      return;
+    }
+    m.path = null;
+    m.facing = Math.atan2(f.x - m.x, f.z - m.z);
+    if (this.now >= m.nextAttackAt) {
+      m.nextAttackAt = this.now + m.def.attackIntervalMs;
+      m.actionSeq++;
+      this.followerTargets!.hitBy(m, m.targetId!, 1);
+    }
+  }
+  // ───────────────────────────── end phase 5: followers ─────────────────────────────
 }
+
+// ── phase 5: followers ──
+/** What the World needs from the follower simulation (implemented in sim/followerAi.ts). */
+export interface FollowerTargets {
+  get(id: string): { x: number; z: number; dead: boolean } | undefined;
+  /** A monster's attack reaches a follower; damage and injury are resolved by the follower simulation. */
+  hitBy(m: MonsterEnt, followerId: string, multiplier: number): void;
+  /** Deployed generals of an era for a player (โบนัสพ้องยุค, GAME_SPEC 4.5). */
+  generalsOfEra(playerId: string, era: string): number;
+}
+// ── end phase 5: followers ──

@@ -1,0 +1,106 @@
+{
+  "applicantsPerCamp": 6,
+  "refreshHours": 4,
+  "refreshCostSilver": 200,
+  "refreshItemId": "recruit_notice",
+  "qualityWeights": [0.75, 0.21, 0.04],
+  "hireCostSilver": [200, 800, 3000],
+  "dailyWageSilver": [20, 50, 120],
+  "statSpread": [
+    { "min": -1, "max": 1 },
+    { "min": 0, "max": 2 },
+    { "min": 1, "max": 3 }
+  ],
+  "qualityStatBonus": [0, 0.05, 0.1],
+  "traitCount": { "min": 1, "max": 2 },
+  "morale": {
+    "start": 80,
+    "max": 100,
+    "paidGain": 5,
+    "unpaidLoss": 25,
+    "desertAfterDays": 3,
+    "statFloor": 0.7
+  },
+  "timezone": "Asia/Bangkok",
+  "maxWageDaysPerSettle": 7,
+  "origins": [
+    { "regionId": "jizhou", "name": { "th": "จี้โจว", "en": "Jizhou" }, "lineBonus": { "cavalry": 0.05 } },
+    {
+      "regionId": "liangzhou",
+      "name": { "th": "เหลียงโจว", "en": "Liangzhou" },
+      "lineBonus": { "bow": 0.05 }
+    },
+    {
+      "regionId": "yangzhou",
+      "name": { "th": "หยางโจว", "en": "Yangzhou" },
+      "lineBonus": { "bow": 0.03 },
+      "note": { "th": "ว่ายน้ำ/ขึ้นเรือได้เร็ว", "en": "Swims and boards boats quickly" }
+    },
+    {
+      "regionId": "jingzhou",
+      "name": { "th": "จิงโจว", "en": "Jingzhou" },
+      "lineBonus": { "bow": 0.03 },
+      "note": { "th": "ว่ายน้ำ/ขึ้นเรือได้เร็ว", "en": "Swims and boards boats quickly" }
+    },
+    { "regionId": "yongzhou", "name": { "th": "หย่งโจว", "en": "Yongzhou" }, "lineBonus": { "spear": 0.05 } },
+    { "regionId": "qingzhou", "name": { "th": "ชิงโจว", "en": "Qingzhou" }, "lineBonus": { "support": 0.03 } },
+    { "regionId": "yanzhou", "name": { "th": "เหยี่ยนโจว", "en": "Yanzhou" }, "lineBonus": { "sword": 0.03 } },
+    { "regionId": "xuzhou", "name": { "th": "สวีโจว", "en": "Xuzhou" }, "lineBonus": { "axe": 0.03 } },
+    {
+      "regionId": "yuzhou",
+      "name": { "th": "ยวี่โจว", "en": "Yuzhou" },
+      "lineBonus": { "sword": 0.02, "support": 0.02 }
+    }
+  ],
+  "defaultRegionId": "yongzhou",
+  "names": {
+    "surnames": [
+      { "th": "หวัง", "en": "Wang" },
+      { "th": "หลี่", "en": "Li" },
+      { "th": "จาง", "en": "Zhang" },
+      { "th": "หลิว", "en": "Liu" },
+      { "th": "เฉิน", "en": "Chen" },
+      { "th": "หยาง", "en": "Yang" },
+      { "th": "จ้าว", "en": "Zhao" },
+      { "th": "หวง", "en": "Huang" },
+      { "th": "โจว", "en": "Zhou" },
+      { "th": "อู๋", "en": "Wu" },
+      { "th": "สวี", "en": "Xu" },
+      { "th": "ซุน", "en": "Sun" },
+      { "th": "หม่า", "en": "Ma" },
+      { "th": "จู", "en": "Zhu" },
+      { "th": "หู", "en": "Hu" },
+      { "th": "กัว", "en": "Guo" },
+      { "th": "เหอ", "en": "He" },
+      { "th": "เกา", "en": "Gao" },
+      { "th": "หลิน", "en": "Lin" },
+      { "th": "หลัว", "en": "Luo" }
+    ],
+    "given": [
+      { "th": "เถี่ย", "en": "Tie" },
+      { "th": "ซาน", "en": "Shan" },
+      { "th": "หู่", "en": "Hu" },
+      { "th": "เป่า", "en": "Bao" },
+      { "th": "เฉิง", "en": "Cheng" },
+      { "th": "กุ้ย", "en": "Gui" },
+      { "th": "ฝู", "en": "Fu" },
+      { "th": "ซุ่น", "en": "Shun" },
+      { "th": "ผิง", "en": "Ping" },
+      { "th": "อัน", "en": "An" },
+      { "th": "คัง", "en": "Kang" },
+      { "th": "เหวิน", "en": "Wen" },
+      { "th": "หย่ง", "en": "Yong" },
+      { "th": "จง", "en": "Zhong" },
+      { "th": "เสียง", "en": "Xiang" },
+      { "th": "เหลย", "en": "Lei" },
+      { "th": "เฟิง", "en": "Feng" },
+      { "th": "กัง", "en": "Gang" },
+      { "th": "เฉียง", "en": "Qiang" },
+      { "th": "เซิ่ง", "en": "Sheng" },
+      { "th": "ต้าหนิว", "en": "Daniu" },
+      { "th": "เอ้อร์โก่ว", "en": "Ergou" },
+      { "th": "สือโถว", "en": "Shitou" },
+      { "th": "เสี่ยวหู่", "en": "Xiaohu" }
+    ]
+  }
+}

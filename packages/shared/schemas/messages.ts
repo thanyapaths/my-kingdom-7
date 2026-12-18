@@ -100,6 +100,38 @@ export const ClientMessages = {
   claimCamp: Empty,
   /** Upgrade the training camp one tier with silver (camp.json tierUpgradeCost). */
   upgradeCamp: Empty,
+
+  // ── phase 5: followers (GAME_SPEC 5) ──
+  /** Ask for the barracks ("followers" message). */
+  followers: Empty,
+  /** Open a recruit camp at a recruiter NPC in range ("recruitCamp" message). */
+  recruitOpen: z.object({ npcId: Id }),
+  /** Re-roll the camp now, for silver or an urgent recruitment notice. */
+  recruitRefresh: z.object({ npcId: Id, useNotice: z.boolean().optional() }),
+  hireMercenary: z.object({ npcId: Id, slot: z.number().int().min(0).max(31) }),
+  dismissMercenary: z.object({ mercenaryId: z.uuid() }),
+  /** At a drill master: promote to the chosen next-tier class (token, line material and fee checked server side). */
+  promoteMercenary: z.object({ npcId: Id, mercenaryId: z.uuid(), classId: Id }),
+  /** At a drill master: switch to another line of the same tier with a line-change manual. */
+  changeMercenaryLine: z.object({ npcId: Id, mercenaryId: z.uuid(), classId: Id }),
+  useGrowthTonic: z.object({ mercenaryId: z.uuid() }),
+  /** Use a wound salve on an injured follower. */
+  healFollower: z.object({ kind: z.enum(["mercenary", "general"]), id: z.uuid() }),
+  deployFollower: z.object({ kind: z.enum(["mercenary", "general"]), id: z.uuid() }),
+  recallFollower: z.object({ kind: z.enum(["mercenary", "general"]), id: z.uuid() }),
+  /** Command for every deployed follower: follow (no fighting), attack (engage nearby), defend (protect the owner). */
+  followerCommand: z.object({ mode: z.enum(["follow", "attack", "defend"]) }),
+  expandBarracks: Empty,
+  summonGenerals: z.object({
+    bannerId: Id,
+    count: z.union([z.literal(1), z.literal(10)]),
+    pay: z.enum(["jade", "bound_jade", "ticket"]),
+  }),
+  /** Merge a copy (or stand-in souls when materialId is omitted) into the target; confirm = second confirmation. */
+  mergeGenerals: z.object({ targetId: z.uuid(), materialId: z.uuid().optional(), confirm: z.boolean() }),
+  summonShopBuy: z.object({ offerId: Id, generalId: Id.optional() }),
+  useGeneralExpManual: z.object({ generalId: z.uuid(), qty: z.number().int().min(1).max(999) }),
+  // ── end phase 5: followers ──
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 

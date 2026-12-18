@@ -1,12 +1,12 @@
 import { schema, t, type SchemaType } from "@colyseus/schema";
 
 /**
- * Anything with a position that clients render: players, monsters and NPCs.
+ * Anything with a position that clients render: players, monsters, NPCs and followers.
  * Private numbers (EXP, qi, MP, silver, bag) are never in shared state; the owner receives them by message.
  */
 export const Entity = schema(
   {
-    kind: t.string<"player" | "monster" | "npc">(),
+    kind: t.string<"player" | "monster" | "npc" | "follower">(),
     /** Monster definition id or NPC id ("" for players). */
     defId: t.string(),
     name: t.string(),
@@ -25,6 +25,10 @@ export const Entity = schema(
     targetId: t.string(),
     /** Players only: last move intent sequence the server applied, for client reconciliation. */
     ackSeq: t.uint32(),
+    // ── phase 5: followers ──
+    /** Followers only: the owner's entity id (session id). defId is `merc:<classId>` or `gen:<generalDefId>`. */
+    ownerId: t.string(),
+    // ── end phase 5: followers ──
   },
   "Entity",
 );

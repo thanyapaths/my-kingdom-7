@@ -1,0 +1,47 @@
+{
+  "slots": [
+    { "ranks": [0, 9, 8, 7], "openWorld": 2, "dungeon": 3, "maxGenerals": 1 },
+    { "ranks": [6, 5, 4], "openWorld": 3, "dungeon": 4, "maxGenerals": 2 },
+    { "ranks": [3, 2, 1], "openWorld": 3, "dungeon": 5, "maxGenerals": 3 }
+  ],
+  "barracks": {
+    "start": 10,
+    "max": 40,
+    "step": 5,
+    "expandCostSilver": [5000, 10000, 20000, 40000, 60000, 80000]
+  },
+  "injury": { "restMinutes": 10, "healItemId": "wound_salve" },
+  "expShare": 0.5,
+  "ai": {
+    "thinkMs": 300,
+    "followDistance": 2.5,
+    "leashDistance": 25,
+    "teleportDistance": 40,
+    "engageRadius": 12,
+    "retreatHpPercent": 0.25,
+    "resumeHpPercent": 0.6,
+    "healBelowPercent": 0.7,
+    "regenPercentPerSecond": 0.02,
+    "stuckMs": 2000
+  },
+  "npcs": [
+    {
+      "id": "recruit_officer",
+      "name": { "th": "นายทะเบียนค่ายรับสมัคร", "en": "Recruiting Officer" },
+      "role": "recruiter",
+      "model": "officer"
+    },
+    {
+      "id": "merc_drill_master",
+      "name": { "th": "ครูฝึกทหารรับจ้าง", "en": "Mercenary Drill Master" },
+      "role": "drill_master",
+      "model": "officer"
+    }
+  ],
+  "placements": [
+    { "zoneId": "changan_outskirts", "npcId": "recruit_officer", "x": -10, "z": 44 },
+    { "zoneId": "changan_outskirts", "npcId": "merc_drill_master", "x": 8, "z": 43 },
+    { "zoneId": "test_plain", "npcId": "recruit_officer", "x": -2, "z": 2 },
+    { "zoneId": "test_plain", "npcId": "merc_drill_master", "x": 2, "z": -2 }
+  ]
+}

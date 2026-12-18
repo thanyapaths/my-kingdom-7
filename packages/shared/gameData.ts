@@ -41,6 +41,9 @@ import {
   type ItemDef,
   SCRIPTURE_PREFIX,
 } from "./schemas/game.ts";
+// ── phase 5: followers (GAME_SPEC 5) ──
+import { followerItems, loadFollowerData, mergeFollowerDrops, validateFollowerData } from "./followerData.ts";
+// ── end phase 5: followers ──
 
 /**
  * Every data file is validated with its Zod schema when first loaded (GAME_SPEC 11), then cross-checked
@@ -63,7 +66,8 @@ export function loadGameData() {
       teachesSkill: s.id,
       sellPrice: s.path ? 50 : 10,
     }));
-  const items = [...baseItems, ...scriptureItems];
+  // phase 5: followers — follower items (souls, tokens, manuals, line materials) live in follower_items.json.
+  const items = [...baseItems, ...scriptureItems, ...followerItems()];
 
   const data = {
     rates: RatesFile.parse(ratesJson),
@@ -90,7 +94,12 @@ export function loadGameData() {
     quests: QuestsFile.parse(questsJson),
     camp: CampFile.parse(campJson),
     bot: BotFile.parse(botJson),
+    // ── phase 5: followers (GAME_SPEC 5) ──
+    followers: loadFollowerData(),
+    // ── end phase 5: followers ──
   };
+  // phase 5: followers — follower drops are merged into the monster drop tables (one roll per kill).
+  mergeFollowerDrops(data.dropTables, data.monsters);
   validateReferences(data);
   return data;
 }
@@ -197,6 +206,15 @@ function validateReferences(d: GameData) {
   );
   if (d.meridians.meridians.length !== d.meridians.costMultiplierByMeridian.length)
     errors.push("meridians: cost table length");
+  // ── phase 5: followers ──
+  errors.push(
+    ...validateFollowerData(d.followers, {
+      itemIds: new Set(d.itemById.keys()),
+      zoneIds: new Set(d.maps.map((m) => m.id)),
+      npcIds: new Set(d.npcs.map((n) => n.id)),
+    }),
+  );
+  // ── end phase 5: followers ──
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);
 }
 

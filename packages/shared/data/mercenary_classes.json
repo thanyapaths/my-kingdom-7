@@ -1,0 +1,2052 @@
+{
+  "tiers": [
+    {
+      "tier": 1,
+      "name": {
+        "th": "ขั้น 1",
+        "en": "Tier 1"
+      },
+      "minLevel": 1,
+      "maxLevel": 10,
+      "promotion": {
+        "tokenItemId": "promotion_token_wood",
+        "tokenQty": 1,
+        "materialQty": 0,
+        "feeSilver": 500,
+        "choose": true
+      }
+    },
+    {
+      "tier": 2,
+      "name": {
+        "th": "ขั้น 2",
+        "en": "Tier 2"
+      },
+      "minLevel": 10,
+      "maxLevel": 25,
+      "promotion": {
+        "tokenItemId": "promotion_token_copper",
+        "tokenQty": 1,
+        "materialQty": 0,
+        "feeSilver": 2000,
+        "choose": true
+      }
+    },
+    {
+      "tier": 3,
+      "name": {
+        "th": "ขั้น 3",
+        "en": "Tier 3"
+      },
+      "minLevel": 25,
+      "maxLevel": 45,
+      "promotion": {
+        "tokenItemId": "promotion_token_silver",
+        "tokenQty": 1,
+        "materialQty": 5,
+        "feeSilver": 8000,
+        "choose": false
+      }
+    },
+    {
+      "tier": 4,
+      "name": {
+        "th": "ขั้น 4",
+        "en": "Tier 4"
+      },
+      "minLevel": 45,
+      "maxLevel": 70,
+      "promotion": {
+        "tokenItemId": "promotion_token_gold",
+        "tokenQty": 1,
+        "materialQty": 10,
+        "feeSilver": 25000,
+        "choose": false
+      }
+    },
+    {
+      "tier": 5,
+      "name": {
+        "th": "ขั้น 5",
+        "en": "Tier 5"
+      },
+      "minLevel": 70,
+      "maxLevel": 100,
+      "promotion": null
+    }
+  ],
+  "classes": [
+    {
+      "id": "recruit",
+      "name": {
+        "th": "ทหารเกณฑ์",
+        "en": "Conscript"
+      },
+      "tier": 1,
+      "line": null,
+      "parent": null,
+      "role": "melee",
+      "desc": {
+        "th": "ทหารใหม่ที่ยังไม่เลือกสาย",
+        "en": "A fresh soldier who has not chosen a line yet"
+      },
+      "baseStats": {
+        "str": 7,
+        "agi": 6,
+        "int": 4,
+        "vit": 7,
+        "spi": 4,
+        "hp": 10
+      },
+      "growthRates": {
+        "str": 0.45,
+        "agi": 0.35,
+        "int": 0.15,
+        "vit": 0.4,
+        "spi": 0.15,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 0,
+        "agi": 0,
+        "int": 0,
+        "vit": 0,
+        "spi": 0,
+        "hp": 0
+      },
+      "skill": "merc_drill_thrust",
+      "attackRange": 2,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#5a5a4a"
+    },
+    {
+      "id": "swordsman",
+      "name": {
+        "th": "พลดาบ",
+        "en": "Swordsman"
+      },
+      "tier": 2,
+      "line": "sword",
+      "parent": "recruit",
+      "role": "melee",
+      "desc": {
+        "th": "ระยะประชิด สมดุล",
+        "en": "Balanced melee"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.35,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 1,
+        "int": 1,
+        "vit": 2,
+        "spi": 1,
+        "hp": 4
+      },
+      "skill": "merc_crosswind_slash",
+      "attackRange": 2,
+      "attackIntervalMs": 1400,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "shield_swordsman",
+      "name": {
+        "th": "พลดาบโล่",
+        "en": "Shield Swordsman"
+      },
+      "tier": 3,
+      "line": "sword",
+      "parent": "swordsman",
+      "role": "melee",
+      "desc": {
+        "th": "แทงก์ล่อมอน",
+        "en": "Tank that holds monsters"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.35,
+        "int": 0.1,
+        "vit": 0.65,
+        "spi": 0.15,
+        "hp": 0.8
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 2,
+        "int": 2,
+        "vit": 3,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_shield_bash",
+      "attackRange": 2,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 4.4,
+      "taunts": true,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "iron_shield_guard",
+      "name": {
+        "th": "องครักษ์โล่เหล็ก",
+        "en": "Iron Shield Guard"
+      },
+      "tier": 4,
+      "line": "sword",
+      "parent": "shield_swordsman",
+      "role": "melee",
+      "desc": {
+        "th": "แทงก์ล่อมอน",
+        "en": "Tank that holds monsters"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.35,
+        "int": 0.1,
+        "vit": 0.65,
+        "spi": 0.15,
+        "hp": 0.8
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 3,
+        "int": 3,
+        "vit": 5,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_iron_shield_wall",
+      "attackRange": 2,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 4.4,
+      "taunts": true,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "stone_shield_host",
+      "name": {
+        "th": "ทัพโล่ศิลา",
+        "en": "Stone Shield Host"
+      },
+      "tier": 5,
+      "line": "sword",
+      "parent": "iron_shield_guard",
+      "role": "melee",
+      "desc": {
+        "th": "แทงก์ล่อมอน",
+        "en": "Tank that holds monsters"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.35,
+        "int": 0.1,
+        "vit": 0.65,
+        "spi": 0.15,
+        "hp": 0.8
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 4,
+        "int": 4,
+        "vit": 8,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_walking_stone_fort",
+      "attackRange": 2,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 4.4,
+      "taunts": true,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "twin_swordsman",
+      "name": {
+        "th": "พลดาบคู่",
+        "en": "Twin Swordsman"
+      },
+      "tier": 3,
+      "line": "sword",
+      "parent": "swordsman",
+      "role": "melee",
+      "desc": {
+        "th": "ดาเมจต่อเนื่อง",
+        "en": "Sustained damage"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.5,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 2,
+        "int": 2,
+        "vit": 3,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_twin_blade_weave",
+      "attackRange": 2,
+      "attackIntervalMs": 1100,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "storm_blade",
+      "name": {
+        "th": "นักดาบพายุ",
+        "en": "Storm Blade"
+      },
+      "tier": 4,
+      "line": "sword",
+      "parent": "twin_swordsman",
+      "role": "melee",
+      "desc": {
+        "th": "ดาเมจต่อเนื่อง",
+        "en": "Sustained damage"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.5,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 3,
+        "int": 3,
+        "vit": 5,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_blade_storm",
+      "attackRange": 2,
+      "attackIntervalMs": 1100,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "shadow_blade_master",
+      "name": {
+        "th": "ยอดนักดาบเงา",
+        "en": "Shadow Blade Master"
+      },
+      "tier": 5,
+      "line": "sword",
+      "parent": "storm_blade",
+      "role": "melee",
+      "desc": {
+        "th": "ดาเมจต่อเนื่อง",
+        "en": "Sustained damage"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 6,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 12
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.5,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 4,
+        "int": 4,
+        "vit": 8,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_thousand_shadow_cuts",
+      "attackRange": 2,
+      "attackIntervalMs": 1100,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#7a2e2a"
+    },
+    {
+      "id": "archer",
+      "name": {
+        "th": "พลธนู",
+        "en": "Archer"
+      },
+      "tier": 2,
+      "line": "bow",
+      "parent": "recruit",
+      "role": "ranged",
+      "desc": {
+        "th": "ยิงระยะไกล",
+        "en": "Ranged"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.3,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 2,
+        "int": 1,
+        "vit": 1,
+        "spi": 1,
+        "hp": 4
+      },
+      "skill": "merc_heart_aimed_shot",
+      "attackRange": 12,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "longbowman",
+      "name": {
+        "th": "พลธนูยาว",
+        "en": "Longbowman"
+      },
+      "tier": 3,
+      "line": "bow",
+      "parent": "archer",
+      "role": "ranged",
+      "desc": {
+        "th": "ระยะไกลสุด",
+        "en": "Longest reach"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.3,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_far_flight_arrow",
+      "attackRange": 16,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "marksman",
+      "name": {
+        "th": "พลแม่นธนู",
+        "en": "Marksman"
+      },
+      "tier": 4,
+      "line": "bow",
+      "parent": "longbowman",
+      "role": "ranged",
+      "desc": {
+        "th": "ระยะไกลสุด",
+        "en": "Longest reach"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.3,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 5,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_armor_splitting_arrow",
+      "attackRange": 16,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "cloud_piercing_hawk",
+      "name": {
+        "th": "ศรเหยี่ยวทะลุเมฆ",
+        "en": "Cloud-Piercing Hawk Archer"
+      },
+      "tier": 5,
+      "line": "bow",
+      "parent": "marksman",
+      "role": "ranged",
+      "desc": {
+        "th": "ระยะไกลสุด",
+        "en": "Longest reach"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.3,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 8,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_hawk_through_clouds",
+      "attackRange": 16,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "crossbowman",
+      "name": {
+        "th": "พลหน้าไม้",
+        "en": "Crossbowman"
+      },
+      "tier": 3,
+      "line": "bow",
+      "parent": "archer",
+      "role": "ranged",
+      "desc": {
+        "th": "เจาะเกราะ ยิงช้าแต่แรง",
+        "en": "Armour piercing, slow but strong"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.45,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_heavy_bolt",
+      "attackRange": 11,
+      "attackIntervalMs": 2200,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "heavy_crossbowman",
+      "name": {
+        "th": "พลหน้าไม้หนัก",
+        "en": "Heavy Crossbowman"
+      },
+      "tier": 4,
+      "line": "bow",
+      "parent": "crossbowman",
+      "role": "ranged",
+      "desc": {
+        "th": "เจาะเกราะ ยิงช้าแต่แรง",
+        "en": "Armour piercing, slow but strong"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.45,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 5,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_armor_breaker_bolt",
+      "attackRange": 11,
+      "attackIntervalMs": 2200,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "repeating_crossbow_host",
+      "name": {
+        "th": "ทัพหน้าไม้กลยิงรัว",
+        "en": "Repeating Crossbow Host"
+      },
+      "tier": 5,
+      "line": "bow",
+      "parent": "heavy_crossbowman",
+      "role": "ranged",
+      "desc": {
+        "th": "เจาะเกราะ ยิงช้าแต่แรง",
+        "en": "Armour piercing, slow but strong"
+      },
+      "baseStats": {
+        "str": 6,
+        "agi": 10,
+        "int": 4,
+        "vit": 6,
+        "spi": 5,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.45,
+        "agi": 0.65,
+        "int": 0.15,
+        "vit": 0.3,
+        "spi": 0.2,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 8,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_bolt_rain",
+      "attackRange": 11,
+      "attackIntervalMs": 2200,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#3f6b3a"
+    },
+    {
+      "id": "axeman",
+      "name": {
+        "th": "พลขวาน",
+        "en": "Axeman"
+      },
+      "tier": 2,
+      "line": "axe",
+      "parent": "recruit",
+      "role": "melee",
+      "desc": {
+        "th": "ประชิด ดาเมจหนัก",
+        "en": "Heavy melee damage"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.5,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 1,
+        "int": 1,
+        "vit": 1,
+        "spi": 1,
+        "hp": 4
+      },
+      "skill": "merc_heavy_axe_chop",
+      "attackRange": 2,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.2,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "war_axe",
+      "name": {
+        "th": "ขวานศึก",
+        "en": "War Axeman"
+      },
+      "tier": 3,
+      "line": "axe",
+      "parent": "axeman",
+      "role": "melee",
+      "desc": {
+        "th": "ตีวงกว้าง",
+        "en": "Area damage"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.5,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 2,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_whirling_axe_sweep",
+      "attackRange": 2,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "berserker_axe",
+      "name": {
+        "th": "ขวานคลั่ง",
+        "en": "Berserker Axeman"
+      },
+      "tier": 4,
+      "line": "axe",
+      "parent": "war_axe",
+      "role": "melee",
+      "desc": {
+        "th": "ตีวงกว้าง",
+        "en": "Area damage"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.5,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 3,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_blood_axe_fury",
+      "attackRange": 2,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "twin_axe_fiend",
+      "name": {
+        "th": "อสูรขวานคู่",
+        "en": "Twin-Axe Fiend"
+      },
+      "tier": 5,
+      "line": "axe",
+      "parent": "berserker_axe",
+      "role": "melee",
+      "desc": {
+        "th": "ตีวงกว้าง",
+        "en": "Area damage"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.5,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 4,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_twin_axes_split_mountain",
+      "attackRange": 2,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "breaker_axe",
+      "name": {
+        "th": "ขวานทลาย",
+        "en": "Breaker Axeman"
+      },
+      "tier": 3,
+      "line": "axe",
+      "parent": "axeman",
+      "role": "melee",
+      "desc": {
+        "th": "ดาเมจใส่ประตู/กำแพง ×2",
+        "en": "Double damage to gates and walls"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.6,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 2,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_armor_crusher",
+      "attackRange": 2,
+      "attackIntervalMs": 1800,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "gate_breaker",
+      "name": {
+        "th": "ทัพทลายประตู",
+        "en": "Gate Breaker"
+      },
+      "tier": 4,
+      "line": "axe",
+      "parent": "breaker_axe",
+      "role": "melee",
+      "desc": {
+        "th": "ดาเมจใส่ประตู/กำแพง ×2",
+        "en": "Double damage to gates and walls"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.6,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 3,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_gate_ram_blow",
+      "attackRange": 2,
+      "attackIntervalMs": 1800,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "city_breaker_lord",
+      "name": {
+        "th": "ขุนขวานพังเมือง",
+        "en": "City-Breaker Axe Lord"
+      },
+      "tier": 5,
+      "line": "axe",
+      "parent": "gate_breaker",
+      "role": "melee",
+      "desc": {
+        "th": "ดาเมจใส่ประตู/กำแพง ×2",
+        "en": "Double damage to gates and walls"
+      },
+      "baseStats": {
+        "str": 11,
+        "agi": 4,
+        "int": 2,
+        "vit": 8,
+        "spi": 3,
+        "hp": 13
+      },
+      "growthRates": {
+        "str": 0.7,
+        "agi": 0.25,
+        "int": 0.05,
+        "vit": 0.6,
+        "spi": 0.1,
+        "hp": 0.7
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 4,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_city_wall_cleaver",
+      "attackRange": 2,
+      "attackIntervalMs": 1800,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/sword.glb",
+      "tint": "#6b4a2a"
+    },
+    {
+      "id": "spearman",
+      "name": {
+        "th": "พลทวน",
+        "en": "Spearman"
+      },
+      "tier": 2,
+      "line": "spear",
+      "parent": "recruit",
+      "role": "melee",
+      "desc": {
+        "th": "ประชิดระยะกลาง",
+        "en": "Mid-reach melee"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.55,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 2,
+        "int": 1,
+        "vit": 1,
+        "spi": 1,
+        "hp": 4
+      },
+      "skill": "merc_line_piercing_thrust",
+      "attackRange": 3,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "pikeman",
+      "name": {
+        "th": "หอกยาว",
+        "en": "Pikeman"
+      },
+      "tier": 3,
+      "line": "spear",
+      "parent": "spearman",
+      "role": "melee",
+      "desc": {
+        "th": "ต้านทหารม้า",
+        "en": "Counters cavalry"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.55,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_brace_the_pike",
+      "attackRange": 3.5,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "thousand_pike_host",
+      "name": {
+        "th": "ทัพหอกพันเล่ม",
+        "en": "Thousand-Pike Host"
+      },
+      "tier": 4,
+      "line": "spear",
+      "parent": "pikeman",
+      "role": "melee",
+      "desc": {
+        "th": "ต้านทหารม้า",
+        "en": "Counters cavalry"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.55,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 5,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_forest_of_pikes",
+      "attackRange": 3.5,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "iron_pike_wall",
+      "name": {
+        "th": "กำแพงหอกเหล็ก",
+        "en": "Iron Pike Wall"
+      },
+      "tier": 5,
+      "line": "spear",
+      "parent": "thousand_pike_host",
+      "role": "melee",
+      "desc": {
+        "th": "ต้านทหารม้า",
+        "en": "Counters cavalry"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.55,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 8,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_iron_pike_rampart",
+      "attackRange": 3.5,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "halberdier",
+      "name": {
+        "th": "พลง้าว",
+        "en": "Halberdier"
+      },
+      "tier": 3,
+      "line": "spear",
+      "parent": "spearman",
+      "role": "melee",
+      "desc": {
+        "th": "กวาดวงกว้าง",
+        "en": "Wide sweeps"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_half_moon_sweep",
+      "attackRange": 3,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "war_halberdier",
+      "name": {
+        "th": "นักง้าวศึก",
+        "en": "War Halberdier"
+      },
+      "tier": 4,
+      "line": "spear",
+      "parent": "halberdier",
+      "role": "melee",
+      "desc": {
+        "th": "กวาดวงกว้าง",
+        "en": "Wide sweeps"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 5,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_battle_splitting_halberd",
+      "attackRange": 3,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "halberd_slayer_lord",
+      "name": {
+        "th": "ขุนง้าวพิฆาต",
+        "en": "Slayer Halberd Lord"
+      },
+      "tier": 5,
+      "line": "spear",
+      "parent": "war_halberdier",
+      "role": "melee",
+      "desc": {
+        "th": "กวาดวงกว้าง",
+        "en": "Wide sweeps"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 7,
+        "int": 3,
+        "vit": 8,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.4,
+        "int": 0.1,
+        "vit": 0.5,
+        "spi": 0.15,
+        "hp": 0.65
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 8,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_halberd_thousand_armies",
+      "attackRange": 3,
+      "attackIntervalMs": 1600,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#2e4f7a"
+    },
+    {
+      "id": "light_cavalry",
+      "name": {
+        "th": "ทหารม้าเบา",
+        "en": "Light Cavalry"
+      },
+      "tier": 2,
+      "line": "cavalry",
+      "parent": "recruit",
+      "role": "melee",
+      "desc": {
+        "th": "เคลื่อนที่เร็ว",
+        "en": "Fast moving"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.5,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 2,
+        "int": 1,
+        "vit": 1,
+        "spi": 1,
+        "hp": 4
+      },
+      "skill": "merc_galloping_strike",
+      "attackRange": 2.5,
+      "attackIntervalMs": 1400,
+      "moveSpeed": 5.2,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "horse_archer",
+      "name": {
+        "th": "ม้าธนู",
+        "en": "Horse Archer"
+      },
+      "tier": 3,
+      "line": "cavalry",
+      "parent": "light_cavalry",
+      "role": "ranged",
+      "desc": {
+        "th": "ยิงขณะเคลื่อนที่",
+        "en": "Shoots on the move"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.5,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_parting_shot",
+      "attackRange": 11,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 5.4,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "wandering_horse_archer",
+      "name": {
+        "th": "ม้าธนูพเนจร",
+        "en": "Wandering Horse Archer"
+      },
+      "tier": 4,
+      "line": "cavalry",
+      "parent": "horse_archer",
+      "role": "ranged",
+      "desc": {
+        "th": "ยิงขณะเคลื่อนที่",
+        "en": "Shoots on the move"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.5,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 5,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_steppe_wanderer_volley",
+      "attackRange": 11,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 5.8,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "whirlwind_cavalry",
+      "name": {
+        "th": "ทัพม้าลมกรด",
+        "en": "Whirlwind Cavalry"
+      },
+      "tier": 5,
+      "line": "cavalry",
+      "parent": "wandering_horse_archer",
+      "role": "ranged",
+      "desc": {
+        "th": "ยิงขณะเคลื่อนที่",
+        "en": "Shoots on the move"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.5,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 8,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_whirlwind_charge",
+      "attackRange": 11,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 5.8,
+      "weaponModel": "weapons/crossbow.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "lancer",
+      "name": {
+        "th": "ม้าหอก",
+        "en": "Lancer"
+      },
+      "tier": 3,
+      "line": "cavalry",
+      "parent": "light_cavalry",
+      "role": "melee",
+      "desc": {
+        "th": "พุ่งชนกระแทก",
+        "en": "Charging impact"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 2,
+        "vit": 2,
+        "spi": 2,
+        "hp": 6
+      },
+      "skill": "merc_lance_charge",
+      "attackRange": 3,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 5.4,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "heavy_cavalry",
+      "name": {
+        "th": "ทหารม้าหนัก",
+        "en": "Heavy Cavalry"
+      },
+      "tier": 4,
+      "line": "cavalry",
+      "parent": "lancer",
+      "role": "melee",
+      "desc": {
+        "th": "พุ่งชนกระแทก",
+        "en": "Charging impact"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 5,
+        "agi": 5,
+        "int": 3,
+        "vit": 3,
+        "spi": 3,
+        "hp": 10
+      },
+      "skill": "merc_iron_horse_impact",
+      "attackRange": 3,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 5.8,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "iron_armored_cavalry",
+      "name": {
+        "th": "ทัพม้าเกราะเหล็ก",
+        "en": "Iron-Armored Cavalry"
+      },
+      "tier": 5,
+      "line": "cavalry",
+      "parent": "heavy_cavalry",
+      "role": "melee",
+      "desc": {
+        "th": "พุ่งชนกระแทก",
+        "en": "Charging impact"
+      },
+      "baseStats": {
+        "str": 9,
+        "agi": 9,
+        "int": 3,
+        "vit": 7,
+        "spi": 4,
+        "hp": 11
+      },
+      "growthRates": {
+        "str": 0.6,
+        "agi": 0.55,
+        "int": 0.1,
+        "vit": 0.45,
+        "spi": 0.15,
+        "hp": 0.6
+      },
+      "promotionBonus": {
+        "str": 8,
+        "agi": 8,
+        "int": 4,
+        "vit": 4,
+        "spi": 4,
+        "hp": 16
+      },
+      "skill": "merc_iron_cavalry_trample",
+      "attackRange": 3,
+      "attackIntervalMs": 1500,
+      "moveSpeed": 5.8,
+      "weaponModel": "weapons/spear.glb",
+      "tint": "#8a6a2e"
+    },
+    {
+      "id": "camp_aide",
+      "name": {
+        "th": "ผู้ช่วยค่าย",
+        "en": "Camp Aide"
+      },
+      "tier": 2,
+      "line": "support",
+      "parent": "recruit",
+      "role": "healer",
+      "desc": {
+        "th": "ช่วยทีม",
+        "en": "Supports the team"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.35,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 1,
+        "agi": 1,
+        "int": 2,
+        "vit": 1,
+        "spi": 2,
+        "hp": 4
+      },
+      "skill": "merc_field_bandage",
+      "attackRange": 8,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    },
+    {
+      "id": "army_medic",
+      "name": {
+        "th": "หมอทหาร",
+        "en": "Army Medic"
+      },
+      "tier": 3,
+      "line": "support",
+      "parent": "camp_aide",
+      "role": "healer",
+      "desc": {
+        "th": "ฮีล/ชุบ",
+        "en": "Heals allies"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.35,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 2,
+        "int": 3,
+        "vit": 2,
+        "spi": 3,
+        "hp": 6
+      },
+      "skill": "merc_herbal_styptic",
+      "attackRange": 9,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    },
+    {
+      "id": "field_medic",
+      "name": {
+        "th": "หมอสนาม",
+        "en": "Field Medic"
+      },
+      "tier": 4,
+      "line": "support",
+      "parent": "army_medic",
+      "role": "healer",
+      "desc": {
+        "th": "ฮีล/ชุบ",
+        "en": "Heals allies"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.35,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 5,
+        "vit": 3,
+        "spi": 5,
+        "hp": 10
+      },
+      "skill": "merc_reviving_needles",
+      "attackRange": 9,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    },
+    {
+      "id": "divine_hand_healer",
+      "name": {
+        "th": "หมอหัตถ์เทพ",
+        "en": "Divine-Hand Healer"
+      },
+      "tier": 5,
+      "line": "support",
+      "parent": "field_medic",
+      "role": "healer",
+      "desc": {
+        "th": "ฮีล/ชุบ",
+        "en": "Heals allies"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.35,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 4,
+        "agi": 4,
+        "int": 8,
+        "vit": 4,
+        "spi": 8,
+        "hp": 16
+      },
+      "skill": "merc_divine_hand_restoration",
+      "attackRange": 9,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    },
+    {
+      "id": "war_drummer",
+      "name": {
+        "th": "พลกลองศึก",
+        "en": "War Drummer"
+      },
+      "tier": 3,
+      "line": "support",
+      "parent": "camp_aide",
+      "role": "buffer",
+      "desc": {
+        "th": "บัฟ ATK วงกว้าง",
+        "en": "Area ATK buff"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.45,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 2,
+        "agi": 2,
+        "int": 3,
+        "vit": 2,
+        "spi": 3,
+        "hp": 6
+      },
+      "skill": "merc_rousing_war_drums",
+      "attackRange": 9,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    },
+    {
+      "id": "war_banner_bearer",
+      "name": {
+        "th": "พลธงศึก",
+        "en": "War Banner Bearer"
+      },
+      "tier": 4,
+      "line": "support",
+      "parent": "war_drummer",
+      "role": "buffer",
+      "desc": {
+        "th": "บัฟ ATK วงกว้าง",
+        "en": "Area ATK buff"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.45,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 3,
+        "agi": 3,
+        "int": 5,
+        "vit": 3,
+        "spi": 5,
+        "hp": 10
+      },
+      "skill": "merc_banner_of_vanguard",
+      "attackRange": 9,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    },
+    {
+      "id": "dragon_banner_bearer",
+      "name": {
+        "th": "ผู้ถือธงมังกร",
+        "en": "Dragon Banner Bearer"
+      },
+      "tier": 5,
+      "line": "support",
+      "parent": "war_banner_bearer",
+      "role": "buffer",
+      "desc": {
+        "th": "บัฟ ATK วงกว้าง",
+        "en": "Area ATK buff"
+      },
+      "baseStats": {
+        "str": 4,
+        "agi": 6,
+        "int": 9,
+        "vit": 6,
+        "spi": 10,
+        "hp": 9
+      },
+      "growthRates": {
+        "str": 0.2,
+        "agi": 0.3,
+        "int": 0.55,
+        "vit": 0.45,
+        "spi": 0.6,
+        "hp": 0.5
+      },
+      "promotionBonus": {
+        "str": 4,
+        "agi": 4,
+        "int": 8,
+        "vit": 4,
+        "spi": 8,
+        "hp": 16
+      },
+      "skill": "merc_dragon_banner_roar",
+      "attackRange": 9,
+      "attackIntervalMs": 1700,
+      "moveSpeed": 4.4,
+      "weaponModel": "weapons/fan.glb",
+      "tint": "#4a6b6b"
+    }
+  ],
+  "lineMaterials": {
+    "sword": "material_sword_steel",
+    "bow": "material_bow_feather",
+    "axe": "material_war_horn",
+    "spear": "material_spear_shaft",
+    "cavalry": "material_bridle",
+    "support": "material_medicine_manual"
+  },
+  "counters": {
+    "beats": {
+      "spear": ["cavalry"],
+      "cavalry": ["bow"],
+      "bow": ["sword", "axe"],
+      "sword": ["spear"],
+      "axe": ["spear"]
+    },
+    "counterMultiplier": 1.2,
+    "counteredMultiplier": 0.85
+  },
+  "lineChangeItemId": "line_change_manual",
+  "lineChangeFeeSilver": 1000,
+  "expCurve": {
+    "base": 60,
+    "exponent": 1.6
+  },
+  "maxLevel": 100,
+  "growth": {
+    "qualityBonus": [0, 0.05, 0.1],
+    "leapChance": 0.1,
+    "leapAmount": 2,
+    "tonicBonus": 0.15,
+    "tonicItemId": "growth_tonic"
+  },
+  "hpPerPoint": 8
+}

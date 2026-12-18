@@ -1,0 +1,67 @@
+[
+  {
+    "id": "diligent",
+    "name": { "th": "ขยัน", "en": "Diligent" },
+    "desc": { "th": "EXP +10%", "en": "+10% EXP" },
+    "weight": 10,
+    "effects": { "expBonus": 0.1 }
+  },
+  {
+    "id": "brave",
+    "name": { "th": "ใจสู้", "en": "Brave" },
+    "desc": { "th": "ATK +20% เมื่อ HP ต่ำกว่า 30%", "en": "+20% ATK while HP is below 30%" },
+    "weight": 10,
+    "effects": { "lowHpAtkBonus": 0.2, "lowHpThreshold": 0.3 },
+    "excludes": ["timid"]
+  },
+  {
+    "id": "keen_eyed",
+    "name": { "th": "ตาไว", "en": "Keen-eyed" },
+    "desc": { "th": "HIT +10", "en": "+10 HIT" },
+    "weight": 10,
+    "effects": { "hitFlat": 10 }
+  },
+  {
+    "id": "sturdy",
+    "name": { "th": "ทนทาน", "en": "Sturdy" },
+    "desc": { "th": "HP สูงสุด +10%", "en": "+10% max HP" },
+    "weight": 10,
+    "effects": { "hpPercent": 0.1 }
+  },
+  {
+    "id": "timid",
+    "name": { "th": "ขี้ขลาด", "en": "Timid" },
+    "desc": { "th": "ATK −10% แต่ EVA +8", "en": "−10% ATK but +8 EVA" },
+    "weight": 7,
+    "effects": { "atkPercent": -0.1, "evaFlat": 8 },
+    "excludes": ["brave"]
+  },
+  {
+    "id": "big_eater",
+    "name": { "th": "กินเก่ง", "en": "Big Eater" },
+    "desc": { "th": "เบี้ยเลี้ยง +50%", "en": "+50% daily wage" },
+    "weight": 7,
+    "effects": { "wageMultiplier": 1.5 }
+  },
+  {
+    "id": "strong_build",
+    "name": { "th": "กำยำ", "en": "Strong Build" },
+    "desc": { "th": "โอกาสเติบโต STR/VIT +5%", "en": "+5% STR/VIT growth chance" },
+    "weight": 6,
+    "effects": { "growthBonus": { "str": 0.05, "vit": 0.05 } }
+  },
+  {
+    "id": "nimble",
+    "name": { "th": "ว่องไว", "en": "Nimble" },
+    "desc": { "th": "โอกาสเติบโต AGI +8%", "en": "+8% AGI growth chance" },
+    "weight": 6,
+    "effects": { "growthBonus": { "agi": 0.08 } }
+  },
+  {
+    "id": "quick_learner",
+    "name": { "th": "หัวไว", "en": "Quick Learner" },
+    "desc": { "th": "โอกาสเติบโต INT/SPI +5%", "en": "+5% INT/SPI growth chance" },
+    "weight": 6,
+    "effects": { "growthBonus": { "int": 0.05, "spi": 0.05 } }
+  }
+]

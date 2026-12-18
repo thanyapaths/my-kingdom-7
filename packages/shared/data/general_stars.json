@@ -1,0 +1,21 @@
+{
+  "copiesPerStar": [1, 2, 4, 8, 16, 32],
+  "statBonusPerStar": 0.15,
+  "skillTier2Star": 3,
+  "legendSkinStar": 6,
+  "mergeExpRefund": 0.8,
+  "expManualItemId": "general_exp_manual",
+  "expPerManual": 500,
+  "soulItemByRarity": { "R": "soul_r", "SR": "soul_sr", "SSR": "soul_ssr", "UR": "soul_ur" },
+  "expCurve": { "base": 80, "exponent": 1.7 },
+  "maxLevel": 100,
+  "loyalty": {
+    "start": 70,
+    "max": 100,
+    "disobeyBelow": 30,
+    "disobeyChance": 0.5,
+    "underRankEffectiveness": 0.5,
+    "gainPerMinute": 0.2,
+    "lossPerMinuteUnderRank": 0.5
+  }
+}
