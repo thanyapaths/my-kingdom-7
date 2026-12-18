@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "qin_unify",
+    "topic": "qin",
+    "question": {
+      "th": "ผู้ใดรวมแผ่นดินจีนเป็นหนึ่งเดียวได้ในปี 221 ก่อนคริสตกาล?",
+      "en": "Who unified China in 221 BC?"
+    },
+    "choices": [
+      {
+        "th": "ฉินซีฮ่องเต้ (จิ๋นซี)",
+        "en": "Qin Shi Huang"
+      },
+      {
+        "th": "หลิวปัง",
+        "en": "Liu Bang"
+      },
+      {
+        "th": "ฌ้อปาอ๋อง",
+        "en": "Xiang Yu"
+      },
+      {
+        "th": "ฮั่นอู่ตี้",
+        "en": "Emperor Wu of Han"
+      }
+    ],
+    "answer": 0,
+    "source": "Shiji, Annals of Qin Shi Huang"
+  },
+  {
+    "id": "han_founder",
+    "topic": "han",
+    "question": {
+      "th": "ผู้ใดก่อตั้งราชวงศ์ฮั่น?",
+      "en": "Who founded the Han dynasty?"
+    },
+    "choices": [
+      {
+        "th": "ฌ้อปาอ๋อง",
+        "en": "Xiang Yu"
+      },
+      {
+        "th": "หลิวปัง",
+        "en": "Liu Bang"
+      },
+      {
+        "th": "หานซิ่น",
+        "en": "Han Xin"
+      },
+      {
+        "th": "เซียวเหอ",
+        "en": "Xiao He"
+      }
+    ],
+    "answer": 1,
+    "source": "Shiji, Annals of Emperor Gaozu"
+  },
+  {
+    "id": "han_capital",
+    "topic": "han",
+    "question": {
+      "th": "เมืองหลวงของราชวงศ์ฮั่นตะวันตกคือเมืองใด?",
+      "en": "What was the capital of the Western Han?"
+    },
+    "choices": [
+      {
+        "th": "ลั่วหยาง",
+        "en": "Luoyang"
+      },
+      {
+        "th": "ไคเฟิง",
+        "en": "Kaifeng"
+      },
+      {
+        "th": "ฉางอาน",
+        "en": "Chang'an"
+      },
+      {
+        "th": "เจี้ยนเย่",
+        "en": "Jianye"
+      }
+    ],
+    "answer": 2,
+    "source": "Hanshu"
+  },
+  {
+    "id": "zhang_qian",
+    "topic": "han",
+    "question": {
+      "th": "ฮ่องเต้พระองค์ใดส่งจางเชียนไปเจริญสัมพันธ์กับดินแดนตะวันตก?",
+      "en": "Which emperor sent Zhang Qian to the Western Regions?"
+    },
+    "choices": [
+      {
+        "th": "ฉินซีฮ่องเต้",
+        "en": "Qin Shi Huang"
+      },
+      {
+        "th": "ฮั่นเกาจู่ (หลิวปัง)",
+        "en": "Emperor Gaozu of Han"
+      },
+      {
+        "th": "ถังไท่จง",
+        "en": "Emperor Taizong of Tang"
+      },
+      {
+        "th": "ฮั่นอู่ตี้",
+        "en": "Emperor Wu of Han"
+      }
+    ],
+    "answer": 3,
+    "source": "Shiji, Account of Dayuan"
+  },
+  {
+    "id": "shiji",
+    "topic": "han",
+    "question": {
+      "th": "ผู้ใดเขียน \"บันทึกประวัติศาสตร์\" (สื่อจี้)?",
+      "en": "Who wrote the Records of the Grand Historian (Shiji)?"
+    },
+    "choices": [
+      {
+        "th": "ซือหม่าเชียน",
+        "en": "Sima Qian"
+      },
+      {
+        "th": "ปันกู้",
+        "en": "Ban Gu"
+      },
+      {
+        "th": "ซือหม่ากวง",
+        "en": "Sima Guang"
+      },
+      {
+        "th": "โอวหยางซิว",
+        "en": "Ouyang Xiu"
+      }
+    ],
+    "answer": 0,
+    "source": "Hanshu, Biography of Sima Qian"
+  },
+  {
+    "id": "cai_lun",
+    "topic": "han",
+    "question": {
+      "th": "ขุนนางสมัยฮั่นตะวันออกผู้ใดได้รับเครดิตว่าปรับปรุงวิธีทำกระดาษ (ค.ศ. 105)?",
+      "en": "Which Eastern Han official is credited with improving papermaking in AD 105?"
+    },
+    "choices": [
+      {
+        "th": "จางเหิง",
+        "en": "Zhang Heng"
+      },
+      {
+        "th": "ไช่หลุน",
+        "en": "Cai Lun"
+      },
+      {
+        "th": "ฮัวโต๋",
+        "en": "Hua Tuo"
+      },
+      {
+        "th": "ปี้เซิง",
+        "en": "Bi Sheng"
+      }
+    ],
+    "answer": 1,
+    "source": "Hou Hanshu, Biography of Cai Lun"
+  },
+  {
+    "id": "bi_sheng",
+    "topic": "song",
+    "question": {
+      "th": "ผู้ใดประดิษฐ์ตัวพิมพ์เรียงได้ในสมัยซ่งเหนือ?",
+      "en": "Who invented movable type printing in the Northern Song?"
+    },
+    "choices": [
+      {
+        "th": "ไช่หลุน",
+        "en": "Cai Lun"
+      },
+      {
+        "th": "เสิ่นคั่ว",
+        "en": "Shen Kuo"
+      },
+      {
+        "th": "ปี้เซิง",
+        "en": "Bi Sheng"
+      },
+      {
+        "th": "ซูซ่ง",
+        "en": "Su Song"
+      }
+    ],
+    "answer": 2,
+    "source": "Shen Kuo, Dream Pool Essays"
+  },
+  {
+    "id": "art_of_war",
+    "topic": "warring",
+    "question": {
+      "th": "ตำราพิชัยสงคราม (ซุนจื่อปิงฝ่า) เชื่อกันว่าเป็นผลงานของผู้ใด?",
+      "en": "The Art of War is attributed to whom?"
+    },
+    "choices": [
+      {
+        "th": "อู๋ฉี่",
+        "en": "Wu Qi"
+      },
+      {
+        "th": "ซุนปิน",
+        "en": "Sun Bin"
+      },
+      {
+        "th": "ขงเบ้ง",
+        "en": "Zhuge Liang"
+      },
+      {
+        "th": "ซุนวู (ซุนจื่อ)",
+        "en": "Sun Tzu (Sun Wu)"
+      }
+    ],
+    "answer": 3,
+    "source": "Shiji, Biographies of Sun Tzu and Wu Qi"
+  },
+  {
+    "id": "red_cliffs",
+    "topic": "three_kingdoms",
+    "question": {
+      "th": "ศึกผาแดงเกิดขึ้นในปีใด?",
+      "en": "In which year was the Battle of Red Cliffs fought?"
+    },
+    "choices": [
+      {
+        "th": "ค.ศ. 208",
+        "en": "AD 208"
+      },
+      {
+        "th": "ค.ศ. 184",
+        "en": "AD 184"
+      },
+      {
+        "th": "ค.ศ. 220",
+        "en": "AD 220"
+      },
+      {
+        "th": "ค.ศ. 263",
+        "en": "AD 263"
+      }
+    ],
+    "answer": 0,
+    "source": "Sanguozhi"
+  },
+  {
+    "id": "wu_zhou",
+    "topic": "tang",
+    "question": {
+      "th": "บูเช็กเทียนสถาปนาราชวงศ์ใดขึ้นในปี ค.ศ. 690?",
+      "en": "Which dynasty did Wu Zetian proclaim in AD 690?"
+    },
+    "choices": [
+      {
+        "th": "ถัง",
+        "en": "Tang"
+      },
+      {
+        "th": "โจว",
+        "en": "Zhou"
+      },
+      {
+        "th": "สุย",
+        "en": "Sui"
+      },
+      {
+        "th": "จิ้น",
+        "en": "Jin"
+      }
+    ],
+    "answer": 1,
+    "source": "Old Book of Tang, Annals of Empress Wu"
+  },
+  {
+    "id": "n_song_capital",
+    "topic": "song",
+    "question": {
+      "th": "เมืองหลวงของราชวงศ์ซ่งเหนือคือเมืองใด?",
+      "en": "What was the capital of the Northern Song?"
+    },
+    "choices": [
+      {
+        "th": "หางโจว",
+        "en": "Hangzhou"
+      },
+      {
+        "th": "ฉางอาน",
+        "en": "Chang'an"
+      },
+      {
+        "th": "ไคเฟิง (เปี้ยนจิง)",
+        "en": "Kaifeng (Bianjing)"
+      },
+      {
+        "th": "ปักกิ่ง",
+        "en": "Beijing"
+      }
+    ],
+    "answer": 2,
+    "source": "Songshi"
+  },
+  {
+    "id": "s_song_capital",
+    "topic": "song",
+    "question": {
+      "th": "เมืองหลวงของราชวงศ์ซ่งใต้คือเมืองใด?",
+      "en": "What was the capital of the Southern Song?"
+    },
+    "choices": [
+      {
+        "th": "ไคเฟิง",
+        "en": "Kaifeng"
+      },
+      {
+        "th": "หนานจิง",
+        "en": "Nanjing"
+      },
+      {
+        "th": "ลั่วหยาง",
+        "en": "Luoyang"
+      },
+      {
+        "th": "หลินอัน (หางโจว)",
+        "en": "Lin'an (Hangzhou)"
+      }
+    ],
+    "answer": 3,
+    "source": "Songshi"
+  },
+  {
+    "id": "zheng_he",
+    "topic": "ming",
+    "question": {
+      "th": "เจิ้งเหอเริ่มออกเดินเรือครั้งแรกในปี ค.ศ. 1405 ในรัชสมัยฮ่องเต้พระองค์ใด?",
+      "en": "Zheng He's first voyage set out in 1405 under which emperor?"
+    },
+    "choices": [
+      {
+        "th": "หย่งเล่อ",
+        "en": "The Yongle Emperor"
+      },
+      {
+        "th": "หงอู่",
+        "en": "The Hongwu Emperor"
+      },
+      {
+        "th": "ว่านลี่",
+        "en": "The Wanli Emperor"
+      },
+      {
+        "th": "เซวียนเต๋อ",
+        "en": "The Xuande Emperor"
+      }
+    ],
+    "answer": 0,
+    "source": "Mingshi, Biography of Zheng He"
+  },
+  {
+    "id": "qufu",
+    "topic": "warring",
+    "question": {
+      "th": "บ้านเกิดของขงจื๊ออยู่ที่เมืองใด?",
+      "en": "Where was Confucius from?"
+    },
+    "choices": [
+      {
+        "th": "ลั่วหยาง",
+        "en": "Luoyang"
+      },
+      {
+        "th": "ฉวีฟู่",
+        "en": "Qufu"
+      },
+      {
+        "th": "เสียนหยาง",
+        "en": "Xianyang"
+      },
+      {
+        "th": "หลินจือ",
+        "en": "Linzi"
+      }
+    ],
+    "answer": 1,
+    "source": "Shiji, Hereditary House of Confucius"
+  },
+  {
+    "id": "exam_origin",
+    "topic": "sui",
+    "question": {
+      "th": "การสอบเข้ารับราชการ (เคอจวี่) ถือกำเนิดขึ้นในราชวงศ์ใด?",
+      "en": "Under which dynasty were the imperial examinations first established?"
+    },
+    "choices": [
+      {
+        "th": "ฮั่น",
+        "en": "Han"
+      },
+      {
+        "th": "ถัง",
+        "en": "Tang"
+      },
+      {
+        "th": "สุย",
+        "en": "Sui"
+      },
+      {
+        "th": "ซ่ง",
+        "en": "Song"
+      }
+    ],
+    "answer": 2,
+    "source": "Suishu; Tongdian"
+  },
+  {
+    "id": "zhuangyuan",
+    "topic": "exam",
+    "question": {
+      "th": "ผู้สอบได้อันดับหนึ่งในการสอบหน้าพระที่นั่งเรียกว่าอะไร?",
+      "en": "What was the top candidate of the palace examination called?"
+    },
+    "choices": [
+      {
+        "th": "ทั่นฮวา",
+        "en": "Tanhua"
+      },
+      {
+        "th": "จวี่เหริน",
+        "en": "Juren"
+      },
+      {
+        "th": "ปั้งเหยี่ยน",
+        "en": "Bangyan"
+      },
+      {
+        "th": "จอหงวน",
+        "en": "Zhuangyuan"
+      }
+    ],
+    "answer": 3,
+    "source": "Songshi, Treatise on Examinations"
+  },
+  {
+    "id": "tanhua",
+    "topic": "exam",
+    "question": {
+      "th": "ผู้สอบได้อันดับสามในการสอบหน้าพระที่นั่งเรียกว่าอะไร?",
+      "en": "What was the third-placed candidate of the palace examination called?"
+    },
+    "choices": [
+      {
+        "th": "ทั่นฮวา",
+        "en": "Tanhua"
+      },
+      {
+        "th": "จอหงวน",
+        "en": "Zhuangyuan"
+      },
+      {
+        "th": "ซิ่วไฉ",
+        "en": "Xiucai"
+      },
+      {
+        "th": "จิ้นซื่อ",
+        "en": "Jinshi"
+      }
+    ],
+    "answer": 0,
+    "source": "Mingshi, Treatise on Examinations"
+  },
+  {
+    "id": "grand_canal",
+    "topic": "sui",
+    "question": {
+      "th": "ฮ่องเต้พระองค์ใดขุดคลองใหญ่เชื่อมแม่น้ำเหลืองกับแม่น้ำแยงซีในต้นศตวรรษที่ 7?",
+      "en": "Which emperor dug the Grand Canal linking the Yellow River and the Yangtze in the early 7th century?"
+    },
+    "choices": [
+      {
+        "th": "ฉินซีฮ่องเต้",
+        "en": "Qin Shi Huang"
+      },
+      {
+        "th": "สุยหยางตี้",
+        "en": "Emperor Yang of Sui"
+      },
+      {
+        "th": "ถังไท่จง",
+        "en": "Emperor Taizong of Tang"
+      },
+      {
+        "th": "ซ่งไท่จู่",
+        "en": "Emperor Taizu of Song"
+      }
+    ],
+    "answer": 1,
+    "source": "Suishu, Annals of Emperor Yang"
+  },
+  {
+    "id": "an_lushan",
+    "topic": "tang",
+    "question": {
+      "th": "กบฏอันลู่ซานเริ่มขึ้นในปีใด?",
+      "en": "In which year did the An Lushan Rebellion break out?"
+    },
+    "choices": [
+      {
+        "th": "ค.ศ. 618",
+        "en": "AD 618"
+      },
+      {
+        "th": "ค.ศ. 907",
+        "en": "AD 907"
+      },
+      {
+        "th": "ค.ศ. 755",
+        "en": "AD 755"
+      },
+      {
+        "th": "ค.ศ. 960",
+        "en": "AD 960"
+      }
+    ],
+    "answer": 2,
+    "source": "Old Book of Tang"
+  },
+  {
+    "id": "tang_founder",
+    "topic": "tang",
+    "question": {
+      "th": "ฮ่องเต้พระองค์แรกของราชวงศ์ถังคือผู้ใด?",
+      "en": "Who was the first emperor of the Tang dynasty?"
+    },
+    "choices": [
+      {
+        "th": "หลี่ซื่อหมิน",
+        "en": "Li Shimin"
+      },
+      {
+        "th": "หลี่หลงจี",
+        "en": "Li Longji"
+      },
+      {
+        "th": "หยางเจียน",
+        "en": "Yang Jian"
+      },
+      {
+        "th": "หลี่ยวน (ถังเกาจู่)",
+        "en": "Li Yuan (Emperor Gaozu)"
+      }
+    ],
+    "answer": 3,
+    "source": "Old Book of Tang, Annals of Gaozu"
+  },
+  {
+    "id": "song_founder",
+    "topic": "song",
+    "question": {
+      "th": "ผู้ใดก่อตั้งราชวงศ์ซ่ง?",
+      "en": "Who founded the Song dynasty?"
+    },
+    "choices": [
+      {
+        "th": "จ้าวควงอิ้น",
+        "en": "Zhao Kuangyin"
+      },
+      {
+        "th": "จ้าวโก้ว",
+        "en": "Zhao Gou"
+      },
+      {
+        "th": "จูหยวนจาง",
+        "en": "Zhu Yuanzhang"
+      },
+      {
+        "th": "กัวเวย",
+        "en": "Guo Wei"
+      }
+    ],
+    "answer": 0,
+    "source": "Songshi, Annals of Taizu"
+  },
+  {
+    "id": "ming_founder",
+    "topic": "ming",
+    "question": {
+      "th": "ผู้ใดก่อตั้งราชวงศ์หมิง?",
+      "en": "Who founded the Ming dynasty?"
+    },
+    "choices": [
+      {
+        "th": "จูตี้",
+        "en": "Zhu Di"
+      },
+      {
+        "th": "จูหยวนจาง",
+        "en": "Zhu Yuanzhang"
+      },
+      {
+        "th": "หลี่จื้อเฉิง",
+        "en": "Li Zicheng"
+      },
+      {
+        "th": "เฉินโหย่วเลี่ยง",
+        "en": "Chen Youliang"
+      }
+    ],
+    "answer": 1,
+    "source": "Mingshi, Annals of Taizu"
+  },
+  {
+    "id": "xiang_yu_title",
+    "topic": "qin",
+    "question": {
+      "th": "ฌ้อปาอ๋อง (เซี่ยงอวี่) ตั้งตนเป็นอะไร?",
+      "en": "What title did Xiang Yu take?"
+    },
+    "choices": [
+      {
+        "th": "อ๋องแห่งฮั่น",
+        "en": "King of Han"
+      },
+      {
+        "th": "อ๋องแห่งฉี",
+        "en": "King of Qi"
+      },
+      {
+        "th": "อ๋องผู้เป็นเจ้าแห่งฉู่ตะวันตก",
+        "en": "Hegemon-King of Western Chu"
+      },
+      {
+        "th": "โหวแห่งอู๋",
+        "en": "Marquis of Wu"
+      }
+    ],
+    "answer": 2,
+    "source": "Shiji, Annals of Xiang Yu"
+  },
+  {
+    "id": "changping",
+    "topic": "warring",
+    "question": {
+      "th": "แม่ทัพแคว้นฉินผู้ใดชนะศึกฉางผิงเมื่อ 260 ปีก่อนคริสตกาล?",
+      "en": "Which Qin general won the Battle of Changping in 260 BC?"
+    },
+    "choices": [
+      {
+        "th": "หวังเจี่ยน",
+        "en": "Wang Jian"
+      },
+      {
+        "th": "เหมิงเถียน",
+        "en": "Meng Tian"
+      },
+      {
+        "th": "เหลียนพอ",
+        "en": "Lian Po"
+      },
+      {
+        "th": "ไป๋ฉี่",
+        "en": "Bai Qi"
+      }
+    ],
+    "answer": 3,
+    "source": "Shiji, Biography of Bai Qi"
+  },
+  {
+    "id": "meng_tian",
+    "topic": "qin",
+    "question": {
+      "th": "แม่ทัพฉินผู้ใดคุมทัพสร้างแนวกำแพงทางเหนือเพื่อต้านซฺยงหนู?",
+      "en": "Which Qin general led the building of the northern walls against the Xiongnu?"
+    },
+    "choices": [
+      {
+        "th": "เหมิงเถียน",
+        "en": "Meng Tian"
+      },
+      {
+        "th": "ไป๋ฉี่",
+        "en": "Bai Qi"
+      },
+      {
+        "th": "จางหาน",
+        "en": "Zhang Han"
+      },
+      {
+        "th": "หวังเปิน",
+        "en": "Wang Ben"
+      }
+    ],
+    "answer": 0,
+    "source": "Shiji, Biography of Meng Tian"
+  },
+  {
+    "id": "shang_yang",
+    "topic": "warring",
+    "question": {
+      "th": "นักปฏิรูปสายนิติธรรมผู้ใดวางรากฐานกฎหมายให้แคว้นฉินในศตวรรษที่ 4 ก่อนคริสตกาล?",
+      "en": "Which Legalist reformer remade the laws of the state of Qin in the 4th century BC?"
+    },
+    "choices": [
+      {
+        "th": "กวนจ้ง",
+        "en": "Guan Zhong"
+      },
+      {
+        "th": "ซางยาง",
+        "en": "Shang Yang"
+      },
+      {
+        "th": "หลี่ซือ",
+        "en": "Li Si"
+      },
+      {
+        "th": "หานเฟย",
+        "en": "Han Fei"
+      }
+    ],
+    "answer": 1,
+    "source": "Shiji, Biography of Lord Shang"
+  },
+  {
+    "id": "mozi",
+    "topic": "warring",
+    "question": {
+      "th": "สำนักม่อจื๊อโดดเด่นด้วยคำสอนข้อใด?",
+      "en": "Which teaching is Mohism best known for?"
+    },
+    "choices": [
+      {
+        "th": "ความกตัญญูมาก่อนสิ่งใด",
+        "en": "Filial piety before all else"
+      },
+      {
+        "th": "ปกครองด้วยกฎหมายและโทษทัณฑ์",
+        "en": "Rule by law and punishment"
+      },
+      {
+        "th": "รักทั่วถึงกัน (เจียนไอ้)",
+        "en": "Universal love (jian'ai)"
+      },
+      {
+        "th": "อกรรม (อู๋เหวย)",
+        "en": "Non-action (wuwei)"
+      }
+    ],
+    "answer": 2,
+    "source": "Mozi, chapters on Universal Love"
+  },
+  {
+    "id": "laozi",
+    "topic": "warring",
+    "question": {
+      "th": "คัมภีร์เต้าเต๋อจิงเชื่อกันว่าเป็นผลงานของผู้ใด?",
+      "en": "The Tao Te Ching is attributed to whom?"
+    },
+    "choices": [
+      {
+        "th": "จวงจื่อ",
+        "en": "Zhuangzi"
+      },
+      {
+        "th": "เมิ่งจื่อ",
+        "en": "Mencius"
+      },
+      {
+        "th": "สฺวินจื่อ",
+        "en": "Xunzi"
+      },
+      {
+        "th": "เล่าจื๊อ",
+        "en": "Laozi"
+      }
+    ],
+    "answer": 3,
+    "source": "Shiji, Biography of Laozi"
+  },
+  {
+    "id": "dong_zhongshu",
+    "topic": "han",
+    "question": {
+      "th": "ผู้ใดเสนอให้ฮั่นอู่ตี้ยกลัทธิขงจื๊อเป็นหลักของราชสำนัก?",
+      "en": "Who urged Emperor Wu of Han to make Confucianism the court's orthodoxy?"
+    },
+    "choices": [
+      {
+        "th": "ต่งจ้งซู",
+        "en": "Dong Zhongshu"
+      },
+      {
+        "th": "หลี่ซือ",
+        "en": "Li Si"
+      },
+      {
+        "th": "ซางยาง",
+        "en": "Shang Yang"
+      },
+      {
+        "th": "หวังหมั่ง",
+        "en": "Wang Mang"
+      }
+    ],
+    "answer": 0,
+    "source": "Hanshu, Biography of Dong Zhongshu"
+  },
+  {
+    "id": "wang_anshi",
+    "topic": "song",
+    "question": {
+      "th": "การปฏิรูป \"นโยบายใหม่\" ของหวังอันสือเกิดขึ้นในรัชสมัยใด?",
+      "en": "Under which emperor were Wang Anshi's New Policies carried out?"
+    },
+    "choices": [
+      {
+        "th": "ซ่งฮุยจง",
+        "en": "Emperor Huizong of Song"
+      },
+      {
+        "th": "ซ่งเสินจง",
+        "en": "Emperor Shenzong of Song"
+      },
+      {
+        "th": "ซ่งไท่จู่",
+        "en": "Emperor Taizu of Song"
+      },
+      {
+        "th": "ซ่งเหรินจง",
+        "en": "Emperor Renzong of Song"
+      }
+    ],
+    "answer": 1,
+    "source": "Songshi, Biography of Wang Anshi"
+  },
+  {
+    "id": "slender_gold",
+    "topic": "song",
+    "question": {
+      "th": "ซ่งฮุยจงทรงคิดค้นลายพู่กันแบบใด?",
+      "en": "Which calligraphy style did Emperor Huizong of Song create?"
+    },
+    "choices": [
+      {
+        "th": "อักษรหวัด (สิงซู)",
+        "en": "Running script"
+      },
+      {
+        "th": "อักษรลี่ซู",
+        "en": "Clerical script"
+      },
+      {
+        "th": "อักษรทองผอม (โซ่วจินถี่)",
+        "en": "Slender Gold script"
+      },
+      {
+        "th": "อักษรตราประทับ",
+        "en": "Seal script"
+      }
+    ],
+    "answer": 2,
+    "source": "Calligraphy histories of the Song"
+  },
+  {
+    "id": "jingkang",
+    "topic": "song",
+    "question": {
+      "th": "เหตุการณ์ที่ซ่งฮุยจงและพระโอรสถูกทัพจินจับตัวไปเรียกว่าอะไร?",
+      "en": "What is the event called in which Emperor Huizong and his son were captured by the Jin?"
+    },
+    "choices": [
+      {
+        "th": "วิกฤตถู่มู่",
+        "en": "The Tumu Crisis"
+      },
+      {
+        "th": "กบฏอันลู่ซาน",
+        "en": "The An Lushan Rebellion"
+      },
+      {
+        "th": "เหตุการณ์ประตูเสวียนอู่",
+        "en": "The Xuanwu Gate Incident"
+      },
+      {
+        "th": "เหตุการณ์จิ้งคัง",
+        "en": "The Jingkang Incident"
+      }
+    ],
+    "answer": 3,
+    "source": "Songshi, Annals of Qinzong"
+  },
+  {
+    "id": "yue_fei",
+    "topic": "song",
+    "question": {
+      "th": "งักฮุย (เยว่เฟย) รับราชการในราชวงศ์ใด?",
+      "en": "Which dynasty did Yue Fei serve?"
+    },
+    "choices": [
+      {
+        "th": "ซ่งใต้",
+        "en": "Southern Song"
+      },
+      {
+        "th": "ถัง",
+        "en": "Tang"
+      },
+      {
+        "th": "หมิง",
+        "en": "Ming"
+      },
+      {
+        "th": "ฮั่น",
+        "en": "Han"
+      }
+    ],
+    "answer": 0,
+    "source": "Songshi, Biography of Yue Fei"
+  },
+  {
+    "id": "qi_jiguang",
+    "topic": "ming",
+    "question": {
+      "th": "ชีจี้กวง แม่ทัพสมัยหมิง มีชื่อเสียงจากการปราบผู้ใด?",
+      "en": "The Ming general Qi Jiguang is famous for fighting whom?"
+    },
+    "choices": [
+      {
+        "th": "ซฺยงหนู",
+        "en": "The Xiongnu"
+      },
+      {
+        "th": "โจรสลัดวอโค่ว",
+        "en": "The wokou pirates"
+      },
+      {
+        "th": "ราชวงศ์จินของชาวหนี่ว์เจิน",
+        "en": "The Jurchen Jin"
+      },
+      {
+        "th": "จักรวรรดิทิเบต",
+        "en": "The Tibetan Empire"
+      }
+    ],
+    "answer": 1,
+    "source": "Mingshi, Biography of Qi Jiguang"
+  },
+  {
+    "id": "zhuge_liang",
+    "topic": "three_kingdoms",
+    "question": {
+      "th": "ขงเบ้ง (จูกัดเหลียง) เป็นอัครเสนาบดีของแคว้นใด?",
+      "en": "Zhuge Liang was chancellor of which state?"
+    },
+    "choices": [
+      {
+        "th": "วุยก๊ก (เฉาเว่ย)",
+        "en": "Cao Wei"
+      },
+      {
+        "th": "ง่อก๊ก (อู๋ตะวันออก)",
+        "en": "Eastern Wu"
+      },
+      {
+        "th": "จ๊กก๊ก (ฉู่ฮั่น)",
+        "en": "Shu Han"
+      },
+      {
+        "th": "จิ้น",
+        "en": "Jin"
+      }
+    ],
+    "answer": 2,
+    "source": "Sanguozhi, Biography of Zhuge Liang"
+  },
+  {
+    "id": "terracotta",
+    "topic": "qin",
+    "question": {
+      "th": "กองทัพทหารดินเผาของฉินซีฮ่องเต้อยู่ใกล้เมืองใดในปัจจุบัน?",
+      "en": "Near which modern city is the Terracotta Army of Qin Shi Huang?"
+    },
+    "choices": [
+      {
+        "th": "ลั่วหยาง",
+        "en": "Luoyang"
+      },
+      {
+        "th": "หนานจิง",
+        "en": "Nanjing"
+      },
+      {
+        "th": "ปักกิ่ง",
+        "en": "Beijing"
+      },
+      {
+        "th": "ซีอาน",
+        "en": "Xi'an"
+      }
+    ],
+    "answer": 3,
+    "source": "Excavations at the Mausoleum of Qin Shi Huang, 1974"
+  },
+  {
+    "id": "su_shi_hainan",
+    "topic": "song",
+    "question": {
+      "th": "บั้นปลายชีวิต กวีซูซื่อ (ซูตงพอ) ถูกเนรเทศไปยังเกาะใด?",
+      "en": "Late in life, the poet Su Shi (Su Dongpo) was exiled to which island?"
+    },
+    "choices": [
+      {
+        "th": "ไหหลำ",
+        "en": "Hainan"
+      },
+      {
+        "th": "ไต้หวัน",
+        "en": "Taiwan"
+      },
+      {
+        "th": "โจวซาน",
+        "en": "Zhoushan"
+      },
+      {
+        "th": "ฮ่องกง",
+        "en": "Hong Kong"
+      }
+    ],
+    "answer": 0,
+    "source": "Songshi, Biography of Su Shi"
+  },
+  {
+    "id": "han_yu_exile",
+    "topic": "tang",
+    "question": {
+      "th": "หานอวี้ถูกเนรเทศไปเฉาโจวในแดนหลิงหนาน เพราะถวายฎีกาคัดค้านเรื่องใด?",
+      "en": "Han Yu was exiled to Chaozhou in Lingnan for a memorial protesting what?"
+    },
+    "choices": [
+      {
+        "th": "การขึ้นภาษี",
+        "en": "A rise in taxes"
+      },
+      {
+        "th": "การบูชาพระธาตุของพระพุทธเจ้า",
+        "en": "The veneration of a relic of the Buddha"
+      },
+      {
+        "th": "สงครามกับทิเบต",
+        "en": "A war with Tibet"
+      },
+      {
+        "th": "การยกเลิกการสอบ",
+        "en": "Abolishing the examinations"
+      }
+    ],
+    "answer": 1,
+    "source": "Han Yu, Memorial on the Bone of the Buddha (819)"
+  },
+  {
+    "id": "zhao_gao",
+    "topic": "qin",
+    "question": {
+      "th": "สำนวน \"ชี้กวางว่าเป็นม้า\" มาจากเรื่องของขันทีผู้ใด?",
+      "en": "The idiom \"point at a deer and call it a horse\" comes from which eunuch?"
+    },
+    "choices": [
+      {
+        "th": "เกาลี่ซื่อ",
+        "en": "Gao Lishi"
+      },
+      {
+        "th": "เว่ยจงเสียน",
+        "en": "Wei Zhongxian"
+      },
+      {
+        "th": "จ้าวเกา",
+        "en": "Zhao Gao"
+      },
+      {
+        "th": "ไช่หลุน",
+        "en": "Cai Lun"
+      }
+    ],
+    "answer": 2,
+    "source": "Shiji, Annals of Qin Shi Huang"
+  },
+  {
+    "id": "li_bai",
+    "topic": "tang",
+    "question": {
+      "th": "หลี่ไป๋เป็นกวีในราชวงศ์ใด?",
+      "en": "Li Bai was a poet of which dynasty?"
+    },
+    "choices": [
+      {
+        "th": "ซ่ง",
+        "en": "Song"
+      },
+      {
+        "th": "ฮั่น",
+        "en": "Han"
+      },
+      {
+        "th": "หมิง",
+        "en": "Ming"
+      },
+      {
+        "th": "ถัง",
+        "en": "Tang"
+      }
+    ],
+    "answer": 3,
+    "source": "New Book of Tang, Biography of Li Bai"
+  },
+  {
+    "id": "fan_zhongyan",
+    "topic": "song",
+    "question": {
+      "th": "\"ทุกข์ก่อนใต้หล้าจะทุกข์ สุขหลังใต้หล้าได้สุข\" มาจากบทประพันธ์ใดของฟ่านจ้งเยียน?",
+      "en": "\"Be first to worry about the world's troubles and last to enjoy its pleasures\" comes from which work by Fan Zhongyan?"
+    },
+    "choices": [
+      {
+        "th": "บันทึกหอเยว่หยาง",
+        "en": "Record of Yueyang Tower"
+      },
+      {
+        "th": "บันทึกศาลาชายชราขี้เมา",
+        "en": "Record of the Old Drunkard's Pavilion"
+      },
+      {
+        "th": "ลำนำผาแดง",
+        "en": "Ode on the Red Cliff"
+      },
+      {
+        "th": "ธารดอกท้อ",
+        "en": "Peach Blossom Spring"
+      }
+    ],
+    "answer": 0,
+    "source": "Fan Zhongyan, Record of Yueyang Tower (1046)"
+  },
+  {
+    "id": "bao_zheng",
+    "topic": "song",
+    "question": {
+      "th": "เปาบุ้นจิ้น (เปาเจิ่ง) เคยเป็นผู้ว่าราชการเมืองหลวงใด?",
+      "en": "Bao Zheng (Judge Bao) served as prefect of which capital?"
+    },
+    "choices": [
+      {
+        "th": "ฉางอาน",
+        "en": "Chang'an"
+      },
+      {
+        "th": "ไคเฟิง",
+        "en": "Kaifeng"
+      },
+      {
+        "th": "หลินอัน",
+        "en": "Lin'an"
+      },
+      {
+        "th": "หนานจิง",
+        "en": "Nanjing"
+      }
+    ],
+    "answer": 1,
+    "source": "Songshi, Biography of Bao Zheng"
+  },
+  {
+    "id": "nine_provinces",
+    "topic": "geography",
+    "question": {
+      "th": "คัมภีร์ยวี่ก้งแบ่งแผ่นดินออกเป็นกี่แคว้น?",
+      "en": "Into how many provinces does the Tribute of Yu divide the land?"
+    },
+    "choices": [
+      {
+        "th": "เจ็ด",
+        "en": "Seven"
+      },
+      {
+        "th": "สิบสอง",
+        "en": "Twelve"
+      },
+      {
+        "th": "เก้า",
+        "en": "Nine"
+      },
+      {
+        "th": "สิบสาม",
+        "en": "Thirteen"
+      }
+    ],
+    "answer": 2,
+    "source": "Book of Documents, Tribute of Yu"
+  },
+  {
+    "id": "wudi_reign",
+    "topic": "han",
+    "question": {
+      "th": "ฮั่นอู่ตี้ขึ้นครองราชย์ในปีใด?",
+      "en": "In which year did Emperor Wu of Han come to the throne?"
+    },
+    "choices": [
+      {
+        "th": "206 ปีก่อนคริสตกาล",
+        "en": "206 BC"
+      },
+      {
+        "th": "221 ปีก่อนคริสตกาล",
+        "en": "221 BC"
+      },
+      {
+        "th": "87 ปีก่อนคริสตกาล",
+        "en": "87 BC"
+      },
+      {
+        "th": "141 ปีก่อนคริสตกาล",
+        "en": "141 BC"
+      }
+    ],
+    "answer": 3,
+    "source": "Hanshu, Annals of Emperor Wu"
+  },
+  {
+    "id": "four_inventions",
+    "topic": "general",
+    "question": {
+      "th": "ข้อใด \"ไม่ใช่\" หนึ่งในสี่สิ่งประดิษฐ์ยิ่งใหญ่ของจีน?",
+      "en": "Which of these is NOT one of China's Four Great Inventions?"
+    },
+    "choices": [
+      {
+        "th": "เครื่องเคลือบ",
+        "en": "Porcelain"
+      },
+      {
+        "th": "กระดาษ",
+        "en": "Paper"
+      },
+      {
+        "th": "ดินปืน",
+        "en": "Gunpowder"
+      },
+      {
+        "th": "เข็มทิศ",
+        "en": "The compass"
+      }
+    ],
+    "answer": 0,
+    "source": "The four inventions: paper, printing, gunpowder, compass"
+  },
+  {
+    "id": "xuanzang",
+    "topic": "tang",
+    "question": {
+      "th": "พระภิกษุสมัยถังรูปใดเดินทางไปอินเดียเพื่ออัญเชิญพระคัมภีร์กลับมา?",
+      "en": "Which Tang monk travelled to India to bring back Buddhist scriptures?"
+    },
+    "choices": [
+      {
+        "th": "เจี้ยนเจิน",
+        "en": "Jianzhen"
+      },
+      {
+        "th": "พระถังซัมจั๋ง (เสวียนจั้ง)",
+        "en": "Xuanzang"
+      },
+      {
+        "th": "กุมารชีพ",
+        "en": "Kumarajiva"
+      },
+      {
+        "th": "ตั๊กม้อ (โพธิธรรม)",
+        "en": "Bodhidharma"
+      }
+    ],
+    "answer": 1,
+    "source": "Xuanzang, Great Tang Records on the Western Regions"
+  },
+  {
+    "id": "hongwu_capital",
+    "topic": "ming",
+    "question": {
+      "th": "จักรพรรดิหงอู่ตั้งเมืองหลวงที่เมืองใด?",
+      "en": "Where did the Hongwu Emperor set his capital?"
+    },
+    "choices": [
+      {
+        "th": "ปักกิ่ง",
+        "en": "Beijing"
+      },
+      {
+        "th": "ไคเฟิง",
+        "en": "Kaifeng"
+      },
+      {
+        "th": "หนานจิง",
+        "en": "Nanjing"
+      },
+      {
+        "th": "ซีอาน",
+        "en": "Xi'an"
+      }
+    ],
+    "answer": 2,
+    "source": "Mingshi, Annals of Taizu"
+  },
+  {
+    "id": "yongle_capital",
+    "topic": "ming",
+    "question": {
+      "th": "จักรพรรดิหย่งเล่อย้ายเมืองหลวงไปที่ใด?",
+      "en": "Where did the Yongle Emperor move the capital?"
+    },
+    "choices": [
+      {
+        "th": "หนานจิง",
+        "en": "Nanjing"
+      },
+      {
+        "th": "ลั่วหยาง",
+        "en": "Luoyang"
+      },
+      {
+        "th": "ฉางอาน",
+        "en": "Chang'an"
+      },
+      {
+        "th": "ปักกิ่ง",
+        "en": "Beijing"
+      }
+    ],
+    "answer": 3,
+    "source": "Mingshi, Annals of Chengzu"
+  },
+  {
+    "id": "huo_qubing",
+    "topic": "han",
+    "question": {
+      "th": "ฮั่วชวี่ปิ้งเป็นแม่ทัพของฮ่องเต้พระองค์ใด?",
+      "en": "Huo Qubing was a general of which emperor?"
+    },
+    "choices": [
+      {
+        "th": "ฮั่นอู่ตี้",
+        "en": "Emperor Wu of Han"
+      },
+      {
+        "th": "ฉินซีฮ่องเต้",
+        "en": "Qin Shi Huang"
+      },
+      {
+        "th": "ถังไท่จง",
+        "en": "Emperor Taizong of Tang"
+      },
+      {
+        "th": "ซ่งไท่จู่",
+        "en": "Emperor Taizu of Song"
+      }
+    ],
+    "answer": 0,
+    "source": "Shiji, Biographies of Wei Qing and Huo Qubing"
+  },
+  {
+    "id": "luoyang_shendu",
+    "topic": "tang",
+    "question": {
+      "th": "ในรัชสมัยบูเช็กเทียน เมืองใดได้รับการยกเป็น \"เทพนคร\" (เสินตู)?",
+      "en": "Under Wu Zetian, which city was raised to be the \"Divine Capital\" (Shendu)?"
+    },
+    "choices": [
+      {
+        "th": "ฉางอาน",
+        "en": "Chang'an"
+      },
+      {
+        "th": "ลั่วหยาง",
+        "en": "Luoyang"
+      },
+      {
+        "th": "ไคเฟิง",
+        "en": "Kaifeng"
+      },
+      {
+        "th": "หางโจว",
+        "en": "Hangzhou"
+      }
+    ],
+    "answer": 1,
+    "source": "Old Book of Tang, Annals of Empress Wu"
+  }
+]

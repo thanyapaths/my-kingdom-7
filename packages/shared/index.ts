@@ -28,3 +28,8 @@ export * from "./followerData.ts";
 export * from "./formulas/gacha.ts";
 export * from "./formulas/followers.ts";
 // ── end phase 5: followers ──
+// ── phase 6: court (GAME_SPEC 7). The exam bank (with answers) is server only: "@mk7/shared/exam". ──
+export * from "./schemas/court.ts";
+export * from "./courtData.ts";
+export * from "./formulas/court.ts";
+// ── end phase 6: court ──

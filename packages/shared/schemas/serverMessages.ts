@@ -6,6 +6,8 @@
 import type { StatBlock } from "./data.ts";
 import type { BotSettings } from "./game.ts";
 import type { CraftGrade, CraftType, ItemOptionsData, OptionLine } from "./equipment.ts"; // phase 5: equipment
+import type { ExamGrade, ExamTitle, RankLine } from "./court.ts"; // phase 6: court
+import type { LocalizedText } from "./data.ts"; // phase 6: court
 
 export interface KnownSkill {
   skillId: string;
@@ -41,6 +43,9 @@ export interface ProgressMsg {
   /** meridianId → points opened (0–5). */
   meridians: Record<string, number>;
   rankMilitary: number;
+  /** Phase 6: civil rank (สายบุ๋น) and the character's rank line (null = still a recruit). */
+  rankCivil: number;
+  rankLine: RankLine | null;
   /** Secret skill unlocked by a path synergy, if any. */
   synergySkill: string | null;
   deviation: boolean;
@@ -324,3 +329,122 @@ export interface FollowerNpcMsg {
   role: "recruiter" | "drill_master";
 }
 // ── end phase 5: followers ──
+
+// ───────────────────────────── phase 6: court (GAME_SPEC 7) ─────────────────────────────
+
+export type CourtStatus = "loyal" | "exiled" | "rebel";
+
+/** A memorial (ฎีกากล่าวโทษ) as one player sees it. */
+export interface MemorialView {
+  id: string;
+  accuserName: string;
+  targetName: string;
+  charge: string;
+  evidence: number;
+  status: "open" | "resolved";
+  /** Server time the votes close and the court decides. */
+  resolveAt: number;
+  support: number;
+  oppose: number;
+  /** This player's vote, if any. */
+  myVote: boolean | null;
+  /** Set once resolved. */
+  success: boolean | null;
+}
+
+/** One exam question as sent to the client: never the answer. Choices are in this attempt's shuffled order. */
+export interface ExamQuestionView {
+  index: number;
+  total: number;
+  text: LocalizedText;
+  choices: LocalizedText[];
+  /** Server time after which the question counts as wrong. */
+  deadline: number;
+}
+
+/** "exam": the weekly exam (สอบจอหงวน) state; sent with "court", after start and after every answer. */
+export interface ExamMsg {
+  asOf: number;
+  periodId: string;
+  opensAt: number;
+  closesAt: number;
+  open: boolean;
+  levelReq: number;
+  status: "none" | "active" | "finished";
+  total: number;
+  score: number;
+  /** Results of the questions answered so far (correct / late), in order. Only true/false: no answer key. */
+  answered: { correct: boolean; late: boolean }[];
+  question: ExamQuestionView | null;
+  grade: ExamGrade | null;
+  title: ExamTitle | null;
+  bestGrade: ExamGrade | null;
+}
+
+/** "court": the character's standing at court; sent on join and after every court change. */
+export interface CourtMsg {
+  asOf: number;
+  day: string;
+  week: string;
+  season: { id: string; number: number; emperorId: string; start: string; end: string };
+  line: RankLine | null;
+  rankMilitary: number;
+  rankCivil: number;
+  rank: number;
+  meritMilitary: number;
+  meritCivil: number;
+  favor: number;
+  favorUnlocked: boolean;
+  status: CourtStatus;
+  /** "redeem" once the exiled character took the redemption task. */
+  exilePath: "redeem" | null;
+  redemptionKills: number;
+  bestExamGrade: ExamGrade | null;
+  titles: string[];
+  /** Favour reward ids claimed this season. */
+  rewardsClaimed: string[];
+  /** Today's edict (null below the edict level or while exiled). */
+  edict: { id: string; count: number; done: boolean } | null;
+  tributesToday: number;
+  audienceToday: boolean;
+  killMeritToday: number;
+  /** This week's eunuch event. outcome is set once answered. */
+  eunuch: {
+    eventId: string;
+    choiceId: string | null;
+    outcome: LocalizedText | null;
+    favor: number | null;
+  } | null;
+  memorials: {
+    filedThisWeek: boolean;
+    mine: MemorialView[];
+    againstMe: MemorialView[];
+    /** Open memorials this character may vote on (rank 2 and better). */
+    votable: MemorialView[];
+  };
+  /** Unused battle trophies (evidence) by defeated player. */
+  trophies: { targetName: string; count: number }[];
+  /** Season buff from rewards (marriage), percent by stat. */
+  buff: Partial<Record<"hp" | "atk" | "matk" | "def", number>>;
+}
+
+/** "courtNpc": the court envoy was talked to (the client opens the court window there). */
+export interface CourtNpcMsg {
+  npcId: string;
+}
+
+/** "courtEvent": something happened at court, for toasts. */
+export type CourtEventMsg =
+  | { kind: "favor"; delta: number; favor: number; reason: string }
+  | { kind: "rank"; line: RankLine; from: number; to: number; reason: string }
+  | { kind: "unlocked"; favor: number }
+  | { kind: "exiled"; favor: number }
+  | { kind: "redeemed"; favor: number }
+  | { kind: "rebel" }
+  | { kind: "reward"; rewardId: string }
+  | { kind: "eunuch"; text: LocalizedText; favor: number }
+  | { kind: "examGraded"; score: number; grade: ExamGrade | null }
+  | { kind: "examTitle"; title: ExamTitle }
+  | { kind: "memorialFiled"; targetName: string }
+  | { kind: "memorialResolved"; id: string; success: boolean; role: "accuser" | "target" }
+  | { kind: "audience"; line: LocalizedText; favor: number };

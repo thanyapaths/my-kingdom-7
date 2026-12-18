@@ -108,10 +108,12 @@
     "levelReq": 8,
     "requires": "tut_07",
     "giver": "drill_instructor",
-    "name": { "th": "บทฝึก 8: รายงานผลการฝึก", "en": "Lesson 8: Training Report" },
-    "desc": { "th": "กลับไปรายงานครูฝึก", "en": "Report back to the drill instructor" },
-    "note": "TODO(phase 6): the spec's lesson 8 is the first daily imperial edict; replace when favour exists.",
-    "objectives": [{ "type": "talk", "npcId": "drill_instructor", "count": 1 }],
+    "name": { "th": "บทฝึก 8: ราชโองการรายวัน", "en": "Lesson 8: The Daily Imperial Edict" },
+    "desc": {
+      "th": "รับราชโองการประจำวันจากราชทูตราชสำนักข้างค่าย ทำให้สำเร็จแล้วกลับไปรายงานราชทูต (เปิดระบบความโปรดปราน)",
+      "en": "Take today's imperial edict from the Court Envoy beside the camp, carry it out and report back to the envoy (unlocks imperial favour)"
+    },
+    "objectives": [{ "type": "edict", "count": 1 }],
     "rewards": { "exp": 900, "silver": 60 }
   },
   {

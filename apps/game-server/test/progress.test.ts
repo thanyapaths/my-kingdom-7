@@ -339,7 +339,8 @@ describe("tutorial chain tut_01 → tut_10 (GAME_SPEC 4.3.1)", () => {
       "tut_07",
       Array.from({ length: 3 }, () => ({ type: "kill", monsterId: "grey_wolf" }) as const),
     );
-    await run("tut_08", [{ type: "talk", npcId: "drill_instructor" }]);
+    // Phase 6: lesson 8 is the first daily imperial edict (reported to the court envoy).
+    await run("tut_08", [{ type: "edict" }]);
     // Lesson 9: every master must be visited; talking to the same master twice counts once.
     const masters = data.schools.map((s) => s.masterNpcId);
     await run("tut_09", [

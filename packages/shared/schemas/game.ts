@@ -309,7 +309,8 @@ export const ShopNpcFile = z.record(
 );
 
 export const QuestObjective = z.object({
-  type: z.enum(["talk", "kill", "equip", "use_item", "study", "bot_setup", "talk_school_masters"]),
+  // phase 6: "edict" = complete a daily imperial edict (tutorial lesson 8)
+  type: z.enum(["talk", "kill", "equip", "use_item", "study", "bot_setup", "talk_school_masters", "edict"]),
   npcId: z.string().optional(),
   monsterId: z.string().optional(),
   itemId: z.string().optional(),

@@ -32,13 +32,16 @@ const rates = new RatesService({
 });
 await rates.start();
 
-const server = createGameServer({
-  secret: env.JWT_SECRET,
-  serverId: env.SERVER_ID,
-  repo: prismaJoinRepo(prisma),
-  store: new GameStore(prisma, data),
-  rates,
-  log,
-});
+const server = createGameServer(
+  {
+    secret: env.JWT_SECRET,
+    serverId: env.SERVER_ID,
+    repo: prismaJoinRepo(prisma),
+    store: new GameStore(prisma, data),
+    rates,
+    log,
+  },
+  { courtJobs: true },
+); // phase 6: court scheduled jobs
 await server.listen(env.GAME_PORT);
 console.log(`game-server listening on ws://localhost:${env.GAME_PORT}`);

@@ -47,6 +47,9 @@ import { equipmentItems, loadEquipmentData, validateEquipment } from "./equipmen
 // ── phase 5: followers (GAME_SPEC 5) ──
 import { followerItems, loadFollowerData, mergeFollowerDrops, validateFollowerData } from "./followerData.ts";
 // ── end phase 5: followers ──
+// ── phase 6: court (GAME_SPEC 7) ──
+import { courtItems, loadCourtData, validateCourtData } from "./courtData.ts";
+// ── end phase 6: court ──
 
 /**
  * Every data file is validated with its Zod schema when first loaded (GAME_SPEC 11), then cross-checked
@@ -71,7 +74,13 @@ export function loadGameData() {
     }));
   // ── phase 5: equipment ── (equipment_items.json: crafted gear, materials, stones, talismans, recipe scrolls)
   // phase 5: followers — follower items (souls, tokens, manuals, line materials) live in follower_items.json.
-  const items = [...baseItems, ...equipmentItems(), ...scriptureItems, ...followerItems()];
+  const items = [
+    ...baseItems,
+    ...equipmentItems(),
+    ...scriptureItems,
+    ...followerItems(),
+    ...courtItems(), // phase 6: the bestowed weapon
+  ];
   const equipment = loadEquipmentData();
   // ── end phase 5: equipment ──
 
@@ -106,6 +115,9 @@ export function loadGameData() {
     // ── phase 5: followers (GAME_SPEC 5) ──
     followers: loadFollowerData(),
     // ── end phase 5: followers ──
+    // ── phase 6: court — ranks, season emperors, favour, exams, memorials, eunuch events ──
+    court: loadCourtData(),
+    // ── end phase 6: court ──
   };
   // phase 5: followers — follower drops are merged into the monster drop tables (one roll per kill).
   mergeFollowerDrops(data.dropTables, data.monsters);
@@ -228,6 +240,17 @@ function validateReferences(d: GameData) {
     }),
   );
   // ── end phase 5: followers ──
+  // ── phase 6: court ──
+  errors.push(
+    ...validateCourtData(d.court, {
+      itemIds: new Set(d.itemById.keys()),
+      monsterIds: new Set(d.monsterById.keys()),
+      zoneIds: new Set(d.maps.map((m) => m.id)),
+      npcIds: new Set([...d.npcs.map((n) => n.id), ...d.followers.config.npcs.map((n) => n.id)]),
+      schoolIds: new Set(d.schools.map((s) => s.id)),
+    }),
+  );
+  // ── end phase 6: court ──
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);
 }
 

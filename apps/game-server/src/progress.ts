@@ -9,6 +9,7 @@ import {
   unspentStatPoints,
   type GameData,
   type QuestDef,
+  type RankLine,
   type Rng,
   type StanceId,
 } from "@mk7/shared";
@@ -32,6 +33,7 @@ export interface ProgressSnapshot {
   stance: StanceId;
   hotbar: (string | null)[];
   rankMilitary: number;
+  rankCivil: number; // phase 6: second rank line (GAME_SPEC 7.1)
   skills: { skillId: string; level: number; enlightened: boolean }[];
   meridians: Record<string, number>;
   quests: QuestState[];
@@ -160,6 +162,7 @@ export class ProgressStore {
       stance: STANCES.has(c.stance as StanceId) ? (c.stance as StanceId) : "balanced",
       hotbar,
       rankMilitary: c.rankMilitary,
+      rankCivil: c.rankCivil, // phase 6
       skills: skills
         .filter((s) => this.data.skillById.has(s.skillDefId))
         .map((s) => ({ skillId: s.skillDefId, level: s.level, enlightened: s.enlightened })),
@@ -393,10 +396,15 @@ export class ProgressStore {
    * rank 9 = the lowest of the nine ranks; 0 = recruit, outside the rank system), +1 free stat reset, the school's
    * starter weapon and its 3 basic skills. Returning to a school left earlier restores the tier reached there
    * (no second free reset or weapon).
+   *
+   * Phase 6: the rank line is chosen here (military or civil); a character already in the ranks keeps them.
+   * `onRank` writes the court ledger row in the same transaction when a rank is granted.
    */
   async joinSchool(
     characterId: string,
     schoolId: string,
+    line: RankLine = "military",
+    onRank?: (tx: Tx, line: RankLine, rank: number) => Promise<void>,
   ): Promise<StoreResult<{ tier: number; returning: boolean }>> {
     const school = this.data.schools.find((s) => s.id === schoolId);
     if (!school) return fail("unknown_school");
@@ -414,16 +422,21 @@ export class ProgressStore {
       const back = former.find((f) => f.schoolId === schoolId);
       const firstEver = former.length === 0;
       const cfg = this.data.schoolTiers;
+      const newRank = c.rankMilitary === 0 && c.rankCivil === 0; // phase 6
       await tx.character.update({
         where: { id: characterId },
         data: {
           school: schoolId,
           schoolTier: back ? back.tier : 1,
           formerSchools: former.filter((f) => f.schoolId !== schoolId).map((f) => ({ ...f })),
-          rankMilitary: c.rankMilitary === 0 ? cfg.rankOnJoin : c.rankMilitary,
+          // ── phase 6: rank line ──
+          ...(newRank && line === "civil" ? { rankCivil: cfg.rankOnJoin } : {}),
+          ...(newRank && line === "military" ? { rankMilitary: cfg.rankOnJoin } : {}),
+          // ── end phase 6 ──
           freeStatResets: firstEver ? c.freeStatResets + cfg.freeStatResetsOnJoin : c.freeStatResets,
         },
       });
+      if (newRank) await onRank?.(tx, line, cfg.rankOnJoin); // phase 6
       if (!back) await this.store.addItem(tx, characterId, school.starterWeapon, 1, "school_join", schoolId);
       await tx.skill.createMany({
         data: school.basicSkills.map((id) => ({ characterId, skillDefId: id, level: 1 })),

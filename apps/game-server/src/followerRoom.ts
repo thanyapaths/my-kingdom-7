@@ -51,7 +51,7 @@ import type { StoreResult } from "./store.ts";
 export interface FollowerOwner {
   client: { sessionId: string; send(type: string, message?: unknown): void };
   player: PlayerEnt;
-  prog: { rankMilitary: number };
+  prog: { courtRank: number }; // phase 6: the better of the two rank lines (was rankMilitary)
 }
 
 export interface FollowerHost {
@@ -362,7 +362,7 @@ export class FollowerController {
   }
 
   private limits(st: FollowerState) {
-    const l = followerSlots(this.f.config, st.owner.prog.rankMilitary);
+    const l = followerSlots(this.f.config, st.owner.prog.courtRank);
     return { slots: this.host.inInstance ? l.dungeon : l.openWorld, maxGenerals: l.maxGenerals, all: l };
   }
 
@@ -473,7 +473,7 @@ export class FollowerController {
   private generalSpawn(st: FollowerState, g: GeneralRow): FollowerSpawn {
     const f = this.f;
     const def = f.generalById.get(g.generalDefId)!;
-    const eff = rankMeets(st.owner.prog.rankMilitary, def.requiredRank)
+    const eff = rankMeets(st.owner.prog.courtRank, def.requiredRank)
       ? 1
       : f.stars.loyalty.underRankEffectiveness;
     return {
@@ -578,7 +578,7 @@ export class FollowerController {
       const g = st.generals.get(fe.refId);
       const def = g && this.f.generalById.get(g.generalDefId);
       if (!g || !def) continue;
-      let delta = rankMeets(st.owner.prog.rankMilitary, def.requiredRank)
+      let delta = rankMeets(st.owner.prog.courtRank, def.requiredRank)
         ? cfg.gainPerMinute
         : -cfg.lossPerMinuteUnderRank;
       if (inCombat)
@@ -613,7 +613,7 @@ export class FollowerController {
   send(st: FollowerState) {
     if (st.closed) return;
     const now = this.host.now();
-    const rank = st.owner.prog.rankMilitary;
+    const rank = st.owner.prog.courtRank;
     const lim = this.limits(st);
     const b = this.f.config.barracks;
     const msg: FollowersMsg = {

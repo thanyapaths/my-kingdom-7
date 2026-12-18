@@ -1,4 +1,4 @@
-import { gameData, type NpcMsg, type NpcOption } from "@mk7/shared";
+import { gameData, type NpcMsg, type NpcOption, type RankLine } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
 import { formatNumber, toGrade } from "./logic.ts";
@@ -395,9 +395,12 @@ export class SchoolChooser extends GameWindow {
   private offered: string | null = null;
   private focusSchool: string | null = null;
 
+  /** Phase 6: the rank line taken with the first school (GAME_SPEC 7.1 ยศสองสาย). */
+  private line: RankLine = "military";
+
   constructor(
     private readonly store: UiStore,
-    private readonly join: (schoolId: string) => void,
+    private readonly join: (schoolId: string, line: RankLine) => void,
   ) {
     super("schools", "school.title", "gui-schools");
   }
@@ -449,19 +452,49 @@ export class SchoolChooser extends GameWindow {
                 confirmLabel: t("school.joinConfirm"),
               },
               () => {
-                this.join(s.id);
+                this.join(s.id, this.line);
                 this.close();
               },
             )
           : h("p", { class: "gui-hint" }, offered ? t("npc.blockedHasSchool") : t("school.talkToMaster")),
       );
     });
+    // ── phase 6: rank line, chosen once (a character already in the ranks keeps them) ──
+    const p = this.store.progress;
+    const ranked = !!p && (p.rankMilitary > 0 || p.rankCivil > 0);
+    const linePicker = ranked
+      ? null
+      : h(
+          "div",
+          { class: "gui-seg", role: "radiogroup", "aria-label": t("school.lineLabel") },
+          h("span", { class: "gui-muted" }, t("school.lineLabel")),
+          ...(["military", "civil"] as const).map((l) =>
+            h(
+              "button",
+              {
+                type: "button",
+                role: "radio",
+                class: `small${this.line === l ? " active" : ""}`,
+                "aria-checked": String(this.line === l),
+                "data-key": `line:${l}`,
+                title: t(`school.lineHint.${l}`),
+                onclick: () => {
+                  this.line = l;
+                  this.render();
+                },
+              },
+              t(`court.line.${l}`),
+            ),
+          ),
+        );
+    // ── end phase 6 ──
     return [
       h(
         "p",
         { class: "gui-hint" },
         t("school.intro", { rank: tiers.rankOnJoin, resets: tiers.freeStatResetsOnJoin }),
       ),
+      linePicker ?? h("span", {}),
       h("div", { class: "gui-school-grid" }, ...cards),
     ];
   }

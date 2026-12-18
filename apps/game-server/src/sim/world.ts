@@ -147,6 +147,8 @@ export interface PlayerEnt extends Mover {
   actionSeq: number;
   /** Multiplier on EXP/qi gains (0.8 while the bot is active — GAME_SPEC 3.3). */
   gainMultiplier: number;
+  /** Phase 6: court — season buff from favour rewards (marriage, GAME_SPEC 7.3), percent by stat. */
+  courtBuff?: Partial<Record<"hp" | "atk" | "matk" | "def", number>>;
   /** Set whenever something the owner's HUD shows (hp, exp, qi, level …) changed. */
   dirty: boolean;
   skills: Map<string, KnownSkillState>;
@@ -559,6 +561,10 @@ export class World {
           break;
       }
     }
+    // ── phase 6: court season buff ──
+    for (const [k, v] of Object.entries(p.courtBuff ?? {}) as ["hp" | "atk" | "matk" | "def", number][])
+      pct(k, v);
+    // ── end phase 6 ──
     mods.damageTaken = Math.max(0, mods.damageTaken);
     p.bonuses = b;
     p.mods = mods;
@@ -579,6 +585,14 @@ export class World {
     if (p.stats && p.hp > p.stats.maxHp) p.hp = p.stats.maxHp;
     if (p.stats && p.mp > p.stats.maxMp) p.mp = p.stats.maxMp;
     p.dirty = true;
+  }
+
+  /** Phase 6: court — set the season buff (marriage reward) and recompute stats. */
+  setCourtBuff(id: string, buff: PlayerEnt["courtBuff"]) {
+    const p = this.players.get(id);
+    if (!p) return;
+    p.courtBuff = buff && Object.keys(buff).length ? { ...buff } : undefined;
+    this.recalc(p);
   }
 
   setEquipment(id: string, equipment: EquippedItem[]) {

@@ -17,7 +17,9 @@ export type QuestEvent =
   | { type: "equip"; slot: string }
   | { type: "use_item"; itemId: string }
   | { type: "study" }
-  | { type: "bot_setup" };
+  | { type: "bot_setup" }
+  // phase 6: a daily imperial edict was reported to the court envoy (tutorial lesson 8)
+  | { type: "edict" };
 
 export interface QuestContext {
   level: number;
@@ -116,6 +118,9 @@ export function applyQuestEvent(
         case "bot_setup":
           // Saving bot settings (setBotSettings) sends this.
           if (ev.type === "bot_setup") add = o.count - cur;
+          break;
+        case "edict": // phase 6
+          if (ev.type === "edict") add = 1;
           break;
       }
       if (add > 0) {

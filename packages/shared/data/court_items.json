@@ -1,0 +1,16 @@
+[
+  {
+    "id": "imperial_bestowed_jian",
+    "name": { "th": "กระบี่พระราชทาน", "en": "Imperial Bestowed Jian" },
+    "type": "weapon",
+    "slot": "weapon",
+    "weaponType": "sword",
+    "grade": "purple",
+    "levelReq": 20,
+    "baseStats": { "atk": 48, "matk": 12 },
+    "range": 2.5,
+    "attackIntervalMs": 900,
+    "model": "weapons/sword.glb",
+    "sellPrice": 0
+  }
+]

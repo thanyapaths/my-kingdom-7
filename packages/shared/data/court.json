@@ -1,0 +1,500 @@
+{
+  "timezone": "Asia/Bangkok",
+  "npcs": [
+    {
+      "id": "court_envoy",
+      "name": { "th": "ราชทูตจากราชสำนัก", "en": "Court Envoy" },
+      "role": "court_envoy",
+      "model": "officer"
+    }
+  ],
+  "placements": [
+    { "zoneId": "changan_outskirts", "npcId": "court_envoy", "x": 6, "z": 47 },
+    { "zoneId": "test_plain", "npcId": "court_envoy", "x": -3, "z": -3 }
+  ],
+  "favor": {
+    "min": 0,
+    "max": 10000,
+    "start": 1000,
+    "dailyDecayRate": 0.01,
+    "maxCatchUpDays": 60,
+    "exileBelow": 500,
+    "missedEdict": { "graceDays": 3, "penalty": 25 }
+  },
+  "schoolFavorBonus": { "confucian": 0.1 },
+  "edicts": {
+    "levelReq": 8,
+    "list": [
+      {
+        "id": "edict_boars",
+        "name": { "th": "ราชโองการ: ปกป้องนาหลวง", "en": "Edict: Guard the Imperial Fields" },
+        "desc": {
+          "th": "ฝูงหมูป่าเหยียบย่ำนาหลวงนอกเมือง จงปราบหมูป่า 10 ตัว",
+          "en": "Wild boars are trampling the imperial fields outside the city. Defeat 10 wild boars."
+        },
+        "monsterId": "wild_boar",
+        "count": 10,
+        "minLevel": 8,
+        "favor": 50,
+        "merit": 15,
+        "silver": 80
+      },
+      {
+        "id": "edict_scouts",
+        "name": { "th": "ราชโองการ: กวาดล้างสายลับโจร", "en": "Edict: Clear the Bandit Scouts" },
+        "desc": {
+          "th": "โจรป่าส่งคนมาสอดแนมเส้นทางเสบียง จงปราบโจรป่าหน่วยสอดแนม 8 คน",
+          "en": "Bandits are scouting the supply road. Defeat 8 bandit scouts."
+        },
+        "monsterId": "bandit_scout",
+        "count": 8,
+        "minLevel": 8,
+        "favor": 60,
+        "merit": 20,
+        "silver": 100
+      },
+      {
+        "id": "edict_wolves",
+        "name": { "th": "ราชโองการ: ไล่ฝูงหมาป่า", "en": "Edict: Drive Off the Wolves" },
+        "desc": {
+          "th": "หมาป่าเทาลอบกัดม้าของกองทัพ จงปราบหมาป่าเทา 6 ตัว",
+          "en": "Grey wolves are attacking the army's horses. Defeat 6 grey wolves."
+        },
+        "monsterId": "grey_wolf",
+        "count": 6,
+        "minLevel": 8,
+        "favor": 70,
+        "merit": 25,
+        "silver": 120
+      }
+    ]
+  },
+  "tributes": {
+    "perDay": 3,
+    "list": [
+      {
+        "id": "tribute_small",
+        "name": { "th": "บรรณาการตำลึงเงิน", "en": "Silver Tribute" },
+        "silver": 1000,
+        "favor": 25,
+        "activity": "tribute"
+      },
+      {
+        "id": "tribute_large",
+        "name": { "th": "บรรณาการหีบใหญ่", "en": "Great Chest of Tribute" },
+        "silver": 5000,
+        "favor": 110,
+        "activity": "tribute"
+      },
+      {
+        "id": "tribute_rare",
+        "name": { "th": "ผลึกหายากถวายราชสำนัก", "en": "Rare Crystals for the Court" },
+        "silver": 0,
+        "itemId": "crystal_shard",
+        "qty": 5,
+        "favor": 60,
+        "activity": "rare_gift"
+      }
+    ]
+  },
+  "merit": {
+    "monsterKill": { "points": 1, "levelWindow": 10, "dailyCap": 300 },
+    "bosses": { "bandit_chief": { "merit": 50, "favor": 5 } },
+    "flushSeconds": 15
+  },
+  "audience": { "maxRank": 3, "favor": 30 },
+  "rewards": [
+    {
+      "id": "title_favored",
+      "name": { "th": "ฉายา: ขุนนางคนโปรด", "en": "Title: Favoured Subject" },
+      "favor": 2000,
+      "kind": "title",
+      "title": "favored_subject"
+    },
+    {
+      "id": "silver_grant",
+      "name": { "th": "ตำลึงพระราชทาน", "en": "Imperial Silver Grant" },
+      "favor": 4000,
+      "kind": "silver",
+      "silver": 20000
+    },
+    {
+      "id": "bestowed_weapon",
+      "name": { "th": "อาวุธพระราชทาน", "en": "Bestowed Weapon" },
+      "favor": 6000,
+      "kind": "item",
+      "itemId": "imperial_bestowed_jian"
+    },
+    {
+      "id": "imperial_guard",
+      "name": { "th": "ตำแหน่งราชองครักษ์", "en": "Imperial Guard" },
+      "favor": 8000,
+      "kind": "guard",
+      "title": "imperial_guard"
+    },
+    {
+      "id": "marriage",
+      "name": { "th": "อภิเษกกับองค์หญิง/องค์ชาย", "en": "Marriage into the Imperial Family" },
+      "favor": 9500,
+      "kind": "marriage",
+      "title": "imperial_in_law",
+      "buff": { "hp": 0.05, "atk": 0.05, "matk": 0.05, "def": 0.05 }
+    }
+  ],
+  "exile": {
+    "zoneId": null,
+    "redemption": { "kills": 100, "levelWindow": 10, "favorOnRedeem": 1000 }
+  },
+  "exam": {
+    "weekday": 6,
+    "hour": 20,
+    "minute": 0,
+    "durationMinutes": 60,
+    "levelReq": 10,
+    "questions": 10,
+    "secondsPerQuestion": 20,
+    "graceMs": 1500,
+    "grades": [
+      { "id": "xiucai", "minScore": 4 },
+      { "id": "juren", "minScore": 6 },
+      { "id": "jinshi", "minScore": 8 }
+    ],
+    "rewards": {
+      "xiucai": { "merit": 60, "favor": 20, "silver": 500 },
+      "juren": { "merit": 150, "favor": 50, "silver": 1500 },
+      "jinshi": { "merit": 400, "favor": 100, "silver": 4000 },
+      "zhuangyuan": { "merit": 1000, "favor": 300, "silver": 20000 },
+      "bangyan": { "merit": 600, "favor": 200, "silver": 12000 },
+      "tanhua": { "merit": 400, "favor": 150, "silver": 8000 }
+    }
+  },
+  "memorial": {
+    "maxRank": 3,
+    "costSilver": 5000,
+    "voteHours": 24,
+    "voterMaxRank": 2,
+    "evidenceMax": 5,
+    "weights": { "evidence": 300, "favor": 0.1, "vote": 200, "defense": 100 },
+    "success": { "targetFavor": -800, "accuserFavor": 100 },
+    "failure": { "accuserFavor": -400 },
+    "charges": [
+      { "id": "corruption", "name": { "th": "ฉ้อราษฎร์บังหลวง", "en": "Corruption" } },
+      { "id": "negligence", "name": { "th": "ละเลยหน้าที่ราชการ", "en": "Neglect of duty" } },
+      { "id": "collusion", "name": { "th": "สมคบคิดกับฝ่ายกบฏ", "en": "Collusion with rebels" } }
+    ]
+  },
+  "eunuchEvents": [
+    {
+      "id": "zhao_gao_deer",
+      "kind": "rumor",
+      "eunuch": { "th": "จ้าวเกา", "en": "Zhao Gao" },
+      "text": {
+        "th": "ขันทีจ้าวเกาจูงกวางเข้าท้องพระโรงแล้วเรียกว่าม้า ขุนนางที่ไม่ยอมเรียกตามถูกจดชื่อไว้ ท่านจะพูดว่าอะไร?",
+        "en": "The eunuch Zhao Gao leads a deer into the hall and calls it a horse. Officials who disagree are noted down. What do you say?"
+      },
+      "choices": [
+        {
+          "id": "call_horse",
+          "label": { "th": "เรียกว่าม้าตามจ้าวเกา", "en": "Call it a horse, as Zhao Gao does" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 60,
+              "favor": -40,
+              "text": {
+                "th": "ฮ่องเต้มองท่านด้วยความผิดหวัง",
+                "en": "The emperor looks at you with disappointment."
+              }
+            },
+            {
+              "weight": 40,
+              "favor": 20,
+              "text": { "th": "จ้าวเกาพูดถึงท่านในทางดี", "en": "Zhao Gao speaks well of you." }
+            }
+          ]
+        },
+        {
+          "id": "call_deer",
+          "label": { "th": "ทูลตามจริงว่าเป็นกวาง", "en": "Say plainly that it is a deer" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 55,
+              "favor": 80,
+              "text": { "th": "ฮ่องเต้ชื่นชมความซื่อตรงของท่าน", "en": "The emperor praises your honesty." }
+            },
+            {
+              "weight": 45,
+              "favor": -60,
+              "text": { "th": "จ้าวเกาปล่อยข่าวลือใส่ร้ายท่าน", "en": "Zhao Gao spreads rumours against you." }
+            }
+          ]
+        },
+        {
+          "id": "stay_silent",
+          "label": { "th": "เงียบไว้ไม่ตอบ", "en": "Say nothing" },
+          "costSilver": 0,
+          "outcomes": [
+            { "weight": 1, "favor": 0, "text": { "th": "ไม่มีใครสนใจท่าน", "en": "Nobody pays you any mind." } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gao_lishi_word",
+      "kind": "bribe",
+      "eunuch": { "th": "เกาลี่ซื่อ", "en": "Gao Lishi" },
+      "text": {
+        "th": "ขันทีเกาลี่ซื่อกระซิบว่า ถ้าท่านส่งของขวัญเล็กน้อย เขาจะพูดถึงท่านต่อหน้าฮ่องเต้",
+        "en": "The eunuch Gao Lishi whispers that for a small gift he will mention your name before the throne."
+      },
+      "choices": [
+        {
+          "id": "pay",
+          "label": { "th": "มอบตำลึง 3,000", "en": "Give 3,000 silver" },
+          "costSilver": 3000,
+          "outcomes": [
+            {
+              "weight": 65,
+              "favor": 120,
+              "text": { "th": "ชื่อของท่านถูกเอ่ยถึงในที่ประชุม", "en": "Your name is mentioned at court." }
+            },
+            {
+              "weight": 35,
+              "favor": -150,
+              "text": { "th": "ผู้ตรวจการพบการให้สินบน", "en": "A censor uncovers the bribe." }
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "label": { "th": "ปฏิเสธอย่างสุภาพ", "en": "Decline politely" },
+          "costSilver": 0,
+          "outcomes": [
+            { "weight": 1, "favor": 20, "text": { "th": "ท่านรักษาเกียรติไว้ได้", "en": "You keep your honour." } }
+          ]
+        },
+        {
+          "id": "report",
+          "label": { "th": "ทูลฟ้องฮ่องเต้", "en": "Report it to the emperor" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 50,
+              "favor": 100,
+              "text": { "th": "ฮ่องเต้ขอบใจที่ท่านซื่อสัตย์", "en": "The emperor thanks you for your honesty." }
+            },
+            {
+              "weight": 50,
+              "favor": -50,
+              "text": {
+                "th": "ฮ่องเต้ไม่เชื่อ และขันทีจำท่านไว้",
+                "en": "The emperor does not believe you, and the eunuch remembers."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tong_guan_command",
+      "kind": "plot",
+      "eunuch": { "th": "ถงก้วน", "en": "Tong Guan" },
+      "text": {
+        "th": "ขันทีถงก้วนผู้คุมทัพชวนท่านร่วมมือกันกุมอำนาจบัญชาการทหารทั้งหมดไว้ในมือ",
+        "en": "Tong Guan, the eunuch who commands armies, invites you to help him take every command into his own hands."
+      },
+      "choices": [
+        {
+          "id": "join",
+          "label": { "th": "เข้าร่วมแผน", "en": "Join the scheme" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 40,
+              "favor": 60,
+              "silver": 4000,
+              "text": { "th": "แผนสำเร็จ ท่านได้ส่วนแบ่ง", "en": "The scheme works and you get a share." }
+            },
+            {
+              "weight": 60,
+              "favor": -300,
+              "text": {
+                "th": "แผนแตก ชื่อท่านอยู่ในรายชื่อผู้สมรู้",
+                "en": "The scheme is exposed and your name is on the list."
+              }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": { "th": "ปฏิเสธ", "en": "Refuse" },
+          "costSilver": 0,
+          "outcomes": [
+            { "weight": 1, "favor": 30, "text": { "th": "ท่านไม่แปดเปื้อน", "en": "Your hands stay clean." } }
+          ]
+        },
+        {
+          "id": "expose",
+          "label": { "th": "เปิดโปงต่อราชสำนัก", "en": "Expose it to the court" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 55,
+              "favor": 150,
+              "text": { "th": "ราชสำนักยกย่องความภักดีของท่าน", "en": "The court praises your loyalty." }
+            },
+            {
+              "weight": 45,
+              "favor": -120,
+              "text": {
+                "th": "หลักฐานไม่พอ ท่านถูกมองว่าใส่ร้าย",
+                "en": "There is not enough proof; you are seen as a slanderer."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wei_zhongxian_shrine",
+      "kind": "bribe",
+      "eunuch": { "th": "เว่ยจงเสียน", "en": "Wei Zhongxian" },
+      "text": {
+        "th": "คนของขันทีเว่ยจงเสียนมาเรี่ยไรเงินสร้างศาลบูชาเขาขณะยังมีชีวิต ใครไม่ร่วมจะถูกจับตา",
+        "en": "Wei Zhongxian's men collect money to build a shrine to the living eunuch. Those who refuse are watched."
+      },
+      "choices": [
+        {
+          "id": "contribute",
+          "label": { "th": "ร่วมบริจาค 2,500 ตำลึง", "en": "Contribute 2,500 silver" },
+          "costSilver": 2500,
+          "outcomes": [
+            {
+              "weight": 80,
+              "favor": 60,
+              "text": {
+                "th": "ขันทีพอใจ ไม่มีใครขัดขวางท่าน",
+                "en": "The eunuch is pleased and nobody stands in your way."
+              }
+            },
+            {
+              "weight": 20,
+              "favor": -100,
+              "text": { "th": "ขุนนางสายตรงประณามท่าน", "en": "Upright officials condemn you." }
+            }
+          ]
+        },
+        {
+          "id": "refuse",
+          "label": { "th": "ไม่ร่วม", "en": "Refuse" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 60,
+              "favor": -60,
+              "text": { "th": "ท่านถูกกลั่นแกล้งในราชสำนัก", "en": "You are harassed at court." }
+            },
+            {
+              "weight": 40,
+              "favor": 40,
+              "text": { "th": "ขุนนางสายตรงนับถือท่าน", "en": "Upright officials respect you." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zhang_rang_slander",
+      "kind": "rumor",
+      "eunuch": { "th": "จางรั่ง", "en": "Zhang Rang" },
+      "text": {
+        "th": "สิบขันทีนำโดยจางรั่งปล่อยข่าวว่าท่านคิดการใหญ่ ข่าวลือกำลังจะถึงพระกรรณ",
+        "en": "The Ten Attendants led by Zhang Rang whisper that you are plotting. The rumour is about to reach the emperor."
+      },
+      "choices": [
+        {
+          "id": "gift",
+          "label": { "th": "ส่งของขวัญปิดปาก 2,000 ตำลึง", "en": "Send 2,000 silver to quiet them" },
+          "costSilver": 2000,
+          "outcomes": [
+            { "weight": 1, "favor": 0, "text": { "th": "ข่าวลือเงียบหายไป", "en": "The rumour fades away." } }
+          ]
+        },
+        {
+          "id": "memorial",
+          "label": { "th": "ถวายฎีกาแก้ข่าว", "en": "Submit a memorial to refute it" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 60,
+              "favor": 60,
+              "text": { "th": "ฮ่องเต้เชื่อท่าน", "en": "The emperor believes you." }
+            },
+            {
+              "weight": 40,
+              "favor": -80,
+              "text": {
+                "th": "ฎีกาถูกขันทีกักไว้ ข่าวลือแพร่ต่อ",
+                "en": "The eunuchs hold back your memorial and the rumour spreads."
+              }
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": { "th": "ไม่สนใจ", "en": "Ignore it" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 50,
+              "favor": -100,
+              "text": { "th": "ฮ่องเต้เริ่มระแวงท่าน", "en": "The emperor begins to distrust you." }
+            },
+            {
+              "weight": 50,
+              "favor": 0,
+              "text": { "th": "ข่าวลือหายไปเอง", "en": "The rumour dies on its own." }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liu_jin_ledger",
+      "kind": "plot",
+      "eunuch": { "th": "หลิวจิ่น", "en": "Liu Jin" },
+      "text": {
+        "th": "ขันทีหลิวจิ่นสั่งให้ขุนนางทุกคนส่งบัญชีทรัพย์สิน พร้อม \"ค่าธรรมเนียม\" ให้เขาตรวจ",
+        "en": "The eunuch Liu Jin orders every official to hand him a list of their property, with a \"fee\" for his review."
+      },
+      "choices": [
+        {
+          "id": "pay_fee",
+          "label": { "th": "จ่ายค่าธรรมเนียม 1,500 ตำลึง", "en": "Pay the 1,500 silver fee" },
+          "costSilver": 1500,
+          "outcomes": [
+            { "weight": 1, "favor": 10, "text": { "th": "หลิวจิ่นปล่อยท่านไป", "en": "Liu Jin lets you be." } }
+          ]
+        },
+        {
+          "id": "gather_proof",
+          "label": { "th": "แอบเก็บหลักฐานความผิดของเขา", "en": "Quietly gather proof of his crimes" },
+          "costSilver": 0,
+          "outcomes": [
+            {
+              "weight": 50,
+              "favor": 140,
+              "text": { "th": "หลักฐานของท่านช่วยราชสำนัก", "en": "Your proof helps the court." }
+            },
+            {
+              "weight": 50,
+              "favor": -90,
+              "text": { "th": "หลิวจิ่นรู้ตัวและเล่นงานท่าน", "en": "Liu Jin finds out and strikes back." }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

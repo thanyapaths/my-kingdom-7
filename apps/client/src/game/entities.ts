@@ -97,7 +97,10 @@ export function lookFor(kind: string, defId: string): Look {
   if (kind === "npc") {
     const def = gameData().npcs.find((n) => n.id === defId);
     // phase 5: recruiters and drill masters come from followers.json
-    const model = def?.model ?? gameData().followers.config.npcs.find((n) => n.id === defId)?.model;
+    const model =
+      def?.model ??
+      gameData().followers.config.npcs.find((n) => n.id === defId)?.model ??
+      gameData().court.court.npcs.find((n) => n.id === defId)?.model; // phase 6: court envoy
     return { ...humanoid(1), tint: NPC_TINTS[model ?? ""] ?? "#6b6b5a" };
   }
   if (kind === "follower") return followerLook(defId); // phase 5
@@ -141,6 +144,7 @@ export function displayName(kind: string, defId: string, serverName: string): st
     return (
       gameData().npcs.find((n) => n.id === defId)?.name[loc] ??
       gameData().followers.config.npcs.find((n) => n.id === defId)?.name[loc] ?? // phase 5
+      gameData().court.court.npcs.find((n) => n.id === defId)?.name[loc] ?? // phase 6
       serverName
     );
   if (kind === "follower") return followerName(defId, serverName); // phase 5

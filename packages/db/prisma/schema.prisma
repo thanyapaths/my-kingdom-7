@@ -1,5 +1,6 @@
 // GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items,
-// 3 skills/meridians/quests, 4 bot/offline camp, 5 equipment (crafting professions and recipes).
+// 3 skills/meridians/quests, 4 bot/offline camp, 5 equipment (crafting professions and recipes),
+// 6 court (ranks, favour, exams, memorials).
 
 generator client {
   provider     = "prisma-client"
@@ -114,25 +115,35 @@ model Character {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
-  account        Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  wallet         Wallet?
-  items          ItemInstance[]
-  currencyLedger CurrencyLedger[]
-  itemLedger     ItemLedger[]
-  skills         Skill[]
-  meridians      Meridian[]
-  quests         QuestProgress[]
+  account          Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  wallet           Wallet?
+  items            ItemInstance[]
+  currencyLedger   CurrencyLedger[]
+  itemLedger       ItemLedger[]
+  skills           Skill[]
+  meridians        Meridian[]
+  quests           QuestProgress[]
   // phase 5: equipment
-  craftingSkills CraftingSkill[]
-  knownRecipes   KnownRecipe[]
+  craftingSkills   CraftingSkill[]
+  knownRecipes     KnownRecipe[]
   // ── phase 5: followers (GAME_SPEC 5) ──
-  mercenaries    Mercenary[]
-  generals       General[]
-  recruitPool    RecruitPool[]
-  gachaPity      GachaPity[]
-  gachaLog       GachaLog[]
-  followerAcct   FollowerAccount?
+  mercenaries      Mercenary[]
+  generals         General[]
+  recruitPool      RecruitPool[]
+  gachaPity        GachaPity[]
+  gachaLog         GachaLog[]
+  followerAcct     FollowerAccount?
   // ── end phase 5: followers ──
+  // ── phase 6: court (GAME_SPEC 7) ──
+  court            CourtState?
+  courtLedger      CourtLedger[]
+  examAttempts     ExamAttempt[]
+  memorialsFiled   Impeachment[]     @relation("MemorialAccuser")
+  memorialsAgainst Impeachment[]     @relation("MemorialTarget")
+  memorialVotes    ImpeachmentVote[]
+  trophiesWon      BattleTrophy[]    @relation("TrophyOwner")
+  trophiesLost     BattleTrophy[]    @relation("TrophyVictim")
+  // ── end phase 6: court ──
 
   @@unique([serverId, name])
   @@index([accountId, serverId])
@@ -313,6 +324,7 @@ model KnownRecipe {
 
   @@id([characterId, recipeId])
 }
+
 // ── end phase 5: equipment ──
 // ───────────────────────────── phase 5: followers (GAME_SPEC 5, 10) ─────────────────────────────
 
@@ -430,3 +442,189 @@ model GachaLog {
 }
 
 // ───────────────────────────── end phase 5: followers ─────────────────────────────
+
+// ───────────────────────────── phase 6: court (GAME_SPEC 7, 10) ─────────────────────────────
+// Ranks live in Character.rankMilitary / rankCivil and favour in Character.favor (phase 1 columns). Every change of
+// favour, merit, rank and court status writes a CourtLedger row in the same transaction.
+
+enum CourtStatus {
+  loyal
+  /// ถูกเนรเทศ: favour fell below court.json favor.exileBelow
+  exiled
+  /// เส้นทางกบฏ, chosen while exiled
+  rebel
+}
+
+enum CourtLedgerKind {
+  favor
+  merit_military
+  merit_civil
+  rank_military
+  rank_civil
+  status
+}
+
+/// Per-character court bookkeeping. Server days (YYYY-MM-DD) and weeks (YYYY-Www) use court.json timezone.
+/// The rank line is not stored here: it is the line whose Character.rankMilitary / rankCivil is set.
+model CourtState {
+  characterId     String      @id @db.Uuid
+  /// ผลงานรบ / ผลงานปกครอง: cumulative, never spent (rank requirements are thresholds).
+  meritMilitary   Int         @default(0)
+  meritCivil      Int         @default(0)
+  /// Server day favour started (first daily edict); null = favour not unlocked yet (no decay, no exile).
+  favorSinceDay   String?
+  /// Last server day settled by the daily decay / missed-edict job.
+  lastSettledDay  String?
+  /// Last server day an edict was completed.
+  lastEdictDay    String?
+  /// Today's edict (re-rolled when the server day changes).
+  edictDay        String?
+  edictId         String?
+  edictCount      Int         @default(0)
+  edictDone       Boolean     @default(false)
+  tributeDay      String?
+  tributesToday   Int         @default(0)
+  audienceDay     String?
+  killMeritDay    String?
+  killMeritToday  Int         @default(0)
+  status          CourtStatus @default(loyal)
+  statusSince     DateTime?
+  /// "redeem" once an exiled character took the redemption task.
+  exilePath       String?
+  redemptionKills Int         @default(0)
+  bestExamGrade   String?
+  /// Court titles (reward and exam titles).
+  titles          Json        @default("[]")
+  /// "seasonId:rewardId" of favour rewards claimed.
+  rewardsClaimed  Json        @default("[]")
+  /// Season buff (marriage): { seasonId, buff: { hp?, atk?, matk?, def? } } or null.
+  seasonBuff      Json?
+  eunuchWeek      String?
+  eunuchEventId   String?
+  eunuchChoice    String?
+  /// { text: LocalizedText, favor: number } of the answered eunuch event.
+  eunuchOutcome   Json?
+  updatedAt       DateTime    @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+/// Favour / merit / rank / status changes (GAME_SPEC 0.3 audit, 7.3): who, how much, after, why, reference.
+model CourtLedger {
+  id           String          @id @default(uuid()) @db.Uuid
+  characterId  String          @db.Uuid
+  kind         CourtLedgerKind
+  delta        Int
+  balanceAfter Int
+  reason       String
+  refId        String?
+  seasonId     String?
+  createdAt    DateTime        @default(now())
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, createdAt])
+  @@index([kind, reason, createdAt])
+}
+
+/// One sitting of the weekly exam (สอบจอหงวน). Unique per character and period: a second start is refused.
+model ExamAttempt {
+  id          String    @id @default(uuid()) @db.Uuid
+  characterId String    @db.Uuid
+  serverId    String
+  periodId    String
+  /// Question ids drawn for this attempt (exam_questions.json, server only).
+  questionIds Json
+  /// Per question: the shuffled order of the choices as sent (choice i shown = original choice orders[q][i]).
+  orders      Json
+  /// Per answered question: { choice | null, correct, late, ms }.
+  answers     Json      @default("[]")
+  current     Int       @default(0)
+  score       Int       @default(0)
+  /// Deadline of the current question (server clock).
+  deadline    DateTime
+  /// When the current question was sent.
+  askedAt     DateTime
+  totalMs     Int       @default(0)
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  grade       String?
+  title       String?
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([characterId, periodId])
+  @@index([serverId, periodId])
+}
+
+enum ImpeachmentStatus {
+  open
+  resolved
+}
+
+/// ฎีกากล่าวโทษ (GAME_SPEC 7.4, 10). One per accuser per server week; resolved exactly once.
+model Impeachment {
+  id         String            @id @default(uuid()) @db.Uuid
+  serverId   String
+  accuserId  String            @db.Uuid
+  targetId   String            @db.Uuid
+  /// Server week of filing (the once-a-week limit).
+  periodKey  String
+  charge     String
+  /// BattleTrophy ids attached as evidence.
+  evidence   Json
+  costSilver Int
+  status     ImpeachmentStatus @default(open)
+  resolveAt  DateTime
+  resolvedAt DateTime?
+  /// Verdict scores and favour changes.
+  result     Json?
+  createdAt  DateTime          @default(now())
+
+  accuser Character         @relation("MemorialAccuser", fields: [accuserId], references: [id], onDelete: Cascade)
+  target  Character         @relation("MemorialTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  votes   ImpeachmentVote[]
+
+  @@unique([accuserId, periodKey])
+  @@index([status, resolveAt])
+  @@index([targetId])
+}
+
+model ImpeachmentVote {
+  impeachmentId String   @db.Uuid
+  voterId       String   @db.Uuid
+  support       Boolean
+  createdAt     DateTime @default(now())
+
+  impeachment Impeachment @relation(fields: [impeachmentId], references: [id], onDelete: Cascade)
+  voter       Character   @relation(fields: [voterId], references: [id], onDelete: Cascade)
+
+  @@id([impeachmentId, voterId])
+}
+
+/// Evidence for memorials: a win over another player in battle (GAME_SPEC 7.4 หลักฐาน).
+/// TODO(phase 8): PvP and sieges create these (CourtStore.recordBattleVictory); nothing in phase 6 does.
+model BattleTrophy {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @db.Uuid
+  victimId  String   @db.Uuid
+  createdAt DateTime @default(now())
+  /// Impeachment that used it as evidence.
+  usedIn    String?  @db.Uuid
+
+  owner  Character @relation("TrophyOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  victim Character @relation("TrophyVictim", fields: [victimId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, victimId])
+}
+
+/// Scheduled court jobs that must run once per key across every process (weekly ranking, exam titles).
+model CourtJobRun {
+  key    String   @id
+  ranAt  DateTime @default(now())
+  result Json?
+}
+
+// ───────────────────────────── end phase 6: court ─────────────────────────────

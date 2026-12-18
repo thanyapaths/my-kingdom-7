@@ -3,6 +3,11 @@ import {
   gameData,
   type BotMsg,
   type CampMsg,
+  // phase 6: court
+  type CourtEventMsg,
+  type CourtMsg,
+  type CourtNpcMsg,
+  type ExamMsg,
   // phase 5: equipment
   type CraftingMsg,
   type CraftResultMsg,
@@ -41,6 +46,7 @@ import {
   SummonWindow,
 } from "./followers.ts";
 // ── end phase 5: followers ──
+import { courtToasts, CourtUiState, CourtWindow } from "./court.ts"; // phase 6: court
 import { Hotbar } from "./hotbar.ts";
 import { Hud } from "./hud.ts";
 import { InventoryWindow } from "./inventory.ts";
@@ -185,7 +191,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const meridians = new MeridiansWindow(store, (meridianId) => room.send("openMeridian", { meridianId }));
   const questLog = new QuestLog(store);
   const tracker = new QuestTracker(store, (id) => questLog.show(id));
-  const schools = new SchoolChooser(store, (schoolId) => room.send("joinSchool", { schoolId }));
+  // phase 6: the rank line (military / civil) is chosen with the school.
+  const schools = new SchoolChooser(store, (schoolId, line) => room.send("joinSchool", { schoolId, line }));
   // phase 5: equipment — the blacksmith's forge.
   const forge = new ForgeWindow(store, {
     enhance: (itemId, protect, fortune) => room.send("enhance", { itemId, protect, fortune }),
@@ -226,6 +233,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const summon = new SummonWindow(followerState, followerActions);
   const followerWindows = [barracks, recruit, drill, summon];
   // ── end phase 5: followers ──
+  // ── phase 6: court ──
+  const courtState = new CourtUiState();
+  const courtWin = new CourtWindow(courtState, { send: (type, payload) => room.send(type, payload) });
+  // ── end phase 6: court ──
 
   // Esc closes the most recently opened window first.
   const windows: GameWindow[] = [
@@ -238,6 +249,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     schools,
     forge,
     ...followerWindows,
+    courtWin, // phase 6
   ];
   const stack: (GameWindow | InventoryWindow)[] = [];
   const track = (w: GameWindow | InventoryWindow, open: boolean) => {
@@ -265,6 +277,11 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.bot", "menu.botHint", bot),
     menuButton("menu.followers", "menu.followersHint", barracks), // phase 5
     menuButton("menu.summon", "menu.summonHint", summon), // phase 5
+    h(
+      "button",
+      { type: "button", class: "small", title: t("menu.courtHint"), onclick: () => courtWin.show(null) },
+      t("menu.court"),
+    ), // phase 6
   );
   const instanceBar = options.instance
     ? h(
@@ -305,6 +322,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const unsubs = [
     room.onMessage("me", (m: MeMsg) => {
       hud.setMe(m);
+      courtState.level = m.level; // phase 6
       inventory.setLevel(m.level);
       death.set(m.dead, m.respawnAt);
       store.set("me", m);
@@ -315,6 +333,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       store.set("inventory", m);
       followerState.inventory = m; // phase 5: bag counts for tokens, souls, tickets
       followerState.changed();
+      courtState.inventory = m; // phase 6: tribute items
+      courtState.changed();
     }),
     room.onMessage("loot", (m: LootMsg) => {
       for (const spec of lootToasts(m, (id) => gameData().itemById.get(id), loc())) toasts.push(spec);
@@ -438,6 +458,26 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       else if (m?.role === "drill_master") drill.show(m.npcId);
     }),
     // ── end phase 5: followers ──
+    // ── phase 6: court ──
+    room.onMessage("court", (m: CourtMsg) => {
+      if (!m || typeof m.favor !== "number") return;
+      courtState.court = m;
+      courtState.stamp(m.asOf);
+      courtState.changed();
+    }),
+    room.onMessage("exam", (m: ExamMsg) => {
+      if (!m || typeof m.status !== "string") return;
+      courtState.exam = m;
+      courtState.stamp(m.asOf);
+      courtState.changed();
+    }),
+    room.onMessage("courtEvent", (m: CourtEventMsg) => {
+      if (m && typeof m.kind === "string") for (const spec of courtToasts(m, loc())) toasts.push(spec);
+    }),
+    room.onMessage("courtNpc", (m: CourtNpcMsg) => {
+      if (typeof m?.npcId === "string") courtWin.show(m.npcId);
+    }),
+    // ── end phase 6: court ──
     room.onMessage("fx", (list: SkillFx[]) => {
       if (!Array.isArray(list)) return;
       const selfId = store.me?.id;
@@ -487,6 +527,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     b: bot,
     f: barracks, // phase 5
     g: summon, // phase 5
+    o: courtWin, // phase 6: court (ราชสำนัก)
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -531,6 +572,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     get npcOpen() {
       if (recruit.isOpen && recruit.npcId) return recruit.npcId; // phase 5: followers
       if (drill.isOpen && drill.npcId) return drill.npcId; // phase 5: followers
+      if (courtWin.isOpen && courtWin.npcId) return courtWin.npcId; // phase 6: court envoy
       return npc.isOpen ? npc.npcId : forge.isOpen ? forge.npcId : null; // phase 5: the forge counts too
     },
     closeNpc() {
@@ -539,6 +581,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       forge.close(); // phase 5: equipment
       recruit.close(); // phase 5
       drill.close(); // phase 5
+      if (courtWin.npcId) courtWin.close(); // phase 6: opened at the envoy
     },
     error(code: string) {
       toasts.error(gameErrorKey(code));
@@ -567,6 +610,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       npc.dispose();
       forge.dispose(); // phase 5: equipment
       for (const w of followerWindows) w.dispose(); // phase 5
+      courtWin.dispose(); // phase 6
       gui.remove();
     },
   };

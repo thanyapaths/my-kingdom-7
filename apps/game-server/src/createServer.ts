@@ -2,6 +2,10 @@ import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { gameData } from "@mk7/shared";
 import { configureWorld, liveRooms, WorldRoom, type WorldDeps } from "./rooms/WorldRoom.ts";
+// ── phase 6: court ──
+import { CourtScheduler } from "./courtJobs.ts";
+import { createCourtServices } from "./courtRoom.ts";
+// ── end phase 6: court ──
 
 /** Prometheus-style text: tick p50/p99 per room and player counts (GAME_SPEC 2.6 "วัดเวลา tick ต่อ room"). */
 export function metricsText(): string {
@@ -32,7 +36,11 @@ interface Res {
 }
 
 /** Builds the Colyseus server with one room type per zone, plus /health and /metrics. */
-export function createGameServer(worldDeps: WorldDeps): Server {
+export function createGameServer(worldDeps: WorldDeps, opts: { courtJobs?: boolean } = {}): Server {
+  // ── phase 6: court — one set of court services per process (the exam bank is loaded once) ──
+  worldDeps.court ??= createCourtServices(worldDeps.store, gameData(), worldDeps.serverId);
+  const courtServices = worldDeps.court;
+  // ── end phase 6: court ──
   configureWorld(worldDeps);
   const server = new Server({
     transport: new WebSocketTransport(),
@@ -49,5 +57,18 @@ export function createGameServer(worldDeps: WorldDeps): Server {
     // Instances (graduation battle): one room per character. The room also refuses any other character.
     if (map.kind === "instance") handler.filterBy(["characterId"]);
   }
+  // ── phase 6: court scheduled jobs (TODO GAME_SPEC 2: move to the worker service) ──
+  if (opts.courtJobs) {
+    const jobs = new CourtScheduler(courtServices, {
+      now: worldDeps.now,
+      log: worldDeps.log,
+      onChanged: (ids) => {
+        for (const r of liveRooms) r.court?.refreshCharacters(ids);
+      },
+    });
+    jobs.start();
+    server.onShutdown(() => jobs.stop());
+  }
+  // ── end phase 6: court ──
   return server;
 }

@@ -28,6 +28,7 @@ import {
   type EnhanceAnnounceMsg,
   type EnhanceResultMsg,
   type RefineResultMsg,
+  courtRank, // phase 6
 } from "@mk7/shared";
 import type { z } from "zod";
 import { authoriseJoin, type JoinCharacter, type JoinRepo } from "../auth.ts";
@@ -68,6 +69,14 @@ import { FollowerStore } from "../followers.ts";
 import { delegateFollowerHandlers, FollowerController } from "../followerRoom.ts";
 import type { FollowerEnt } from "../sim/followerAi.ts";
 // ── end phase 5: followers ──
+// ── phase 6: court ──
+import {
+  CourtController,
+  createCourtServices,
+  delegateCourtHandlers,
+  type CourtServices,
+} from "../courtRoom.ts";
+// ── end phase 6: court ──
 
 export interface WorldDeps {
   secret: string;
@@ -94,6 +103,10 @@ export interface WorldDeps {
   /** RNG for recruiting, growth rolls, summons and the follower AI. Defaults to Math.random. */
   followerRng?: Rng;
   // ── end phase 5: followers ──
+  // ── phase 6: court ──
+  /** Court services (ranks, favour, exam, memorials); built from `store` when omitted. */
+  court?: CourtServices;
+  // ── end phase 6: court ──
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
 
@@ -120,6 +133,11 @@ interface SessionProgress {
   formerSchools: FormerSchool[];
   freeStatResets: number;
   rankMilitary: number;
+  // ── phase 6: court ──
+  rankCivil: number;
+  /** The better of the two rank lines (1 best, 0 none); follower slots and requirements use it. */
+  courtRank: number;
+  // ── end phase 6: court ──
   hotbar: (string | null)[];
   quests: Map<string, QuestState>;
 }
@@ -191,6 +209,9 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   // ── phase 5: followers ──
   followers!: FollowerController;
   // ── end phase 5: followers ──
+  // ── phase 6: court ──
+  court!: CourtController;
+  // ── end phase 6: court ──
 
   override maxClients = gameData().config.server.zoneSoftCap;
   override maxMessagesPerSecond = 40;
@@ -345,6 +366,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       if (!this.npcInRange(s, m.npcId)) return;
       this.questEvent(s, { type: "talk", npcId: m.npcId });
       if (this.followers.talk(s, m.npcId)) return; // phase 5: recruiter / drill master
+      if (this.court.talk(s, m.npcId)) return; // phase 6: court envoy
       const msg: NpcMsg = { npcId: m.npcId, options: this.npcOptions(s, m.npcId) };
       s.client.send("npc", msg);
     },
@@ -408,7 +430,10 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const school = this.data.schools.find((x) => x.id === m.schoolId);
       if (!school) return this.fail(s, "unknown_school");
       if (!this.npcInRange(s, school.masterNpcId)) return;
-      const r = await this.progress.joinSchool(s.player.characterId, m.schoolId);
+      // phase 6: the rank line is chosen with the school; the court ledger row is written in the same transaction.
+      const r = await this.progress.joinSchool(s.player.characterId, m.schoolId, m.line, (tx, line, rank) =>
+        this.court.services.court.joinedLine(tx, s.player.characterId, line, rank, this.nowMs()),
+      );
       if (!r.ok) return this.fail(s, r.reason);
       s.player.trial = null;
       await this.refreshProgress(s);
@@ -601,6 +626,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     // ── end phase 5: equipment ──
     // ── phase 5: followers (GAME_SPEC 5) — implemented in followerRoom.ts ──
     ...delegateFollowerHandlers(() => this.followers),
+    // ── phase 6: court (GAME_SPEC 7) — implemented in courtRoom.ts ──
+    ...delegateCourtHandlers(() => this.court),
   };
 
   override messages = Object.fromEntries([
@@ -694,6 +721,37 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       this.npcIds.push(id);
     }
     // ── end phase 5: followers ──
+    // ── phase 6: court ──
+    this.court = new CourtController(
+      {
+        world: this.world,
+        data: this.data,
+        now: () => this.nowMs(),
+        npcInRange: (s, npcId) => this.npcInRange(s as Session, npcId),
+        sendInventory: (s) => this.sendInventory(s as Session),
+        questEvent: (s, ev) => this.questEvent(s as Session, ev),
+        ranksChanged: (s) => this.refreshProgress(s as Session),
+        log: this.deps.log,
+      },
+      this.deps.court ?? createCourtServices(this.deps.store, this.data, this.deps.serverId),
+    );
+    for (const p of this.data.court.court.placements) {
+      if (p.zoneId !== def.id) continue;
+      const npc = this.data.court.court.npcs.find((n) => n.id === p.npcId)!;
+      const e = new Entity();
+      e.kind = "npc";
+      e.defId = p.npcId;
+      e.name = npc.name.en;
+      e.x = p.x;
+      e.z = p.z;
+      e.hp = e.maxHp = 1;
+      const id = `n:c:${p.npcId}`;
+      this.npcPos.set(p.npcId, { x: p.x, z: p.z });
+      this.state.entities.set(id, e);
+      this.entities.set(id, e);
+      this.npcIds.push(id);
+    }
+    // ── end phase 6: court ──
     this.world.spawnMonsters(Date.now());
     for (const m of this.world.monsters.values()) this.syncEntity(m);
     for (const n of this.zone.meta.npcs) {
@@ -792,6 +850,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         formerSchools: snap.formerSchools,
         freeStatResets: snap.freeStatResets,
         rankMilitary: snap.rankMilitary,
+        rankCivil: snap.rankCivil, // phase 6
+        courtRank: courtRank(snap.rankMilitary, snap.rankCivil).rank, // phase 6
         hotbar: snap.hotbar,
         quests: new Map(snap.quests.map((q) => [q.questId, q])),
       },
@@ -820,6 +880,11 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         this.deps.log?.("followers join failed", { characterId: character.id, err: String(err) }),
       );
     // ── end phase 5: followers ──
+    // ── phase 6: court ──
+    await this.court
+      .join(s)
+      .catch((err) => this.deps.log?.("court join failed", { characterId: character.id, err: String(err) }));
+    // ── end phase 6: court ──
   }
 
   override async onLeave(client: GameClient) {
@@ -830,11 +895,12 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (!s) return;
     this.stopBot(s, "zone", false);
     const followersSaved = this.followers.leave(s.player.id); // phase 5
+    const courtSaved = this.court.leave(client.sessionId); // phase 6: kill credit
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
     this.entities.delete(s.player.id);
     client.view?.dispose();
-    await Promise.all([this.save(s, true), followersSaved]);
+    await Promise.all([this.save(s, true), followersSaved, courtSaved]);
   }
 
   override async onDispose() {
@@ -842,6 +908,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     for (const s of this.sessions.values()) this.stopBot(s, "zone", false);
     await Promise.all([...this.sessions.values()].map((s) => this.save(s, true)));
     await this.followers?.dispose(); // phase 5
+    await this.court?.dispose(); // phase 6
   }
 
   /** Hook for subclasses / later phases (bot timers). */
@@ -852,6 +919,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   protected onKill(s: Session, m: MonsterEnt) {
     // Personal kill credit: every loot-eligible player (GAME_SPEC 3.8) counts the kill.
     this.questEvent(s, { type: "kill", monsterId: m.def.id });
+    this.court.onKill(s, m.def.id, m.def.level); // phase 6: merit, edict and redemption credit
   }
   protected onLeaveSave(_s: Session): Record<string, unknown> {
     return {};
@@ -954,6 +1022,10 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     s.prog.formerSchools = snap.formerSchools;
     s.prog.freeStatResets = snap.freeStatResets;
     s.prog.rankMilitary = snap.rankMilitary;
+    // ── phase 6: court ──
+    s.prog.rankCivil = snap.rankCivil;
+    s.prog.courtRank = courtRank(snap.rankMilitary, snap.rankCivil).rank;
+    // ── end phase 6: court ──
     s.prog.hotbar = snap.hotbar;
     // Quests are not reloaded: memory is ahead of the database for objective progress still being written.
     this.world.setProgress(s.player.id, {
@@ -966,7 +1038,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.world.setBaseStats(s.player.id, snap.stats);
     this.sendSkills(s);
     this.sendProgress(s);
-    this.followers.ranksChanged(s.player.id); // phase 5: follower slots follow the military rank
+    this.followers.ranksChanged(s.player.id); // phase 5: follower slots follow the rank (phase 6: courtRank)
   }
 
   sendSkills(s: Session) {
@@ -999,6 +1071,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       stanceReadyAt: p.stanceReadyAt,
       meridians: Object.fromEntries(p.meridians),
       rankMilitary: s.prog.rankMilitary,
+      rankCivil: s.prog.rankCivil, // phase 6
+      rankLine: courtRank(s.prog.rankMilitary, s.prog.rankCivil).line, // phase 6
       synergySkill: synergySkill(this.data.paths, p.mainPath, p.subPath),
       deviation: p.deviation,
     };
@@ -1142,6 +1216,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.stopBot(s, "zone");
     s.transfer = { zoneId, x: spawn.x, z: spawn.z, facing: spawn.facing };
     await this.followers.leave(s.player.id); // phase 5: followers are written before the new zone reads them
+    await this.court.leave(s.client.sessionId); // phase 6: kill credit is written before the new zone reads it
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
     this.entities.delete(s.player.id);
@@ -1265,6 +1340,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.followers.tick(dtMs, now);
     this.followers.afterEvents(this.world.events, now);
     // ── end phase 5: followers ──
+    this.court.tick(this.nowMs()); // phase 6: kill-credit flush and server-day rollover
     this.handleEvents(this.world.events);
     this.world.events = [];
     for (const p of this.world.players.values()) this.syncEntity(p);

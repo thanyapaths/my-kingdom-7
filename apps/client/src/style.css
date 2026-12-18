@@ -2007,3 +2007,30 @@ span.gui-cell.empty {
   border-top: 1px dashed #c9b48a;
 }
 /* ── end phase 5: followers ── */
+/* ── phase 6: court ── */
+.gui-window.gui-court {
+  width: min(560px, calc(100vw - 24px));
+}
+.gui-court-head p {
+  margin: 2px 0;
+}
+.gui-court-q {
+  font-weight: 600;
+  margin: 8px 0;
+}
+.gui-court-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.gui-court-choices button {
+  text-align: left;
+  white-space: normal;
+}
+.gui-court .gui-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+/* ── end phase 6: court ── */

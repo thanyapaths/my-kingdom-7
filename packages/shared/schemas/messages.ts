@@ -2,6 +2,7 @@ import { z } from "zod";
 import { BotSettings, DropFilter, EquipSlot } from "./game.ts";
 import { StatBlock } from "./data.ts";
 import { CraftType } from "./equipment.ts"; // phase 5: equipment
+import { RankLine } from "./court.ts"; // phase 6: court
 
 /**
  * Options a client passes when joining a game room. Only identifiers — never results.
@@ -74,8 +75,11 @@ export const ClientMessages = {
   turnInQuest: z.object({ questId: Id }),
   buy: z.object({ npcId: Id, itemId: Id, qty: z.number().int().min(1).max(99) }),
   sell: z.object({ itemId: z.uuid(), qty: z.number().int().min(1).max(999) }),
-  /** At a school master after graduating: become a disciple (tier 1, rank 9, free stat reset, starter kit). */
-  joinSchool: z.object({ schoolId: Id }),
+  /**
+   * At a school master after graduating: become a disciple (tier 1, rank 9, free stat reset, starter kit).
+   * Phase 6: `line` picks the rank line (สายบู๊ / สายบุ๋น, GAME_SPEC 4.3.2 / 7.1); older clients get military.
+   */
+  joinSchool: z.object({ schoolId: Id, line: RankLine.default("military") }),
   /** Advance to the next school tier (level, trial quest and silver fee checked by the server). */
   advanceTier: Empty,
   /** Leave the current school using a resignation letter; old school skills are kept but locked. */
@@ -156,6 +160,34 @@ export const ClientMessages = {
   summonShopBuy: z.object({ offerId: Id, generalId: Id.optional() }),
   useGeneralExpManual: z.object({ generalId: z.uuid(), qty: z.number().int().min(1).max(999) }),
   // ── end phase 5: followers ──
+  // ── phase 6: court (GAME_SPEC 7). Actions marked "envoy" need a court envoy NPC in range. ──
+  /** Ask for the "court" state (and the exam state) again. */
+  court: Empty,
+  /** Envoy: report today's completed ราชโองการ (favour, merit, silver; the first one unlocks favour). */
+  edictComplete: z.object({ npcId: Id }),
+  /** Envoy: ถวายบรรณาการ (silver or a rare gift → favour; limited per server day). */
+  tribute: z.object({ npcId: Id, tributeId: Id }),
+  /** Envoy: promote one rank in the character's line; toRank must be exactly one above the current rank. */
+  promoteRank: z.object({ npcId: Id, toRank: z.number().int().min(1).max(9) }),
+  /** Envoy: claim a favour reward tier once per season. */
+  claimFavorReward: z.object({ npcId: Id, rewardId: Id }),
+  /** Envoy: เข้าเฝ้าฮ่องเต้ (rank 3+), once per server day. */
+  audience: z.object({ npcId: Id }),
+  /** Envoy: sit this week's exam while its window is open (one attempt per period). */
+  examStart: z.object({ npcId: Id }),
+  /** Answer exam question `index` with choice `choice` (the shuffled order the server sent). Checked on the server. */
+  examAnswer: z.object({ index: z.number().int().min(0).max(99), choice: z.number().int().min(0).max(3) }),
+  /** ถวายฎีกากล่าวโทษ another player (rank 3+, once per server week, silver cost; evidence attached by the server). */
+  fileMemorial: z.object({ targetName: z.string().trim().min(1).max(32), charge: Id }),
+  /** Rank 2+ vote on an open memorial. */
+  voteMemorial: z.object({ memorialId: z.uuid(), support: z.boolean() }),
+  /** Answer this week's eunuch event. */
+  eunuchRespond: z.object({ choiceId: Id }),
+  /** After exile: take the redemption task or join the rebels. */
+  exileChoose: z.object({ path: z.enum(["redeem", "rebel"]) }),
+  /** Envoy: report a finished redemption task (ends the exile). */
+  redeemComplete: z.object({ npcId: Id }),
+  // ── end phase 6: court ──
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 

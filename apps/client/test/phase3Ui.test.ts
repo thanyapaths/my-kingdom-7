@@ -56,6 +56,8 @@ const progress = (p: Partial<ProgressMsg> = {}): ProgressMsg => ({
   stanceReadyAt: 0,
   meridians: {},
   rankMilitary: 0,
+  rankCivil: 0, // phase 6
+  rankLine: null, // phase 6
   synergySkill: null,
   deviation: false,
   ...p,
@@ -702,7 +704,7 @@ describe("phase 3 windows (jsdom)", () => {
     const join = q(schools, "[data-key='join:taoist']");
     join.click();
     join.click();
-    expect(sent).toContainEqual(["joinSchool", { schoolId: "taoist" }]);
+    expect(sent).toContainEqual(["joinSchool", { schoolId: "taoist", line: "military" }]); // phase 6: default line
 
     // Instance: the leave button is two-click.
     const leave = q(root, ".gui-instance [data-key='leaveInstance']");

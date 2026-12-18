@@ -21,6 +21,7 @@ import {
   type StatKey,
 } from "./progression.ts";
 import { confirmButton, GameWindow, type UiStore } from "./store.ts";
+import { rankLabel } from "./court.ts"; // phase 6
 
 export interface CharacterActions {
   allocate(points: StatBlock): void;
@@ -313,7 +314,8 @@ export class CharacterWindow extends GameWindow {
       h(
         "p",
         { class: "gui-muted" },
-        p.rankMilitary > 0 ? t("char.rank", { n: p.rankMilitary }) : t("char.rankPrivate"),
+        // phase 6: the rank of the character's line, by name (ยศสองสาย)
+        p.rankMilitary > 0 || p.rankCivil > 0 ? rankLabel(p, loc) : t("char.rankPrivate"),
       ),
     );
     if (next)

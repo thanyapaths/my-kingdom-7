@@ -226,6 +226,10 @@ describe("mountGameUi (jsdom)", () => {
     expect([...handlers.keys()].sort()).toEqual([
       "bot",
       "camp",
+      // phase 6: court
+      "court",
+      "courtEvent",
+      "courtNpc",
       // phase 5: equipment
       "craftResult",
       "crafting",
@@ -233,6 +237,7 @@ describe("mountGameUi (jsdom)", () => {
       "enhanceAnnounce",
       "enhanceResult",
       "error",
+      "exam", // phase 6
       "followerEvent",
       "followerGrowth",
       "followerNpc",
