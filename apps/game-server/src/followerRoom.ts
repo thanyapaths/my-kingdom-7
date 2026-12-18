@@ -80,6 +80,8 @@ interface FollowerState {
   loyalty: Map<string, number>;
   capacity: number;
   summonPoints: number;
+  jade: number;
+  boundJade: number;
   pity: Record<string, PityState>;
   dirtyMercs: Set<string>;
   dirtyGenerals: Set<string>;
@@ -187,6 +189,8 @@ export class FollowerController {
       loyalty: new Map(),
       capacity: roster.barracksCapacity,
       summonPoints: roster.summonPoints,
+      jade: roster.jade,
+      boundJade: roster.boundJade,
       pity: roster.pity,
       dirtyMercs: new Set(),
       dirtyGenerals: new Set(),
@@ -328,6 +332,8 @@ export class FollowerController {
     st.generals = generals;
     st.capacity = r.barracksCapacity;
     st.summonPoints = r.summonPoints;
+    st.jade = r.jade;
+    st.boundJade = r.boundJade;
     st.pity = r.pity;
   }
 
@@ -621,6 +627,8 @@ export class FollowerController {
       },
       slots: { ...lim.all, inInstance: this.host.inInstance },
       summonPoints: st.summonPoints,
+      jade: st.jade,
+      boundJade: st.boundJade,
       pity: st.pity,
       mode: st.mode,
       bonds: st.bonds,

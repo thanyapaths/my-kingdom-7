@@ -8,7 +8,7 @@ import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial.js"
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture.js";
 import { Color3 } from "@babylonjs/core/Maths/math.color.js";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
-import { gameData } from "@mk7/shared";
+import { gameData, mercenaryName } from "@mk7/shared";
 import { getLocale, t } from "../i18n.ts";
 import { INTERP_DELAY_MS, lerpAngle, SnapshotBuffer } from "./interp.ts";
 import type { ModelInstance, ModelLibrary } from "./models.ts";
@@ -93,10 +93,38 @@ export function lookFor(kind: string, defId: string): Look {
   }
   if (kind === "npc") {
     const def = gameData().npcs.find((n) => n.id === defId);
-    return { ...humanoid(1), tint: NPC_TINTS[def?.model ?? ""] ?? "#6b6b5a" };
+    // phase 5: recruiters and drill masters come from followers.json
+    const model = def?.model ?? gameData().followers.config.npcs.find((n) => n.id === defId)?.model;
+    return { ...humanoid(1), tint: NPC_TINTS[model ?? ""] ?? "#6b6b5a" };
   }
+  if (kind === "follower") return followerLook(defId); // phase 5
   return humanoid(1);
 }
+
+// ── phase 5: followers ──
+/** Followers use the humanoid placeholder in their class / general tint with their weapon (defId merc:/gen:). */
+export function followerLook(defId: string): Look {
+  const f = gameData().followers;
+  const [prefix, id = ""] = defId.split(":");
+  if (prefix === "gen") {
+    const g = f.generalById.get(id);
+    const scale = g?.rarity === "UR" ? 1.12 : g?.rarity === "SSR" ? 1.06 : 1;
+    return { ...humanoid(scale), tint: g?.tint ?? "#7a5c2e", weapon: g?.weaponModel || undefined };
+  }
+  const c = f.classById.get(id);
+  return { ...humanoid(0.95), tint: c?.tint ?? "#5c6b4a", weapon: c?.weaponModel || undefined };
+}
+
+/** Follower names: a general's historical name, or the mercenary name built from the seed (sent as name). */
+export function followerName(defId: string, serverName: string): string {
+  const loc = getLocale();
+  const f = gameData().followers;
+  const [prefix, id = ""] = defId.split(":");
+  if (prefix === "gen") return f.generalById.get(id)?.name[loc] ?? serverName;
+  const seed = Number(serverName);
+  return Number.isFinite(seed) && serverName !== "" ? mercenaryName(seed, f.recruit.names, loc) : serverName;
+}
+// ── end phase 5: followers ──
 
 function humanoid(scale: number): Look {
   return { model: HUMANOID, height: 2.0 * scale, radius: 0.45 * scale, scale, animated: true };
@@ -106,7 +134,13 @@ function humanoid(scale: number): Look {
 export function displayName(kind: string, defId: string, serverName: string): string {
   const loc = getLocale();
   if (kind === "monster") return gameData().monsters.find((m) => m.id === defId)?.name[loc] ?? serverName;
-  if (kind === "npc") return gameData().npcs.find((n) => n.id === defId)?.name[loc] ?? serverName;
+  if (kind === "npc")
+    return (
+      gameData().npcs.find((n) => n.id === defId)?.name[loc] ??
+      gameData().followers.config.npcs.find((n) => n.id === defId)?.name[loc] ?? // phase 5
+      serverName
+    );
+  if (kind === "follower") return followerName(defId, serverName); // phase 5
   return serverName;
 }
 
@@ -206,7 +240,7 @@ export class EntityView {
     lmat.backFaceCulling = false;
     this.label.material = lmat;
 
-    const wantsBar = s.kind === "monster" || (s.kind === "player" && !isSelf);
+    const wantsBar = s.kind === "monster" || s.kind === "follower" || (s.kind === "player" && !isSelf);
     if (wantsBar) {
       this.barRoot = new TransformNode(`bar_${id}`, scene);
       this.barRoot.parent = this.anchor;
@@ -344,7 +378,9 @@ export class EntityView {
         ? "#ffd2c4"
         : s.kind === "npc"
           ? "#c9f0ff"
-          : "#ffffff";
+          : s.kind === "follower" // phase 5
+            ? "#d8f5c8"
+            : "#ffffff";
     ctx.fillText(text, LABEL_W / 2, 64, LABEL_W - 16);
     this.labelTex.update();
   }

@@ -83,6 +83,8 @@ export interface Roster {
   generals: GeneralRow[];
   barracksCapacity: number;
   summonPoints: number;
+  jade: number;
+  boundJade: number;
   pity: Record<string, PityState>;
 }
 
@@ -211,7 +213,10 @@ export class FollowerStore {
       });
       const generals = await tx.general.findMany({ where: { characterId }, orderBy: { createdAt: "asc" } });
       const pityRows = await tx.gachaPity.findMany({ where: { characterId } });
+      const w = await tx.wallet.findUnique({ where: { characterId } });
       return {
+        jade: Number(w?.jade ?? 0n),
+        boundJade: Number(w?.boundJade ?? 0n),
         mercenaries,
         generals,
         barracksCapacity: acc.barracksCapacity,

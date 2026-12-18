@@ -179,6 +179,9 @@ export interface FollowersMsg {
   barracks: { used: number; capacity: number; max: number; nextExpandCost: number | null };
   slots: { openWorld: number; dungeon: number; maxGenerals: number; inInstance: boolean };
   summonPoints: number;
+  /** Jade balances for the summon window (TODO(phase 7): the Item Mall owns top-ups). */
+  jade: number;
+  boundJade: number;
   /** bannerId → pity counters. */
   pity: Record<string, { sinceSSR: number; sinceUR: number }>;
   mode: FollowerMode;

@@ -3,12 +3,18 @@ import {
   gameData,
   type BotMsg,
   type CampMsg,
+  type FollowerEventMsg,
+  type FollowerGrowthMsg,
+  type FollowerNpcMsg,
+  type FollowersMsg,
   type NpcMsg,
   type ProgressMsg,
   type QuestsMsg,
   type RateEvent,
+  type RecruitCampMsg,
   type SkillFx,
   type SkillsMsg,
+  type SummonResultMsg,
 } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
@@ -16,6 +22,17 @@ import { BotIndicator, BotWindow } from "./bot.ts";
 import { CampModal } from "./camp.ts";
 import { CharacterWindow } from "./character.ts";
 import { DeathOverlay } from "./death.ts";
+// ── phase 5: followers ──
+import {
+  BarracksWindow,
+  DrillWindow,
+  followerToasts,
+  FollowerUiState,
+  growthToast,
+  RecruitWindow,
+  SummonWindow,
+} from "./followers.ts";
+// ── end phase 5: followers ──
 import { Hotbar } from "./hotbar.ts";
 import { Hud } from "./hud.ts";
 import { InventoryWindow } from "./inventory.ts";
@@ -177,8 +194,27 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     (offered) => schools.show(offered),
   );
 
+  // ── phase 5: followers ──
+  const followerState = new FollowerUiState();
+  const followerActions = { send: (type: string, payload: unknown) => room.send(type, payload) };
+  const barracks = new BarracksWindow(followerState, followerActions);
+  const recruit = new RecruitWindow(followerState, followerActions);
+  const drill = new DrillWindow(followerState, followerActions);
+  const summon = new SummonWindow(followerState, followerActions);
+  const followerWindows = [barracks, recruit, drill, summon];
+  // ── end phase 5: followers ──
+
   // Esc closes the most recently opened window first.
-  const windows: GameWindow[] = [skills, character, meridians, questLog, bot, npc, schools];
+  const windows: GameWindow[] = [
+    skills,
+    character,
+    meridians,
+    questLog,
+    bot,
+    npc,
+    schools,
+    ...followerWindows,
+  ];
   const stack: (GameWindow | InventoryWindow)[] = [];
   const track = (w: GameWindow | InventoryWindow, open: boolean) => {
     const i = stack.indexOf(w);
@@ -203,6 +239,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.meridians", "menu.meridiansHint", meridians),
     menuButton("menu.quests", "menu.questsHint", questLog),
     menuButton("menu.bot", "menu.botHint", bot),
+    menuButton("menu.followers", "menu.followersHint", barracks), // phase 5
+    menuButton("menu.summon", "menu.summonHint", summon), // phase 5
   );
   const instanceBar = options.instance
     ? h(
@@ -251,6 +289,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       hud.setSilver(m.silver);
       inventory.setInventory(m);
       store.set("inventory", m);
+      followerState.inventory = m; // phase 5: bag counts for tokens, souls, tickets
+      followerState.changed();
     }),
     room.onMessage("loot", (m: LootMsg) => {
       for (const spec of lootToasts(m, (id) => gameData().itemById.get(id), loc())) toasts.push(spec);
@@ -316,6 +356,44 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       else if (prev && m.campTier > prev.campTier)
         toasts.push({ kind: "level", key: "camp.upgraded", vars: { n: m.campTier + 1 }, rare: true });
     }),
+    // ── phase 5: followers ──
+    room.onMessage("followers", (m: FollowersMsg) => {
+      if (!m || !Array.isArray(m.mercenaries)) return;
+      followerState.roster = m;
+      followerState.changed();
+    }),
+    room.onMessage("recruitCamp", (m: RecruitCampMsg) => {
+      if (!m || !Array.isArray(m.applicants)) return;
+      followerState.camp = m;
+      followerState.changed();
+    }),
+    room.onMessage("summonResult", (m: SummonResultMsg) => {
+      if (!m || !Array.isArray(m.results)) return;
+      followerState.lastSummon = m;
+      followerState.changed();
+      const best = m.results.filter((x) => x.rarity === "SSR" || x.rarity === "UR");
+      for (const x of best)
+        toasts.push({
+          kind: "level",
+          key: "fol.toast.summoned",
+          vars: {
+            rarity: x.rarity,
+            name: gameData().followers.generalById.get(x.generalId)?.name[loc()] ?? "",
+          },
+          rare: true,
+        });
+    }),
+    room.onMessage("followerGrowth", (m: FollowerGrowthMsg) => {
+      if (m && typeof m.level === "number") toasts.push(growthToast(m, followerState.roster, loc()));
+    }),
+    room.onMessage("followerEvent", (m: FollowerEventMsg) => {
+      if (m && typeof m.kind === "string") for (const spec of followerToasts(m, loc())) toasts.push(spec);
+    }),
+    room.onMessage("followerNpc", (m: FollowerNpcMsg) => {
+      if (m?.role === "recruiter") recruit.show(m.npcId);
+      else if (m?.role === "drill_master") drill.show(m.npcId);
+    }),
+    // ── end phase 5: followers ──
     room.onMessage("fx", (list: SkillFx[]) => {
       if (!Array.isArray(list)) return;
       const selfId = store.me?.id;
@@ -363,6 +441,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     m: meridians,
     l: questLog,
     b: bot,
+    f: barracks, // phase 5
+    g: summon, // phase 5
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -405,11 +485,15 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   return {
     store,
     get npcOpen() {
+      if (recruit.isOpen && recruit.npcId) return recruit.npcId; // phase 5
+      if (drill.isOpen && drill.npcId) return drill.npcId; // phase 5
       return npc.isOpen ? npc.npcId : null;
     },
     closeNpc() {
       npc.close();
       schools.close();
+      recruit.close(); // phase 5
+      drill.close(); // phase 5
     },
     error(code: string) {
       toasts.error(gameErrorKey(code));
@@ -436,6 +520,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       camp.dispose();
       tracker.dispose();
       npc.dispose();
+      for (const w of followerWindows) w.dispose(); // phase 5
       gui.remove();
     },
   };
