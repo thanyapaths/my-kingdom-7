@@ -44,7 +44,9 @@ export function createGameServer(worldDeps: WorldDeps): Server {
   });
   for (const map of gameData().maps) {
     // TODO(phase 8): automatic channels ("ฉางอาน-1", "-2") once a zone passes zoneSoftCap, via Redis presence/driver.
-    server.define(`zone:${map.id}`, WorldRoom, { zoneId: map.id });
+    const handler = server.define(`zone:${map.id}`, WorldRoom, { zoneId: map.id });
+    // Instances (graduation battle): one room per character. The room also refuses any other character.
+    if (map.kind === "instance") handler.filterBy(["characterId"]);
   }
   return server;
 }

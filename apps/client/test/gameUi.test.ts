@@ -223,7 +223,19 @@ describe("mountGameUi (jsdom)", () => {
     document.body.append(root);
     const { room, handlers, sent, emit } = fakeRoom();
     const ui = mountGameUiOn(root, room);
-    expect([...handlers.keys()].sort()).toEqual(["error", "gain", "inventory", "loot", "me", "rateEvents"]);
+    expect([...handlers.keys()].sort()).toEqual([
+      "error",
+      "fx",
+      "gain",
+      "inventory",
+      "loot",
+      "me",
+      "npc",
+      "progress",
+      "quests",
+      "rateEvents",
+      "skills",
+    ]);
 
     emit("me", {
       id: "p1",

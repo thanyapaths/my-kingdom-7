@@ -1,0 +1,451 @@
+import { gameData, type NpcMsg, type NpcOption } from "@mk7/shared";
+import { getLocale, t } from "../../i18n.ts";
+import { h } from "../dom.ts";
+import { formatNumber, toGrade } from "./logic.ts";
+import {
+  buyTotal,
+  clampQty,
+  npcOptionViews,
+  questDef,
+  schoolDef,
+  sellableItems,
+  skillDef,
+  skillName,
+  type NpcOptionView,
+} from "./progression.ts";
+import { skillFacts } from "./skills.ts";
+import { rewardList } from "./quests.ts";
+import { confirmButton, GameWindow, type UiStore } from "./store.ts";
+
+export interface NpcActions {
+  accept(questId: string): void;
+  turnIn(questId: string): void;
+  buy(npcId: string, itemId: string, qty: number): void;
+  sell(itemId: string, qty: number): void;
+  joinSchool(schoolId: string): void;
+  advanceTier(): void;
+  trySchoolSkill(schoolId: string): void;
+  startGraduation(): void;
+  requestInventory(): void;
+}
+
+type Tab = "talk" | "buy" | "sell";
+
+/** NPC dialog opened by an "npc" reply: quests, school actions, trial ground and the shop. */
+export class NpcDialog extends GameWindow {
+  private msg: NpcMsg | null = null;
+  private tab: Tab = "talk";
+  private qty = new Map<string, number>();
+  private readonly unsubs: (() => void)[];
+
+  constructor(
+    private readonly store: UiStore,
+    private readonly actions: NpcActions,
+    private readonly openSchools: (offered: string) => void,
+  ) {
+    super("npc", "npc.title", "gui-npc");
+    this.unsubs = [
+      store.subscribe(["quests", "inventory", "progress"], () => this.render()),
+      store.onMeChange(
+        (me) => String(me?.level),
+        () => this.render(),
+      ),
+    ];
+  }
+
+  get npcId() {
+    return this.msg?.npcId ?? null;
+  }
+
+  show(msg: NpcMsg) {
+    const same = this.msg?.npcId === msg.npcId;
+    this.msg = msg;
+    if (!same) {
+      this.tab = "talk";
+      this.qty.clear();
+    }
+    if (this.isOpen) this.render();
+    else this.open();
+  }
+
+  protected override onOpen() {
+    this.actions.requestInventory();
+  }
+
+  protected override titleText() {
+    const id = this.msg?.npcId;
+    const def = id ? gameData().npcs.find((n) => n.id === id) : undefined;
+    return def ? def.name[getLocale()] : t("npc.title");
+  }
+
+  protected renderBody(): Node[] {
+    const msg = this.msg;
+    if (!msg) return [];
+    const loc = getLocale();
+    const def = gameData().npcs.find((n) => n.id === msg.npcId);
+    const views = npcOptionViews(
+      msg,
+      {
+        quests: this.store.quests,
+        level: this.store.level,
+        silver: this.store.silver,
+        school: this.store.progress?.school ?? null,
+      },
+      loc,
+    );
+    const shop = views.find((v) => v.option.kind === "shop");
+    const out: Node[] = [h("p", { class: "gui-npc-greet" }, t(`npc.greet.${def?.role ?? "instructor"}`))];
+    if (shop) {
+      const tabs: [Tab, string][] = [
+        ["talk", t("npc.tabTalk")],
+        ["buy", t("npc.tabBuy")],
+        ["sell", t("npc.tabSell")],
+      ];
+      out.push(
+        h(
+          "div",
+          { class: "gui-seg", role: "tablist" },
+          ...tabs.map(([id, label]) =>
+            h(
+              "button",
+              {
+                type: "button",
+                role: "tab",
+                class: `small${this.tab === id ? " active" : ""}`,
+                "aria-selected": this.tab === id ? "true" : "false",
+                "data-key": `tab:${id}`,
+                onclick: () => {
+                  this.tab = id;
+                  this.render();
+                },
+              },
+              label,
+            ),
+          ),
+        ),
+      );
+    }
+    if (shop && this.tab === "buy" && shop.option.kind === "shop")
+      out.push(this.buyPanel(msg.npcId, shop.option.items));
+    else if (shop && this.tab === "sell") out.push(this.sellPanel());
+    else {
+      const talk = views.filter((v) => v.option.kind !== "shop");
+      if (talk.length === 0) out.push(h("p", { class: "gui-muted" }, t("npc.nothing")));
+      for (const v of talk) out.push(this.optionBlock(v));
+    }
+    return out;
+  }
+
+  private optionBlock(v: NpcOptionView): Node {
+    const loc = getLocale();
+    const o = v.option;
+    const blocked = v.blocked ? h("p", { class: "gui-req bad" }, t(v.blocked)) : null;
+    switch (o.kind) {
+      case "accept":
+      case "turnIn": {
+        const q = questDef(o.questId);
+        return h(
+          "section",
+          { class: `gui-npc-opt opt-${o.kind}` },
+          h("h3", {}, q?.name[loc] ?? o.questId),
+          q ? h("p", {}, q.desc[loc]) : null,
+          q ? h("h4", {}, t("quest.rewards")) : null,
+          q ? rewardList(q) : null,
+          blocked,
+          h(
+            "button",
+            {
+              type: "button",
+              class: o.kind === "turnIn" ? "gui-primary" : "",
+              "data-key": v.id,
+              disabled: !!v.blocked,
+              onclick: () =>
+                o.kind === "accept" ? this.actions.accept(o.questId) : this.actions.turnIn(o.questId),
+            },
+            t(o.kind === "accept" ? "npc.acceptBtn" : "npc.turnInBtn"),
+          ),
+        );
+      }
+      case "joinSchool": {
+        const s = schoolDef(o.schoolId);
+        return h(
+          "section",
+          { class: "gui-npc-opt opt-school" },
+          h("h3", {}, t(v.key, v.vars)),
+          s ? h("p", {}, s.role[loc]) : null,
+          blocked,
+          h(
+            "button",
+            {
+              type: "button",
+              "data-key": v.id,
+              disabled: !!v.blocked,
+              onclick: () => this.openSchools(o.schoolId),
+            },
+            t("npc.compareSchools"),
+          ),
+        );
+      }
+      case "advanceTier":
+        return h(
+          "section",
+          { class: "gui-npc-opt opt-tier" },
+          h("h3", {}, t(v.key, v.vars)),
+          h(
+            "p",
+            { class: "gui-muted" },
+            t("npc.tierReq", { level: o.levelReq, fee: formatNumber(o.fee, loc) }),
+          ),
+          blocked,
+          confirmButton(
+            {
+              key: v.id,
+              label: t("npc.advanceBtn"),
+              confirmLabel: t("npc.advanceConfirm", { fee: formatNumber(o.fee, loc) }),
+              disabled: !!v.blocked,
+            },
+            () => this.actions.advanceTier(),
+          ),
+        );
+      case "trySchoolSkill": {
+        const sk = skillDef(o.skillId);
+        return h(
+          "section",
+          { class: "gui-npc-opt opt-trial" },
+          h("h3", {}, t(v.key, v.vars)),
+          sk ? h("p", { class: "gui-muted" }, skillFacts(sk, 1)) : null,
+          h("p", { class: "gui-hint" }, t("npc.tryHint")),
+          h(
+            "button",
+            { type: "button", "data-key": v.id, onclick: () => this.actions.trySchoolSkill(o.schoolId) },
+            t("npc.tryBtn"),
+          ),
+        );
+      }
+      case "startGraduation":
+        return h(
+          "section",
+          { class: "gui-npc-opt opt-grad" },
+          h("h3", {}, t(v.key)),
+          h("p", {}, t("npc.graduationDesc")),
+          confirmButton(
+            { key: v.id, label: t("npc.graduationBtn"), confirmLabel: t("npc.graduationConfirm") },
+            () => this.actions.startGraduation(),
+          ),
+        );
+      default:
+        return h("span");
+    }
+  }
+
+  private qtyInput(key: string, max: number, onChange: () => void) {
+    const input = h("input", {
+      type: "number",
+      min: 1,
+      max,
+      step: 1,
+      value: this.qty.get(key) ?? 1,
+      class: "gui-qty-input",
+      "data-key": `qty:${key}`,
+      "aria-label": t("npc.qty"),
+    }) as HTMLInputElement;
+    input.addEventListener("input", () => {
+      this.qty.set(key, clampQty(input.value, max));
+      onChange();
+    });
+    input.addEventListener("change", () => {
+      input.value = String(clampQty(input.value, max));
+    });
+    return input;
+  }
+
+  private buyPanel(npcId: string, items: { itemId: string; price: number }[]) {
+    const loc = getLocale();
+    const silver = this.store.silver;
+    const level = this.store.level;
+    const rows = items.map(({ itemId, price }) => {
+      const d = gameData().itemById.get(itemId);
+      const key = `buy:${itemId}`;
+      const total = h("span", { class: "gui-total" });
+      const btn = h(
+        "button",
+        { type: "button", class: "small", "data-key": key },
+        t("npc.buyBtn"),
+      ) as HTMLButtonElement;
+      const update = () => {
+        const qty = this.qty.get(key) ?? 1;
+        const r = buyTotal(price, qty, silver);
+        total.textContent = t("npc.total", { n: formatNumber(r.total, loc) });
+        total.classList.toggle("bad", !r.affordable);
+        btn.disabled = !r.affordable;
+      };
+      btn.addEventListener("click", () => this.actions.buy(npcId, itemId, this.qty.get(key) ?? 1));
+      const input = this.qtyInput(key, d?.stackable ? Math.min(99, d.maxStack ?? 99) : 1, update);
+      update();
+      return h(
+        "li",
+        { class: `grade-${toGrade(d?.grade)}` },
+        h("span", { class: "gui-item-name" }, d?.name[loc] ?? itemId),
+        d && level < d.levelReq
+          ? h("span", { class: "gui-req bad" }, t("tip.levelReq", { level: d.levelReq }))
+          : null,
+        h("span", { class: "gui-price" }, t("npc.price", { n: formatNumber(price, loc) })),
+        input,
+        total,
+        btn,
+      );
+    });
+    return h(
+      "section",
+      { class: "gui-shop" },
+      h(
+        "div",
+        { class: "gui-bag-head" },
+        h("h3", {}, t("npc.tabBuy")),
+        h(
+          "span",
+          { class: "gui-silver" },
+          t("hud.silver", { n: silver === null ? "–" : formatNumber(silver, loc) }),
+        ),
+      ),
+      h("ul", { class: "gui-shop-list" }, ...rows),
+    );
+  }
+
+  private sellPanel() {
+    const loc = getLocale();
+    const inv = this.store.inventory;
+    if (!inv) return h("p", { class: "gui-muted" }, t("inv.loading"));
+    const list = sellableItems(inv.items);
+    const rows = list.map(({ item, def }) => {
+      const key = `sell:${item.id}`;
+      const total = h("span", { class: "gui-total" });
+      const update = () =>
+        (total.textContent = t("npc.total", {
+          n: formatNumber(def.sellPrice * (this.qty.get(key) ?? 1), loc),
+        }));
+      const input = this.qtyInput(key, item.qty, update);
+      update();
+      return h(
+        "li",
+        { class: `grade-${toGrade(item.grade || def.grade)}` },
+        h("span", { class: "gui-item-name" }, def.name[loc] + (item.enhance > 0 ? ` +${item.enhance}` : "")),
+        h("span", { class: "gui-muted" }, `×${item.qty}`),
+        h("span", { class: "gui-price" }, t("npc.price", { n: formatNumber(def.sellPrice, loc) })),
+        item.qty > 1 ? input : null,
+        total,
+        h(
+          "button",
+          {
+            type: "button",
+            class: "small",
+            "data-key": key,
+            onclick: () => this.actions.sell(item.id, Math.min(item.qty, this.qty.get(key) ?? 1)),
+          },
+          t("npc.sellBtn"),
+        ),
+      );
+    });
+    return h(
+      "section",
+      { class: "gui-shop" },
+      h(
+        "div",
+        { class: "gui-bag-head" },
+        h("h3", {}, t("npc.tabSell")),
+        h("span", { class: "gui-silver" }, t("hud.silver", { n: formatNumber(inv.silver, loc) })),
+      ),
+      rows.length
+        ? h("ul", { class: "gui-shop-list" }, ...rows)
+        : h("p", { class: "gui-muted" }, t("npc.nothingToSell")),
+    );
+  }
+
+  dispose() {
+    for (const off of this.unsubs) off();
+    this.el.remove();
+  }
+}
+
+/**
+ * Join-school screen: the six schools side by side (role, suggested stats, starter weapon and the three basic
+ * skills). Only the school whose master you are talking to can be joined here; joining is two-click.
+ */
+export class SchoolChooser extends GameWindow {
+  private offered: string | null = null;
+  private focusSchool: string | null = null;
+
+  constructor(
+    private readonly store: UiStore,
+    private readonly join: (schoolId: string) => void,
+  ) {
+    super("schools", "school.title", "gui-schools");
+  }
+
+  show(offered: string) {
+    this.offered = offered;
+    this.focusSchool = offered;
+    if (this.isOpen) this.render();
+    else this.open();
+  }
+
+  protected renderBody(): Node[] {
+    const loc = getLocale();
+    const tiers = gameData().schoolTiers;
+    const mine = this.store.progress?.school ?? null;
+    const former = new Set(this.store.progress?.formerSchools ?? []);
+    const cards = gameData().schools.map((s) => {
+      const weapon = gameData().itemById.get(s.starterWeapon);
+      const offered = s.id === this.offered;
+      return h(
+        "article",
+        {
+          class: `gui-school-card${offered ? " offered" : ""}${this.focusSchool === s.id ? " active" : ""}`,
+        },
+        h("h3", {}, s.name[loc]),
+        h("p", { class: "gui-school-role" }, s.role[loc]),
+        h(
+          "p",
+          { class: "gui-muted" },
+          t("school.stats", { list: s.statHint.map((k) => t(`base.${k}`)).join(" / ") }),
+        ),
+        h("h4", {}, t("school.starterKit")),
+        h(
+          "ul",
+          { class: "gui-kit" },
+          h("li", { class: `grade-${toGrade(weapon?.grade)}` }, weapon?.name[loc] ?? s.starterWeapon),
+          ...s.basicSkills.map((id) => {
+            const d = skillDef(id);
+            return h("li", { title: d ? skillFacts(d, 1) : "" }, skillName(id, loc));
+          }),
+        ),
+        former.has(s.id) ? h("p", { class: "gui-hint" }, t("school.former")) : null,
+        offered && !mine
+          ? confirmButton(
+              {
+                class: "gui-primary",
+                key: `join:${s.id}`,
+                label: t("school.join", { name: s.name[loc] }),
+                confirmLabel: t("school.joinConfirm"),
+              },
+              () => {
+                this.join(s.id);
+                this.close();
+              },
+            )
+          : h("p", { class: "gui-hint" }, offered ? t("npc.blockedHasSchool") : t("school.talkToMaster")),
+      );
+    });
+    return [
+      h(
+        "p",
+        { class: "gui-hint" },
+        t("school.intro", { rank: tiers.rankOnJoin, resets: tiers.freeStatResetsOnJoin }),
+      ),
+      h("div", { class: "gui-school-grid" }, ...cards),
+    ];
+  }
+}
+
+/** Option kinds the dialog can show (exported for tests). */
+export type { NpcOption };

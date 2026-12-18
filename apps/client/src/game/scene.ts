@@ -10,6 +10,7 @@ import "@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent.js";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder.js";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial.js";
 import type { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh.js";
+import type { AssetContainer } from "@babylonjs/core/assetContainer.js";
 import { MeshoptCompression } from "@babylonjs/core/Meshes/Compression/meshoptCompression.js";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
 import "@babylonjs/loaders/glTF/2.0/index.js";
@@ -30,6 +31,7 @@ export class GameScene {
   /** Character / monster / weapon .glb files, each loaded once and instantiated per entity. */
   readonly models: ModelLibrary;
   private zoneMeshes: AbstractMesh[] = [];
+  private zoneContainer: AssetContainer | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.engine = new Engine(canvas, true, { stencil: true, preserveDrawingBuffer: false }, true);
@@ -68,11 +70,22 @@ export class GameScene {
 
   private onResize = () => this.engine.resize();
 
+  /** Removes the current zone's meshes (zone change); entity models stay cached in `models`. */
+  unloadZone() {
+    for (const m of this.zoneMeshes) this.shadows.removeShadowCaster(m, false);
+    if (this.zoneContainer) this.zoneContainer.dispose();
+    else for (const m of this.zoneMeshes) m.dispose(false, true);
+    this.zoneContainer = null;
+    this.zoneMeshes = [];
+  }
+
   /** Loads a zone .glb produced by the map pipeline. Falls back to a flat ground if it is missing. */
   async loadZone(url: string) {
+    this.unloadZone();
     try {
       const container = await LoadAssetContainerAsync(url, this.scene);
       container.addAllToScene();
+      this.zoneContainer = container;
       this.zoneMeshes = container.meshes;
       for (const m of container.meshes) {
         m.receiveShadows = true;

@@ -143,6 +143,50 @@ describe("eight paths (GAME_SPEC 4.5)", () => {
     expect(pathModifier(cfg, c("garuda", 1, "naga"), c("naga"), 12)).toBeCloseTo(1.15 * 1.25);
     expect(pathModifier(cfg, c(null), null, 12)).toBe(1);
   });
+  it("rivalries need a defender with a path (monsters have none); style bonuses still apply", () => {
+    expect(pathModifier(cfg, c("garuda"), null, 12)).toBe(1);
+    expect(pathModifier(cfg, c("garuda"), c("mahoraga"), 12)).toBeCloseTo(1.15);
+    expect(pathModifier(cfg, c("asura", 0), null, 12)).toBeCloseTo(1.3);
+  });
+});
+
+describe("skill damage by level (GAME_SPEC 4.4 / 4.6)", () => {
+  const data = gameData();
+  const noCrit = fixed(0.5, 0.99);
+  const hit = (skillId: string, level: number, pathMod = 1) => {
+    const def = data.skillById.get(skillId)!;
+    return computeDamage(
+      {
+        ...base,
+        attack: 200,
+        defense: 40,
+        skillMultiplier: def.damage!.multiplierByLevel[level - 1]!,
+        ignoreDef: def.ignoreDefPercent ?? 0,
+        pathModifier: pathMod,
+        critChancePercent: 0,
+      },
+      noCrit,
+    ).damage;
+  };
+  it("uses multiplierByLevel[level − 1] and grows with the level", () => {
+    expect(hit("recruit_basic_slash", 1)).toBe(Math.round(200 * 1.2 - 20));
+    expect(hit("recruit_basic_slash", 10)).toBe(Math.round(200 * 1.65 - 20));
+    for (let l = 2; l <= 10; l++)
+      expect(hit("naga_wave_palm", l)).toBeGreaterThan(hit("naga_wave_palm", l - 1));
+  });
+  it("armour piercing skills ignore part of DEF; path modifiers scale the result", () => {
+    // Golden Wing ignores 30% DEF: mitigation 40 × 0.7 × 0.5 = 14.
+    expect(hit("garuda_golden_wing", 1)).toBe(Math.round(200 * 1.6 - 14));
+    const who = (mainPath: string) => ({ mainPath, subPath: null, hpFraction: 1 });
+    const rival = pathModifier(data.paths, who("garuda"), who("naga"), 12);
+    expect(hit("garuda_golden_wing", 1, rival)).toBe(Math.round((200 * 1.6 - 14) * 1.25));
+  });
+  it("every enlightened skill has exactly one extra effect, and damage tables have 10 levels", () => {
+    for (const s of data.skills) {
+      if (s.damage) expect(s.damage.multiplierByLevel).toHaveLength(10);
+      if (s.learn !== "secret") expect(s.enlightenedEffect).toBeDefined();
+    }
+  });
 });
 
 describe("drops (GAME_SPEC 3.8)", () => {

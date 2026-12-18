@@ -1,6 +1,7 @@
 export * from "./schemas/data.ts";
 export * from "./schemas/api.ts";
 export * from "./schemas/messages.ts";
+export type * from "./schemas/serverMessages.ts";
 export * from "./schemas/game.ts";
 export * from "./formulas/exp.ts";
 export * from "./formulas/rates.ts";

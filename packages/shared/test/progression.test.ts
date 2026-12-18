@@ -6,6 +6,7 @@ import {
   meridianBonuses,
   meridianPointCost,
   qiFromKill,
+  rollEnlightenment,
   serverDay,
   skillQiCost,
 } from "../formulas/progression.ts";
@@ -24,6 +25,17 @@ describe("qi and skills (GAME_SPEC 4.4)", () => {
     expect(skillQiCost(def, 0)).toBe(def.qiCostByLevel[0]);
     expect(skillQiCost(def, 9)).toBe(def.qiCostByLevel[9]);
     expect(skillQiCost(def, 10)).toBeNull();
+  });
+  it("rollEnlightenment is deterministic for a seed and matches the chance over many rolls", () => {
+    const cfg = gameData().config.progress;
+    expect(rollEnlightenment(5, cfg, seededRng(9))).toBe(rollEnlightenment(5, cfg, seededRng(9)));
+    expect(rollEnlightenment(5, cfg, () => 0.054)).toBe(true); // 5% + 5 × 0.1% = 5.5%
+    expect(rollEnlightenment(5, cfg, () => 0.056)).toBe(false);
+    const rng = seededRng(3);
+    let n = 0;
+    for (let i = 0; i < 20_000; i++) if (rollEnlightenment(100, cfg, rng)) n++;
+    expect(n / 20_000).toBeGreaterThan(0.14);
+    expect(n / 20_000).toBeLessThan(0.16);
   });
   it("enlightenment 5% + SPI, capped", () => {
     expect(enlightenmentChance(0, 0.05, 0.001, 0.25)).toBeCloseTo(0.05);

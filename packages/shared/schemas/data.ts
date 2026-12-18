@@ -107,6 +107,17 @@ export const GameConfigFile = z.object({
     enlightenmentPerSpi: z.number(),
     enlightenmentMaxChance: z.number(),
   }),
+  /** Phase 3 skill/NPC tuning (GAME_SPEC 4.3–4.5). */
+  skills: z.object({
+    /** How long a school's signature skill can be tried on the trial ground (tutorial lesson 9). */
+    trialDurationMs: z.number().int().positive(),
+    /** aoe_cone skills hit within ± this angle of the caster's facing. */
+    coneHalfAngleDeg: z.number().positive().max(180),
+    /** Max distance (m) to talk to, buy from or join at an NPC. */
+    npcTalkRange: z.number().positive(),
+    /** Recent casts remembered per player for combo detection. */
+    comboHistory: z.number().int().min(2),
+  }),
 });
 export type GameConfigFile = z.infer<typeof GameConfigFile>;
 

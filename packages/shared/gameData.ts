@@ -145,7 +145,23 @@ function validateReferences(d: GameData) {
   }
   for (const [id, shop] of Object.entries(d.shops))
     for (const it of shop.items) need(d.itemById.has(it.itemId), `shop ${id}: unknown item ${it.itemId}`);
+  for (const t of d.schoolTiers.tiers)
+    if (t.trialQuestId)
+      need(
+        d.quests.some((q) => q.id === t.trialQuestId),
+        `school tier ${t.tier}: unknown trial quest ${t.trialQuestId}`,
+      );
   for (const q of d.quests) {
+    if (q.giver && q.giver !== "school_master")
+      need(
+        d.npcs.some((n) => n.id === q.giver),
+        `quest ${q.id}: unknown giver ${q.giver}`,
+      );
+    if (q.instanceZoneId)
+      need(
+        d.maps.some((m) => m.id === q.instanceZoneId && m.kind === "instance"),
+        `quest ${q.id}: unknown instance ${q.instanceZoneId}`,
+      );
     if (q.requires)
       need(
         d.quests.some((x) => x.id === q.requires),
@@ -163,6 +179,12 @@ function validateReferences(d: GameData) {
     for (const it of [...(q.rewards.items ?? []), ...(q.onAccept?.items ?? [])])
       need(d.itemById.has(it.itemId), `quest ${q.id}: unknown reward item ${it.itemId}`);
   }
+  for (const [id, shop] of Object.entries(d.shops))
+    if (shop.unlockQuestId)
+      need(
+        d.quests.some((q) => q.id === shop.unlockQuestId),
+        `shop ${id}: unknown unlock quest`,
+      );
   for (const c of d.combos)
     for (const s of c.sequence) need(d.skillById.has(s), `combo ${c.id}: unknown skill ${s}`);
   for (const s of d.paths.synergies)

@@ -6,12 +6,39 @@ import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder.js";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial.js";
 import { Color3 } from "@babylonjs/core/Maths/math.color.js";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
+import type { SkillDef, SkillFx } from "@mk7/shared";
 import { t } from "../i18n.ts";
 
-/** Server "fx" message entries (apps/game-server/src/rooms/WorldRoom.ts). */
+/** Server "fx" message entries (apps/game-server/src/rooms/WorldRoom.ts; phase 3 adds SkillFx). */
 export type FxEvent =
   | { t: "hit"; src: string; dst: string; dmg: number; crit: boolean; miss: boolean; x: number; z: number }
-  | { t: "death"; id: string; x: number; z: number };
+  | { t: "death"; id: string; x: number; z: number }
+  | SkillFx;
+
+/** Colour of a skill's ground effect by what it targets (heals and buffs read as friendly). */
+export function skillColor(def: Pick<SkillDef, "target" | "heal" | "damage"> | undefined): string {
+  if (!def) return "#f3e6c8";
+  if (def.heal) return "#5fd07a";
+  switch (def.target) {
+    case "enemy":
+      return "#ff6a3d";
+    case "self":
+      return def.damage ? "#ffb347" : "#ffe08a";
+    case "aoe_self":
+      return "#6cc3ff";
+    case "aoe_target":
+      return "#b67ee0";
+    case "aoe_cone":
+      return "#4fd1c5";
+  }
+}
+
+/** Debuffs (negative for the holder) are shown in red, buffs in blue. */
+export function isDebuff(stat: string, value: number): boolean {
+  if (stat === "slow" || stat === "stun" || stat === "bleed") return true;
+  if (stat === "damageTaken") return value > 0;
+  return value < 0;
+}
 
 interface Floater {
   el: HTMLElement;
@@ -113,6 +140,8 @@ export class WorldMarkers {
   private burstMat: StandardMaterial;
   private clickMat: StandardMaterial;
   private mats: StandardMaterial[] = [];
+  private colorMats = new Map<string, StandardMaterial>();
+  private placeRing: Mesh;
 
   constructor(private scene: Scene) {
     const mk = (name: string, hex: string, alpha: number) => {
@@ -134,6 +163,41 @@ export class WorldMarkers {
     }
     this.burstMat = mk("burstMat", "#f3e6c8", 0.7);
     this.clickMat = mk("clickMat", "#ffe08a", 0.8);
+    // Ground-targeted skill placement preview (diameter 2 → scaled to the skill radius).
+    this.placeRing = CreateTorus("placeRing", { diameter: 2, thickness: 0.06, tessellation: 48 }, scene);
+    this.placeRing.material = mk("placeRingMat", "#b67ee0", 0.85);
+    this.placeRing.isPickable = false;
+    this.placeRing.setEnabled(false);
+    this.mk = mk;
+  }
+  private mk: (name: string, hex: string, alpha: number) => StandardMaterial;
+
+  /** Preview ring for an area skill waiting for a ground click (null hides it). */
+  setPlacement(pos: { x: number; z: number } | null, radius = 1) {
+    if (!pos) return this.placeRing.setEnabled(false);
+    this.placeRing.setEnabled(true);
+    this.placeRing.position.set(pos.x, 0.07, pos.z);
+    this.placeRing.scaling.setAll(Math.max(0.3, radius));
+  }
+
+  /**
+   * A skill went off: a coloured disc that grows to `radius` (area skills) or a quick flash ring (single
+   * target / self).
+   */
+  skill(x: number, z: number, now: number, color: string, radius: number | undefined) {
+    let mat = this.colorMats.get(color);
+    if (!mat) {
+      mat = this.mk(`skillMat_${color}`, color, 0.9);
+      this.colorMats.set(color, mat);
+    }
+    // A soft disc plus a crisp expanding edge so the area reads on bright ground.
+    if (radius && radius > 0) {
+      this.burst(x, z, now, mat, 700, radius * 0.3, 2.3);
+      this.burst(x, z, now, mat, 700, radius * 0.3, 2.3, true);
+    } else {
+      this.burst(x, z, now, mat, 500, 0.5, 2.2);
+      this.burst(x, z, now, mat, 500, 0.4, 2.2, true);
+    }
   }
 
   setTarget(pos: Vector3 | null, radius = 0.8) {
@@ -169,9 +233,16 @@ export class WorldMarkers {
     life: number,
     r: number,
     grow: number,
+    ring = false,
   ) {
-    const mesh = CreateDisc("burst", { radius: r, tessellation: 24 }, this.scene);
-    mesh.rotation.x = Math.PI / 2;
+    const mesh = ring
+      ? CreateTorus(
+          "burstRing",
+          { diameter: 2 * r, thickness: 0.1 / (1 + grow), tessellation: 40 },
+          this.scene,
+        )
+      : CreateDisc("burst", { radius: r, tessellation: 24 }, this.scene);
+    if (!ring) mesh.rotation.x = Math.PI / 2;
     mesh.position.set(x, 0.06, z);
     mesh.isPickable = false;
     // Each burst fades on its own, so it gets its own material clone.
@@ -204,6 +275,7 @@ export class WorldMarkers {
     this.bursts = [];
     this.targetRing.dispose();
     this.hoverRing.dispose();
+    this.placeRing.dispose();
     for (const m of this.mats) m.dispose();
   }
 }

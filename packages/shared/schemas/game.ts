@@ -327,6 +327,8 @@ export const QuestDef = z.object({
   chain: z.string(),
   levelReq: z.number().int(),
   requires: z.string().optional(),
+  /** NPC that offers and receives the quest; "school_master" = the master of the character's own school. */
+  giver: z.string().optional(),
   name: LocalizedText,
   desc: LocalizedText,
   note: z.string().optional(),
@@ -334,6 +336,8 @@ export const QuestDef = z.object({
   objectives: z.array(QuestObjective).min(1),
   rewards: QuestReward,
   unlocks: z.string().optional(),
+  /** Solo instance the quest takes place in (startGraduation moves the character there). */
+  instanceZoneId: z.string().optional(),
 });
 export type QuestDef = z.infer<typeof QuestDef>;
 export const QuestsFile = z.array(QuestDef);

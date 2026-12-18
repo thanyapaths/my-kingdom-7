@@ -63,5 +63,11 @@
     "enlightenmentBaseChance": 0.05,
     "enlightenmentPerSpi": 0.001,
     "enlightenmentMaxChance": 0.25
+  },
+  "skills": {
+    "trialDurationMs": 120000,
+    "coneHalfAngleDeg": 30,
+    "npcTalkRange": 4,
+    "comboHistory": 4
   }
 }

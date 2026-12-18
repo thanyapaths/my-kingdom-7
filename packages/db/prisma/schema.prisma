@@ -1,4 +1,5 @@
-// GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items.
+// GAME_SPEC 10. Tables are added phase by phase: 0–1 accounts/auth/characters, 2 wallet/ledger/items,
+// 3 skills/meridians/quests.
 
 generator client {
   provider     = "prisma-client"
@@ -91,6 +92,15 @@ model Character {
   mp               Int?
   /// GAME_SPEC 3.8 ตัวกรองดรอป, validated by DropFilter in @mk7/shared.
   dropFilter       Json      @default("{\"convertGrades\":[]}")
+  /// Stat resets that cost nothing (one is granted when joining a school, GAME_SPEC 4.3.2).
+  freeStatResets   Int       @default(0)
+  /// GAME_SPEC 4.5 ท่วงท่า: balanced | offense | defense | void.
+  stance           String    @default("balanced")
+  /// Skill ids on the hotbar (null = empty slot).
+  hotbar           Json      @default("[]")
+  /// Schools left with a resignation letter: [{ schoolId, tier }]. Their skills stay locked until the character
+  /// returns, and returning restores the tier reached there.
+  formerSchools    Json      @default("[]")
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -99,6 +109,9 @@ model Character {
   items          ItemInstance[]
   currencyLedger CurrencyLedger[]
   itemLedger     ItemLedger[]
+  skills         Skill[]
+  meridians      Meridian[]
+  quests         QuestProgress[]
 
   @@unique([serverId, name])
   @@index([accountId, serverId])
@@ -198,4 +211,51 @@ model ItemLedger {
   character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 
   @@index([characterId, createdAt])
+}
+
+/// A learned skill (GAME_SPEC 4.4). Level 1–10; `enlightened` = ตรัสรู้ version rolled when it was studied.
+model Skill {
+  characterId String   @db.Uuid
+  skillDefId  String
+  level       Int      @default(1)
+  enlightened Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, skillDefId])
+}
+
+/// Points opened on one of the 12 meridians (0–5).
+model Meridian {
+  characterId  String   @db.Uuid
+  meridianId   String
+  pointsOpened Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, meridianId])
+}
+
+enum QuestStatus {
+  active
+  completed
+}
+
+/// One quest per character. `progress` = { counts: number[] (per objective), seen?: string[] }.
+model QuestProgress {
+  characterId String      @db.Uuid
+  questId     String
+  status      QuestStatus @default(active)
+  progress    Json
+  acceptedAt  DateTime    @default(now())
+  completedAt DateTime?
+  updatedAt   DateTime    @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, questId])
+  @@index([characterId, status])
 }

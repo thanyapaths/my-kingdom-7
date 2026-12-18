@@ -1,13 +1,52 @@
 import { performance } from "node:perf_hooks";
 import { Room, ServerError, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
-import { ClientMessages, gameData, rollDrops, type ClientMessageType, type GameData } from "@mk7/shared";
+import {
+  ClientMessages,
+  gameData,
+  rollDrops,
+  synergySkill,
+  unspentStatPoints,
+  type ClientMessageType,
+  type GameData,
+  type NpcMsg,
+  type NpcOption,
+  type ProgressMsg,
+  type QuestDef,
+  type SkillFx,
+  type SkillsMsg,
+  type ZoneChangeMsg,
+} from "@mk7/shared";
 import type { z } from "zod";
 import { authoriseJoin, type JoinCharacter, type JoinRepo } from "../auth.ts";
 import { loadZone, type Zone } from "../zones.ts";
 import { TickMetrics } from "../sim/tickMetrics.ts";
-import { World, type Ent, type MonsterEnt, type PlayerEnt, type WorldEvent } from "../sim/world.ts";
+import {
+  World,
+  type Ent,
+  type KnownSkillState,
+  type MonsterEnt,
+  type PlayerEnt,
+  type WorldEvent,
+} from "../sim/world.ts";
 import type { GameStore } from "../store.ts";
+import {
+  ProgressStore,
+  skillStates,
+  type FormerSchool,
+  type ProgressSnapshot,
+  type QiWallet,
+} from "../progress.ts";
+import {
+  applyQuestEvent,
+  canAccept,
+  isComplete,
+  isGiver,
+  newQuestState,
+  questsMessage,
+  type QuestEvent,
+  type QuestState,
+} from "../quests.ts";
 import type { RatesService } from "../rates.ts";
 import { Entity, WorldState } from "../state.ts";
 
@@ -16,6 +55,8 @@ export interface WorldDeps {
   serverId: string;
   repo: JoinRepo;
   store: GameStore;
+  /** Phase 3 progression services; built from `store` when omitted. */
+  progress?: ProgressStore;
   rates: RatesService;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
@@ -36,13 +77,29 @@ interface ClientAuth {
 }
 type GameClient = Client<{ auth: ClientAuth }>;
 
+/** Character build kept in memory for the session (the World holds the combat-relevant part). */
+interface SessionProgress {
+  school: string | null;
+  schoolTier: number;
+  formerSchools: FormerSchool[];
+  freeStatResets: number;
+  rankMilitary: number;
+  hotbar: (string | null)[];
+  quests: Map<string, QuestState>;
+}
+
 interface Session {
   client: GameClient;
   player: PlayerEnt;
   visible: Set<string>;
   lastSave: number;
   itemCooldownUntil: number;
+  prog: SessionProgress;
+  /** Set once the character has been moved to another zone (zoneChange sent); later messages are ignored. */
+  transfer: { zoneId: string; x: number; z: number; facing: number } | null;
 }
+
+type FxEvent = Extract<WorldEvent, { t: "hit" | "death" | "skill" | "buff" | "heal" }> | SkillFx;
 
 type Handlers = {
   [K in ClientMessageType]: (s: Session, msg: z.infer<(typeof ClientMessages)[K]>) => void | Promise<void>;
@@ -60,6 +117,11 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   private byAccount = new Map<string, GameClient>();
   private entities = new Map<string, Entity>();
   private npcIds: string[] = [];
+  /** npcId → position in this zone (zone meta), for talk/shop/join range checks. */
+  private npcPos = new Map<string, { x: number; z: number }>();
+  /** Instances (graduation battle) belong to one character (GAME_SPEC 4.3.1 "ดันเจี้ยนเดี่ยว"). */
+  private ownerCharacterId: string | null = null;
+  private progressStore?: ProgressStore;
   metrics!: TickMetrics;
   /** Time spent encoding and sending state patches (per-client AOI views included). */
   patchMetrics!: TickMetrics;
@@ -72,6 +134,12 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   get deps(): WorldDeps {
     if (!deps) throw new Error("configureWorld() was not called");
     return deps;
+  }
+
+  get progress(): ProgressStore {
+    this.progressStore ??=
+      this.deps.progress ?? new ProgressStore(this.deps.store.prisma, this.deps.store, this.data);
+    return this.progressStore;
   }
 
   /** One validated handler per message type; anything else is dropped and logged (GAME_SPEC 0). */
@@ -96,6 +164,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const r = await this.deps.store.equip(s.player.characterId, m.itemId, s.player.level);
       if (!r.ok) return s.client.send("error", { code: r.reason });
       await this.refreshEquipment(s);
+      for (const e of s.player.equipment) this.questEvent(s, { type: "equip", slot: e.slot });
     },
     unequip: async (s, m) => {
       const r = await this.deps.store.unequip(s.player.characterId, m.slot);
@@ -128,6 +197,182 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       await this.sendInventory(s);
     },
     inventory: (s) => this.sendInventory(s),
+
+    // ── phase 3 ──
+    useSkill: (s, m) => {
+      if (m.targetId && !s.visible.has(m.targetId)) return this.fail(s, "bad_target");
+      const r = this.world.useSkill(s.player.id, m.skillId, m);
+      if (!r.ok) return this.fail(s, r.code);
+      this.sendSkills(s);
+    },
+    study: async (s, m) => {
+      const p = s.player;
+      const r = await this.progress.study(p.characterId, m.itemId, {
+        level: p.level,
+        spi: p.baseStats.spi + (p.bonuses.flat.spi ?? 0),
+        qi: this.qiWallet(p),
+        rng: Math.random,
+      });
+      if (!r.ok) return this.fail(s, r.reason);
+      if (r.value.enlightened) s.client.send("fx", [{ t: "enlightened", skillId: r.value.skillId }]);
+      await this.refreshProgress(s);
+      this.questEvent(s, { type: "study" });
+      await this.sendInventory(s);
+    },
+    upgradeSkill: async (s, m) => {
+      const r = await this.progress.upgradeSkill(s.player.characterId, m.skillId, {
+        school: s.prog.school,
+        qi: this.qiWallet(s.player),
+      });
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.refreshProgress(s);
+      if (r.value.level === 10) await this.sendInventory(s);
+    },
+    setHotbar: async (s, m) => {
+      if (m.slots.some((id) => id !== null && !s.player.skills.has(id))) return this.fail(s, "unknown_skill");
+      s.prog.hotbar = [...m.slots];
+      await this.progress.saveHotbar(s.player.characterId, s.prog.hotbar);
+      this.sendSkills(s);
+    },
+    openMeridian: async (s, m) => {
+      const r = await this.progress.openMeridian(s.player.characterId, m.meridianId, {
+        level: s.player.level,
+        qi: this.qiWallet(s.player),
+      });
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.refreshProgress(s);
+    },
+    allocateStats: async (s, m) => {
+      const r = await this.progress.allocateStats(s.player.characterId, m, s.player.level);
+      if (!r.ok) return this.fail(s, r.reason);
+      this.world.setBaseStats(s.player.id, r.value);
+      this.sendProgress(s);
+    },
+    resetStats: async (s) => {
+      const r = await this.progress.resetStats(s.player.characterId);
+      if (!r.ok) return this.fail(s, r.reason);
+      this.world.setBaseStats(s.player.id, r.value.stats);
+      await this.refreshProgress(s);
+      if (r.value.usedScroll) await this.sendInventory(s);
+    },
+    setStance: async (s, m) => {
+      const code = this.world.setStance(s.player.id, m.stance);
+      if (code) return this.fail(s, code);
+      this.sendProgress(s);
+      await this.progress.saveStance(s.player.characterId, m.stance);
+    },
+    npcTalk: (s, m) => {
+      if (!this.npcInRange(s, m.npcId)) return;
+      this.questEvent(s, { type: "talk", npcId: m.npcId });
+      const msg: NpcMsg = { npcId: m.npcId, options: this.npcOptions(s, m.npcId) };
+      s.client.send("npc", msg);
+    },
+    acceptQuest: async (s, m) => {
+      const def = this.data.quests.find((q) => q.id === m.questId);
+      if (!def || !canAccept(this.data, def, this.questCtx(s))) return this.fail(s, "quest_unavailable");
+      const giver = this.giverNpc(s, def);
+      if (!giver || !this.npcInRange(s, giver)) return;
+      const state = newQuestState(def);
+      // Objectives already satisfied by the current state count straight away: the weapon already worn, and
+      // "report to X" when X is the one handing out the quest.
+      def.objectives.forEach((o, i) => {
+        if (o.type === "equip" && s.player.equipment.some((e) => !o.slot || e.slot === o.slot))
+          state.counts[i] = o.count;
+        if (o.type === "talk" && o.npcId === giver) state.counts[i] = o.count;
+      });
+      const r = await this.progress.acceptQuest(s.player.characterId, def, state);
+      if (!r.ok) return this.fail(s, r.reason);
+      s.prog.quests.set(def.id, state);
+      this.sendQuests(s);
+      if (def.onAccept?.items?.length) await this.sendInventory(s);
+    },
+    turnInQuest: async (s, m) => {
+      const def = this.data.quests.find((q) => q.id === m.questId);
+      const state = s.prog.quests.get(m.questId);
+      if (!def || !state || state.status !== "active") return this.fail(s, "quest_not_active");
+      if (!isComplete(def, state.counts)) return this.fail(s, "quest_incomplete");
+      const giver = this.giverNpc(s, def);
+      if (!giver || !this.npcInRange(s, giver)) return;
+      const p = s.player;
+      const r = await this.progress.turnInQuest(p.characterId, def, { level: p.level, exp: p.exp });
+      if (!r.ok) return this.fail(s, r.reason);
+      state.status = "completed";
+      if (r.value.exp > 0) this.world.grant(p, r.value.exp, 0);
+      this.sendQuests(s);
+      if (r.value.silver > 0 || r.value.items.length > 0) await this.sendInventory(s);
+    },
+    buy: async (s, m) => {
+      const npc = this.data.npcs.find((n) => n.id === m.npcId);
+      if (!npc?.shopId) return this.fail(s, "not_a_shop");
+      if (!this.npcInRange(s, m.npcId)) return;
+      const r = await this.progress.buy(s.player.characterId, npc.shopId, m.itemId, m.qty);
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.sendInventory(s);
+    },
+    sell: async (s, m) => {
+      const shops = this.data.npcs.filter((n) => n.shopId && this.npcPos.has(n.id));
+      if (!shops.some((n) => this.npcDistance(s, n.id) <= this.data.config.skills.npcTalkRange))
+        return this.fail(s, "too_far");
+      const r = await this.progress.sell(s.player.characterId, m.itemId, m.qty);
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.sendInventory(s);
+    },
+    joinSchool: async (s, m) => {
+      const school = this.data.schools.find((x) => x.id === m.schoolId);
+      if (!school) return this.fail(s, "unknown_school");
+      if (!this.npcInRange(s, school.masterNpcId)) return;
+      const r = await this.progress.joinSchool(s.player.characterId, m.schoolId);
+      if (!r.ok) return this.fail(s, r.reason);
+      s.player.trial = null;
+      await this.refreshProgress(s);
+      this.sendQuests(s);
+      await this.sendInventory(s);
+    },
+    advanceTier: async (s) => {
+      const school = this.data.schools.find((x) => x.id === s.prog.school);
+      if (!school) return this.fail(s, "no_school");
+      if (!this.npcInRange(s, school.masterNpcId)) return;
+      const r = await this.progress.advanceTier(s.player.characterId, s.player.level);
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.refreshProgress(s);
+      this.sendQuests(s);
+      await this.sendInventory(s);
+    },
+    resignSchool: async (s) => {
+      const r = await this.progress.resignSchool(s.player.characterId);
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.refreshProgress(s);
+      this.sendQuests(s);
+      await this.sendInventory(s);
+    },
+    choosePath: async (s, m) => {
+      const r = await this.progress.choosePath(s.player.characterId, m.slot, m.pathId, s.player.level);
+      if (!r.ok) return this.fail(s, r.reason);
+      await this.refreshProgress(s);
+    },
+    trySchoolSkill: (s, m) => {
+      const skill = this.data.skills.find((k) => k.school === m.schoolId && k.trialSignature);
+      if (!skill) return this.fail(s, "no_trial_skill");
+      if (s.prog.school || s.prog.schoolTier > 0) return this.fail(s, "not_recruit");
+      if (!this.world.inArea(s.player, "trial_ground")) return this.fail(s, "not_in_trial_ground");
+      this.world.grantTrialSkill(s.player.id, skill.id, this.data.config.skills.trialDurationMs);
+      this.sendSkills(s);
+    },
+    startGraduation: async (s) => {
+      const def = this.graduationQuest();
+      const state = def && s.prog.quests.get(def.id);
+      if (!def?.instanceZoneId || !state || state.status !== "active" || isComplete(def, state.counts))
+        return this.fail(s, "quest_not_active");
+      if (this.zone.def.kind !== "zone") return this.fail(s, "already_in_instance");
+      const giver = this.giverNpc(s, def);
+      if (!giver || !this.npcInRange(s, giver)) return;
+      await this.transfer(s, def.instanceZoneId);
+    },
+    leaveInstance: async (s) => {
+      const back = this.zone.def.kind === "instance" ? this.zone.def.returnZoneId : undefined;
+      if (!back) return this.fail(s, "not_in_instance");
+      await this.transfer(s, back);
+    },
   };
 
   override messages = Object.fromEntries([
@@ -147,7 +392,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const parsed = ClientMessages[type].safeParse(payload);
     if (!parsed.success) return this.dropMessage(client, type, payload);
     const s = this.sessions.get(client.sessionId);
-    if (!s) return;
+    if (!s || s.transfer) return;
     const handler = this.handlers[type] as (s: Session, m: unknown) => void | Promise<void>;
     void Promise.resolve(handler(s, parsed.data)).catch((err) => {
       this.deps.log?.("handler failed", { type, characterId: s.player.characterId, err: String(err) });
@@ -164,10 +409,15 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     });
   }
 
-  override async onCreate(options: { zoneId: string }) {
+  override async onCreate(options: { zoneId: string; characterId?: string }) {
     this.data = gameData();
     const def = this.data.maps.find((m) => m.id === options.zoneId);
     if (!def) throw new Error(`unknown zone ${options.zoneId}`);
+    if (def.kind === "instance") {
+      // Solo instance: one seat, owned by the character it was created for (createServer filters by characterId).
+      this.maxClients = 1;
+      this.ownerCharacterId = typeof options.characterId === "string" ? options.characterId : null;
+    }
     this.zone = await loadZone(def);
     this.state = new WorldState();
     this.state.zoneId = def.id;
@@ -180,6 +430,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       spawns: this.data.spawns[def.id] ?? [],
       rng: Math.random,
       rate: (key, p) => this.deps.rates.multiplier(key, def.id, p.level),
+      areas: this.zone.meta.areas,
     });
     this.world.spawnMonsters(Date.now());
     for (const m of this.world.monsters.values()) this.syncEntity(m);
@@ -193,6 +444,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       e.z = n.z;
       e.hp = e.maxHp = 1;
       const id = `n:${n.id}`;
+      this.npcPos.set(n.npcId, { x: n.x, z: n.z });
       this.state.entities.set(id, e);
       this.entities.set(id, e);
       this.npcIds.push(id);
@@ -214,6 +466,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       repo: this.deps.repo,
     });
     if (!result.ok) throw new ServerError(401, result.reason);
+    if (this.zone.def.kind === "instance" && result.character.id !== this.ownerCharacterId)
+      throw new ServerError(403, "not_your_instance");
     return { accountId: result.accountId, sessionId: result.sessionId, character: result.character };
   }
 
@@ -228,9 +482,10 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     }
     this.byAccount.set(accountId, client);
 
-    const [loaded, equipment] = await Promise.all([
+    const [loaded, equipment, snap] = await Promise.all([
       this.deps.store.loadCharacter(character.id),
       this.deps.store.equipped(character.id),
+      this.progress.loadProgress(character.id),
     ]);
     if (!loaded) return client.leave(4003, "character_missing");
     const player = this.world.addPlayer({
@@ -245,10 +500,31 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       facing: character.facing,
       hp: loaded.hp,
       mp: loaded.mp,
-      baseStats: loaded.stats,
+      baseStats: snap.stats,
       equipment,
+      skills: this.skillMap(snap),
+      mainPath: snap.mainPath,
+      subPath: snap.subPath,
+      stance: snap.stance,
+      meridians: new Map(Object.entries(snap.meridians)),
     });
-    const s: Session = { client, player, visible: new Set(), lastSave: Date.now(), itemCooldownUntil: 0 };
+    const s: Session = {
+      client,
+      player,
+      visible: new Set(),
+      lastSave: Date.now(),
+      itemCooldownUntil: 0,
+      prog: {
+        school: snap.school,
+        schoolTier: snap.schoolTier,
+        formerSchools: snap.formerSchools,
+        freeStatResets: snap.freeStatResets,
+        rankMilitary: snap.rankMilitary,
+        hotbar: snap.hotbar,
+        quests: new Map(snap.quests.map((q) => [q.questId, q])),
+      },
+      transfer: null,
+    };
     this.sessions.set(client.sessionId, s);
     client.view = new StateView();
     this.syncEntity(player);
@@ -256,6 +532,9 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     for (const other of this.sessions.values()) this.updateAoi(other);
     this.onPlayerJoined(s);
     this.sendMe(s);
+    this.sendSkills(s);
+    this.sendProgress(s);
+    this.sendQuests(s);
     await this.sendInventory(s);
     client.send("rateEvents", this.deps.rates.activeEvents(this.zone.def.id, player.level));
   }
@@ -278,10 +557,15 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     await Promise.all([...this.sessions.values()].map((s) => this.save(s, true)));
   }
 
-  /** Hook for subclasses / later phases (quests, bot timers). */
+  /** Hook for subclasses / later phases (bot timers). */
   protected onPlayerJoined(_s: Session) {}
-  protected onItemUsed(_s: Session, _itemDefId: string) {}
-  protected onKill(_s: Session, _m: MonsterEnt) {}
+  protected onItemUsed(s: Session, itemDefId: string) {
+    this.questEvent(s, { type: "use_item", itemId: itemDefId });
+  }
+  protected onKill(s: Session, m: MonsterEnt) {
+    // Personal kill credit: every loot-eligible player (GAME_SPEC 3.8) counts the kill.
+    this.questEvent(s, { type: "kill", monsterId: m.def.id });
+  }
   protected onLeaveSave(_s: Session): Record<string, unknown> {
     return {};
   }
@@ -290,12 +574,14 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     s.lastSave = Date.now();
     const p = s.player;
     void leaving;
+    // After a zone change the destination is what gets saved, never this room's zone.
+    const at = s.transfer ?? { zoneId: this.zone.def.id, x: p.x, z: p.z, facing: p.facing };
     return this.deps.store
       .saveCharacter(p.characterId, {
-        x: p.x,
-        z: p.z,
-        facing: p.facing,
-        zoneId: this.zone.def.id,
+        x: at.x,
+        z: at.z,
+        facing: at.facing,
+        zoneId: at.zoneId,
         level: p.level,
         exp: p.exp,
         qi: p.qi,
@@ -343,6 +629,213 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       dead: p.dead,
       respawnAt: p.dead ? p.deadAt + this.data.config.combat.respawnMs : 0,
     });
+  }
+
+  // ───────────────────────────── phase 3 helpers ─────────────────────────────
+
+  private fail(s: Session, code: string) {
+    s.client.send("error", { code });
+  }
+
+  /** Qi lives in the World's memory; spends reserve it there inside the DB transaction (see ProgressStore). */
+  private qiWallet(p: PlayerEnt): QiWallet {
+    return {
+      reserve: (n) => {
+        if (p.qi < n) return null;
+        p.qi -= n;
+        p.dirty = true;
+        return p.qi;
+      },
+      refund: (n) => {
+        p.qi += n;
+        p.dirty = true;
+      },
+    };
+  }
+
+  private skillMap(snap: ProgressSnapshot): Map<string, KnownSkillState> {
+    return skillStates(this.data, snap);
+  }
+
+  /** Re-read the build after a progression change and push it into the World and to the client. */
+  private async refreshProgress(s: Session) {
+    const snap = await this.progress.loadProgress(s.player.characterId);
+    s.prog.school = snap.school;
+    s.prog.schoolTier = snap.schoolTier;
+    s.prog.formerSchools = snap.formerSchools;
+    s.prog.freeStatResets = snap.freeStatResets;
+    s.prog.rankMilitary = snap.rankMilitary;
+    s.prog.hotbar = snap.hotbar;
+    // Quests are not reloaded: memory is ahead of the database for objective progress still being written.
+    this.world.setProgress(s.player.id, {
+      skills: this.skillMap(snap),
+      mainPath: snap.mainPath,
+      subPath: snap.subPath,
+      stance: snap.stance,
+      meridians: new Map(Object.entries(snap.meridians)),
+    });
+    this.world.setBaseStats(s.player.id, snap.stats);
+    this.sendSkills(s);
+    this.sendProgress(s);
+  }
+
+  sendSkills(s: Session) {
+    const p = s.player;
+    const now = this.world.now || Date.now();
+    const cooldowns: Record<string, number> = {};
+    for (const [id, t] of p.cooldowns) if (t > now) cooldowns[id] = t;
+    const msg: SkillsMsg = {
+      known: [...p.skills].map(([skillId, k]) => ({ skillId, ...k })),
+      hotbar: s.prog.hotbar,
+      cooldowns,
+      trialSkill: p.trial && p.trial.until > now ? p.trial.skillId : null,
+    };
+    s.client.send("skills", msg);
+  }
+
+  sendProgress(s: Session) {
+    const p = s.player;
+    const cfg = this.data.config.character;
+    const msg: ProgressMsg = {
+      baseStats: p.baseStats,
+      unspentStatPoints: unspentStatPoints(p.baseStats, cfg.startingStats, p.level, cfg.statPointsPerLevel),
+      freeStatResets: s.prog.freeStatResets,
+      school: s.prog.school,
+      schoolTier: s.prog.schoolTier,
+      formerSchools: s.prog.formerSchools.map((f) => f.schoolId),
+      mainPath: p.mainPath,
+      subPath: p.subPath,
+      stance: p.stance,
+      stanceReadyAt: p.stanceReadyAt,
+      meridians: Object.fromEntries(p.meridians),
+      rankMilitary: s.prog.rankMilitary,
+      synergySkill: synergySkill(this.data.paths, p.mainPath, p.subPath),
+      deviation: p.deviation,
+    };
+    s.client.send("progress", msg);
+  }
+
+  private questCtx(s: Session) {
+    return {
+      level: s.player.level,
+      school: s.prog.school,
+      schoolTier: s.prog.schoolTier,
+      quests: s.prog.quests,
+    };
+  }
+
+  sendQuests(s: Session) {
+    s.client.send("quests", questsMessage(this.data, this.questCtx(s)));
+  }
+
+  /** Advance matching objectives in memory, persist them (queued per character) and tell the client. */
+  questEvent(s: Session, ev: QuestEvent) {
+    const changed = applyQuestEvent(this.data, s.prog.quests, ev);
+    if (changed.length === 0) return;
+    for (const q of changed)
+      void this.progress
+        .saveQuestProgress(s.player.characterId, q)
+        .catch((err) => this.deps.log?.("quest save failed", { questId: q.questId, err: String(err) }));
+    this.sendQuests(s);
+  }
+
+  private graduationQuest(): QuestDef | undefined {
+    return this.data.quests.find((q) => q.unlocks === "choose_school");
+  }
+
+  /** The NPC that gives / takes a quest for this character, if any. */
+  private giverNpc(s: Session, def: QuestDef): string | null {
+    if (def.giver === "school_master")
+      return this.data.schools.find((x) => x.id === s.prog.school)?.masterNpcId ?? null;
+    return def.giver ?? null;
+  }
+
+  private npcDistance(s: Session, npcId: string): number {
+    const pos = this.npcPos.get(npcId);
+    return pos ? Math.hypot(pos.x - s.player.x, pos.z - s.player.z) : Infinity;
+  }
+
+  /** NPC interactions need the NPC in this zone and within npcTalkRange; sends the error itself. */
+  private npcInRange(s: Session, npcId: string): boolean {
+    if (!this.npcPos.has(npcId)) {
+      this.fail(s, "unknown_npc");
+      return false;
+    }
+    if (s.player.dead) {
+      this.fail(s, "dead");
+      return false;
+    }
+    if (this.npcDistance(s, npcId) > this.data.config.skills.npcTalkRange) {
+      this.fail(s, "too_far");
+      return false;
+    }
+    return true;
+  }
+
+  /** What an NPC offers this character right now (the "npc" message). */
+  private npcOptions(s: Session, npcId: string): NpcOption[] {
+    const npc = this.data.npcs.find((n) => n.id === npcId);
+    if (!npc) return [];
+    const options: NpcOption[] = [];
+    const ctx = this.questCtx(s);
+    for (const q of this.data.quests) {
+      if (!isGiver(this.data, q, npcId, s.prog.school)) continue;
+      const st = s.prog.quests.get(q.id);
+      if (!st && canAccept(this.data, q, ctx)) options.push({ kind: "accept", questId: q.id });
+      else if (st?.status === "active" && isComplete(q, st.counts))
+        options.push({ kind: "turnIn", questId: q.id });
+    }
+    const grad = this.graduationQuest();
+    const gradState = grad && s.prog.quests.get(grad.id);
+    if (
+      grad?.instanceZoneId &&
+      grad.giver === npcId &&
+      gradState?.status === "active" &&
+      !isComplete(grad, gradState.counts) &&
+      this.zone.def.kind === "zone"
+    )
+      options.push({ kind: "startGraduation" });
+    if (npc.role === "shop" && npc.shopId) {
+      const shop = this.data.shops[npc.shopId];
+      const open = !shop?.unlockQuestId || s.prog.quests.get(shop.unlockQuestId)?.status === "completed";
+      if (shop && open) options.push({ kind: "shop", items: shop.items.map((i) => ({ ...i })) });
+    }
+    if (npc.role === "school_master" && npc.schoolId) {
+      const graduated = !grad || s.prog.quests.get(grad.id)?.status === "completed";
+      if (!s.prog.school && s.prog.schoolTier === 0 && graduated)
+        options.push({ kind: "joinSchool", schoolId: npc.schoolId });
+      if (s.prog.school === npc.schoolId) {
+        const next = this.data.schoolTiers.tiers.find((t) => t.tier === s.prog.schoolTier + 1);
+        if (next)
+          options.push({ kind: "advanceTier", tier: next.tier, fee: next.fee, levelReq: next.levelReq });
+      }
+      const sig = this.data.skills.find((k) => k.school === npc.schoolId && k.trialSignature);
+      if (!s.prog.school && s.prog.schoolTier === 0 && sig && this.world.inArea(s.player, "trial_ground"))
+        options.push({ kind: "trySchoolSkill", schoolId: npc.schoolId, skillId: sig.id });
+    }
+    return options;
+  }
+
+  /**
+   * Move the character to another zone or instance: the destination is written to the database first (the join
+   * check requires character.zoneId to match the room), then "zoneChange" tells the client to leave and rejoin.
+   */
+  private async transfer(s: Session, zoneId: string) {
+    const def = this.data.maps.find((m) => m.id === zoneId);
+    if (!def) return this.fail(s, "unknown_zone");
+    const target = await loadZone(def);
+    const spawn = target.meta.spawnPoints[0] ?? { x: 0, z: 0, facing: 0 };
+    s.transfer = { zoneId, x: spawn.x, z: spawn.z, facing: spawn.facing };
+    this.world.removePlayer(s.player.id);
+    this.state.entities.delete(s.player.id);
+    this.entities.delete(s.player.id);
+    await this.save(s);
+    const msg: ZoneChangeMsg = { zoneId };
+    s.client.send("zoneChange", msg);
+    // A client that ignores zoneChange is disconnected rather than left behind as a ghost.
+    this.clock.setTimeout(() => {
+      if (this.sessions.get(s.client.sessionId) === s) s.client.leave();
+    }, 15_000);
   }
 
   // ───────────────────────────── tick ─────────────────────────────
@@ -439,13 +932,21 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
 
   private handleEvents(events: WorldEvent[]) {
     if (events.length === 0) return;
-    const fx: Extract<WorldEvent, { t: "hit" | "death" }>[] = [];
+    const fx: FxEvent[] = [];
     for (const ev of events) {
       switch (ev.t) {
         case "hit":
         case "death":
+        case "skill":
+        case "buff":
+        case "heal":
           fx.push(ev);
           break;
+        case "skills": {
+          const s = this.sessions.get(ev.player.id);
+          if (s) this.sendSkills(s);
+          break;
+        }
         case "kill":
           for (const p of ev.eligible) this.awardLoot(p, ev.monster);
           break;
@@ -457,6 +958,11 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
             levelsGained: ev.levelsGained,
             level: ev.player.level,
           });
+          if (s && ev.levelsGained > 0) {
+            // New stat points and possibly new quests.
+            this.sendProgress(s);
+            this.sendQuests(s);
+          }
           break;
         }
         case "respawn":
@@ -467,7 +973,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     // Combat text only goes to clients that can see the spot.
     const r2 = this.data.config.combat.aoiRadius ** 2;
     for (const s of this.sessions.values()) {
-      const mine = fx.filter((e) => (e.x - s.player.x) ** 2 + (e.z - s.player.z) ** 2 <= r2);
+      const mine = fx.filter((e) => "x" in e && (e.x - s.player.x) ** 2 + (e.z - s.player.z) ** 2 <= r2);
       if (mine.length) s.client.send("fx", mine);
     }
   }

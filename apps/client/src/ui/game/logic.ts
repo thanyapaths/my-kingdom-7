@@ -23,6 +23,8 @@ export interface MeMsg {
   mp: number;
   maxMp: number;
   stats: Record<string, number>;
+  /** Movement speed in m/s (prediction uses it). */
+  speed?: number;
   dead: boolean;
   /** Epoch ms when respawn becomes possible; 0 while alive. */
   respawnAt: number;
@@ -164,7 +166,67 @@ export function barFraction(cur: number, max: number): number {
   return Math.min(1, Math.max(0, cur / max));
 }
 
-const KNOWN_ERRORS = new Set([
+/** Phase 3 server error codes with their own text (anything else falls back to the generic message). */
+export const PHASE3_ERRORS = [
+  "stance_cooldown",
+  "not_sellable",
+  "not_your_instance",
+  "already_in_instance",
+  "already_in_school",
+  "already_known",
+  "dead",
+  "in_combat",
+  "main_path_first",
+  "max_level",
+  "max_tier",
+  "meridian_full",
+  "needs_scripture_set",
+  "no_reset_scroll",
+  "no_resignation_letter",
+  "no_school",
+  "no_trial_skill",
+  "not_a_shop",
+  "not_enough_mp",
+  "not_enough_points",
+  "not_enough_qi",
+  "not_enough_silver",
+  "not_graduated",
+  "not_in_instance",
+  "not_in_trial_ground",
+  "not_recruit",
+  "not_scripture",
+  "not_sold_here",
+  "nothing_to_allocate",
+  "nothing_to_reset",
+  "out_of_range",
+  "passive_skill",
+  "path_already_chosen",
+  "quest_incomplete",
+  "quest_not_active",
+  "quest_taken",
+  "quest_unavailable",
+  "same_path",
+  "shop_locked",
+  "skill_cooldown",
+  "skill_locked",
+  "stunned",
+  "too_far",
+  "trial_area_only",
+  "trial_incomplete",
+  "unknown_meridian",
+  "unknown_npc",
+  "unknown_path",
+  "unknown_school",
+  "unknown_skill",
+  "unknown_zone",
+  "wrong_path",
+  "insufficient_funds",
+  "no_target",
+  "meridian_level",
+  "path_level",
+] as const;
+
+const KNOWN_ERRORS = new Set<string>([
   "not_in_bag",
   "not_equipment",
   "level_too_low",
@@ -177,6 +239,7 @@ const KNOWN_ERRORS = new Set([
   "bad_target",
   "cannot_respawn",
   "server_error",
+  ...PHASE3_ERRORS,
 ]);
 
 /** Translation key for a game-server error code; unknown codes map to a generic message. */
@@ -221,7 +284,7 @@ export function eventMultipliers(e: Pick<RateEvent, "multipliers">): [RateKey, n
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
-export type ToastKind = "silver" | "item" | "gain" | "level" | "error";
+export type ToastKind = "silver" | "item" | "gain" | "level" | "error" | "info";
 export interface ToastSpec {
   kind: ToastKind;
   key: string;

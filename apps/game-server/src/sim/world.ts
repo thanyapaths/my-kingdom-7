@@ -4,11 +4,16 @@ import {
   deriveStats,
   emptyBonuses,
   expToNext,
+  hasDeviation,
   hitChance,
   normaliseIntent,
+  pathModifier,
   qiFromKill,
   randRange,
   stepMovement,
+  type BuffSpec,
+  type BuffStat,
+  type ComboDef,
   type DerivedStats,
   type GameData,
   type ItemDef,
@@ -16,7 +21,9 @@ import {
   type NavGrid,
   type RateKey,
   type Rng,
+  type SkillDef,
   type SpawnsFile,
+  type StanceId,
   type StatBlock,
   type StatBonuses,
 } from "@mk7/shared";
@@ -28,7 +35,56 @@ export interface EquippedItem {
   def: ItemDef;
 }
 
-export interface PlayerInit {
+/** A skill the character knows (GAME_SPEC 4.4). `usable` is false for skills of a school they resigned from. */
+export interface KnownSkillState {
+  level: number;
+  enlightened: boolean;
+  usable: boolean;
+}
+
+/** A timed effect on a player or monster (skill buffs/debuffs, GAME_SPEC 4.4–4.5). */
+export interface Buff {
+  /** `<skillId>:<stat>`: recasting the same skill refreshes its buff instead of stacking it. */
+  key: string;
+  stat: BuffStat;
+  value: number;
+  until: number;
+  /** For bleed/regen: when the next once-per-second tick happens. */
+  nextTickAt: number;
+  /** Entity that applied it (bleed kill credit). */
+  srcId: string | null;
+}
+
+/** Combat modifiers derived from meridians, stance and buffs; recomputed only when one of those changes. */
+export interface PlayerMods {
+  /** Incoming damage multiplier. */
+  damageTaken: number;
+  reflect: number;
+  critDamageBonus: number;
+  qiGain: number;
+  stunned: boolean;
+}
+
+export interface MonsterMods {
+  atkMul: number;
+  defMul: number;
+  speedMul: number;
+  damageTakenMul: number;
+  stunned: boolean;
+}
+
+export interface PlayerProgress {
+  skills?: Map<string, KnownSkillState>;
+  mainPath?: string | null;
+  subPath?: string | null;
+  stance?: StanceId;
+  /** meridianId → points opened. */
+  meridians?: Map<string, number>;
+}
+
+export type SkillResult = { ok: true; combo: string | null } | { ok: false; code: string };
+
+export interface PlayerInit extends PlayerProgress {
   id: string;
   characterId: string;
   name: string;
@@ -87,6 +143,23 @@ export interface PlayerEnt extends Mover {
   gainMultiplier: number;
   /** Set whenever something the owner's HUD shows (hp, exp, qi, level …) changed. */
   dirty: boolean;
+  skills: Map<string, KnownSkillState>;
+  /** skillId → epoch ms when it can be used again. */
+  cooldowns: Map<string, number>;
+  /** School signature skill borrowed on the trial ground (tutorial lesson 9). */
+  trial: { skillId: string; until: number } | null;
+  mainPath: string | null;
+  subPath: string | null;
+  /** ธาตุไฟเข้าแทรก: clashing main/sub paths (+damage, HP drain in combat). */
+  deviation: boolean;
+  nextDeviationAt: number;
+  stance: StanceId;
+  stanceReadyAt: number;
+  meridians: Map<string, number>;
+  buffs: Buff[];
+  mods: PlayerMods;
+  /** Recent casts for combo detection (oldest first). */
+  combo: { skillId: string; at: number }[];
 }
 
 export type MonsterState = "sleep" | "idle" | "wander" | "chase" | "return" | "dead";
@@ -111,6 +184,8 @@ export interface MonsterEnt extends Mover {
   /** characterId → damage dealt, for loot eligibility (GAME_SPEC 3.8). */
   damageBy: Map<string, number>;
   actionSeq: number;
+  buffs: Buff[];
+  mods: MonsterMods;
 }
 
 export type Ent = PlayerEnt | MonsterEnt;
@@ -120,7 +195,20 @@ export type WorldEvent =
   | { t: "death"; id: string; x: number; z: number }
   | { t: "kill"; monster: MonsterEnt; eligible: PlayerEnt[] }
   | { t: "gain"; player: PlayerEnt; exp: number; qi: number; levelsGained: number }
-  | { t: "respawn"; id: string };
+  | { t: "respawn"; id: string }
+  | {
+      t: "skill";
+      src: string;
+      skillId: string;
+      targetId?: string;
+      x: number;
+      z: number;
+      combo?: string;
+    }
+  | { t: "buff"; id: string; stat: BuffStat; durationMs: number; x: number; z: number }
+  | { t: "heal"; id: string; amount: number; x: number; z: number }
+  /** The player's skill list changed on its own (trial skill expired): resend "skills". */
+  | { t: "skills"; player: PlayerEnt };
 
 export interface WorldOptions {
   zoneId: string;
@@ -131,9 +219,76 @@ export interface WorldOptions {
   rng: Rng;
   /** Resolved rate multiplier (rates.json × events) for a player — GAME_SPEC 3.9. */
   rate: (key: RateKey, p: PlayerEnt) => number;
+  /** Named circular areas from the zone meta (e.g. the trial ground). */
+  areas?: { id: string; x: number; z: number; radius: number }[];
+  /** Server-clock hour (0–23) for time-of-day path bonuses; defaults to the bot timezone (GAME_SPEC 4.5 ยักษา). */
+  hourOf?: (now: number) => number;
 }
 
 const UNARMED = { range: 2, intervalMs: 1500, magic: false, model: "" };
+/** Buff stats that change derived stats or modifiers (bleed/regen only tick). */
+const STAT_BUFFS = new Set<BuffStat>([
+  "damageTaken",
+  "speed",
+  "atk",
+  "def",
+  "slow",
+  "stun",
+  "reflect",
+  "evasion",
+  "crit",
+]);
+const noMonsterMods = (): MonsterMods => ({
+  atkMul: 1,
+  defMul: 1,
+  speedMul: 1,
+  damageTakenMul: 1,
+  stunned: false,
+});
+
+/** Meridian bonuses (GAME_SPEC 4.4) as stat bonuses + extra modifiers. Keys come from meridians.json. */
+export function meridianStatBonuses(
+  data: GameData,
+  opened: ReadonlyMap<string, number>,
+): { bonuses: StatBonuses; critDamage: number; damageTaken: number; qiGain: number } {
+  const bonuses = emptyBonuses();
+  let critDamage = 0;
+  let damageTaken = 0;
+  let qiGain = 0;
+  const flatKeys = new Set([
+    "str",
+    "agi",
+    "int",
+    "vit",
+    "spi",
+    "hp",
+    "mp",
+    "atk",
+    "matk",
+    "def",
+    "mdef",
+    "crit",
+  ]);
+  const pctKeys = new Set(["hp", "mp", "atk", "matk", "def"]);
+  const add = (k: string, v: number) => {
+    if (k.endsWith("Percent") && pctKeys.has(k.slice(0, -7))) {
+      const key = k.slice(0, -7) as keyof StatBonuses["percent"];
+      bonuses.percent[key] = (bonuses.percent[key] ?? 0) + v;
+    } else if (flatKeys.has(k)) {
+      const key = k as keyof StatBonuses["flat"];
+      bonuses.flat[key] = (bonuses.flat[key] ?? 0) + v;
+    } else if (k === "critDamage") critDamage += v;
+    else if (k === "damageTaken") damageTaken += v;
+    else if (k === "qiGain") qiGain += v;
+  };
+  for (const m of data.meridians.meridians) {
+    const n = opened.get(m.id) ?? 0;
+    if (n <= 0) continue;
+    for (const [k, v] of Object.entries(m.perPoint)) add(k, v * n);
+    if (n >= data.meridians.points) for (const [k, v] of Object.entries(m.lineBonus)) add(k, v);
+  }
+  return { bonuses, critDamage, damageTaken, qiGain };
+}
 
 /**
  * One zone's simulation: players, monsters, AI, basic combat. Pure TypeScript with no Colyseus dependency so it
@@ -149,11 +304,33 @@ export class World {
   private pathQueue: Mover[] = [];
   private readonly cfg;
   private readonly scratch: Ent[] = [];
+  /** Combos indexed by their finishing skill. */
+  private readonly combosByLast = new Map<string, ComboDef[]>();
+  private readonly hourOf: (now: number) => number;
+  private hourCache = { at: -Infinity, hour: 12 };
 
   constructor(readonly opts: WorldOptions) {
     this.cfg = opts.data.config;
     this.hash = new SpatialHash(this.cfg.combat.spatialCellSize);
     this.pathfinder = new Pathfinder(opts.grid);
+    for (const c of opts.data.combos) {
+      const last = c.sequence.at(-1)!;
+      this.combosByLast.set(last, [...(this.combosByLast.get(last) ?? []), c]);
+    }
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: opts.data.bot.timezone,
+      hour: "numeric",
+      hourCycle: "h23",
+    });
+    this.hourOf = opts.hourOf ?? ((now) => Number(fmt.format(new Date(now))));
+  }
+
+  /** Server hour, recomputed at most once a minute (Intl formatting is too slow for every hit). */
+  private serverHour(): number {
+    if (this.now - this.hourCache.at > 60_000 || this.now < this.hourCache.at) {
+      this.hourCache = { at: this.now, hour: this.hourOf(this.now) };
+    }
+    return this.hourCache.hour;
   }
 
   // ───────────────────────────── setup ─────────────────────────────
@@ -194,6 +371,8 @@ export class World {
           lastHitAt: 0,
           damageBy: new Map(),
           actionSeq: 0,
+          buffs: [],
+          mods: noMonsterMods(),
         };
         if (sp.fixed && sp.count > 1) {
           const a = (i / sp.count) * Math.PI * 2;
@@ -265,7 +444,21 @@ export class World {
       actionSeq: 0,
       gainMultiplier: 1,
       dirty: true,
+      skills: init.skills ?? new Map(),
+      cooldowns: new Map(),
+      trial: null,
+      mainPath: init.mainPath ?? null,
+      subPath: init.subPath ?? null,
+      deviation: false,
+      nextDeviationAt: 0,
+      stance: init.stance ?? "balanced",
+      stanceReadyAt: 0,
+      meridians: init.meridians ?? new Map(),
+      buffs: [],
+      mods: { damageTaken: 1, reflect: 0, critDamageBonus: 0, qiGain: 0, stunned: false },
+      combo: [],
     };
+    p.deviation = hasDeviation(this.opts.data.paths, p.mainPath, p.subPath);
     if (!this.opts.grid.isWalkable(p.x, p.z)) {
       p.x = this.opts.spawnPoint.x;
       p.z = this.opts.spawnPoint.z;
@@ -287,10 +480,71 @@ export class World {
     for (const m of this.monsters.values()) if (m.targetId === id) this.disengage(m);
   }
 
-  /** Recompute derived stats after level, equipment or bonus changes. */
+  /**
+   * Recompute derived stats after level, equipment, meridian, stance or buff changes.
+   * Bonuses = meridians + stance + active buffs (GAME_SPEC 4.4–4.5); called on change only, never per tick.
+   */
   recalc(p: PlayerEnt) {
     const gear = p.equipment.map((e) => e.def.baseStats ?? {});
-    p.stats = deriveStats(p.baseStats, p.level, this.opts.data.stats, gear, p.bonuses);
+    const mer = meridianStatBonuses(this.opts.data, p.meridians);
+    const b = mer.bonuses;
+    const pct = (k: keyof StatBonuses["percent"], v: number) => (b.percent[k] = (b.percent[k] ?? 0) + v);
+    let speed = 0;
+    let eva = 0;
+    const mods: PlayerMods = {
+      damageTaken: 1 + mer.damageTaken,
+      reflect: 0,
+      critDamageBonus: mer.critDamage,
+      qiGain: mer.qiGain,
+      stunned: false,
+    };
+    const stance = this.opts.data.stances.stances.find((x) => x.id === p.stance)?.modifiers;
+    if (stance) {
+      if (stance.atkPercent) pct("atk", stance.atkPercent);
+      if (stance.defPercent) pct("def", stance.defPercent);
+      speed += stance.speedPercent ?? 0;
+      mods.reflect += stance.reflect ?? 0;
+    }
+    for (const buff of p.buffs) {
+      switch (buff.stat) {
+        case "atk":
+          pct("atk", buff.value);
+          pct("matk", buff.value);
+          break;
+        case "def":
+          pct("def", buff.value);
+          break;
+        case "crit":
+          b.flat.crit = (b.flat.crit ?? 0) + buff.value;
+          break;
+        case "speed":
+          speed += buff.value;
+          break;
+        case "slow":
+          speed -= buff.value;
+          break;
+        case "evasion":
+          eva += buff.value;
+          break;
+        case "damageTaken":
+          mods.damageTaken += buff.value;
+          break;
+        case "reflect":
+          mods.reflect += buff.value;
+          break;
+        case "stun":
+          mods.stunned = true;
+          break;
+        default:
+          break;
+      }
+    }
+    mods.damageTaken = Math.max(0, mods.damageTaken);
+    p.bonuses = b;
+    p.mods = mods;
+    p.stats = deriveStats(p.baseStats, p.level, this.opts.data.stats, gear, b);
+    p.stats.speedMul *= Math.max(0.1, 1 + speed);
+    p.stats.eva += eva;
     const w = p.equipment.find((e) => e.slot === "weapon")?.def;
     p.weapon = w
       ? {
@@ -382,6 +636,318 @@ export class World {
     return true;
   }
 
+  // ───────────────────────────── skills (phase 3) ─────────────────────────────
+
+  /** Apply a fresh progression snapshot (after studying, joining a school, choosing a path …). */
+  setProgress(id: string, prog: PlayerProgress) {
+    const p = this.players.get(id);
+    if (!p) return;
+    if (prog.skills) p.skills = prog.skills;
+    if (prog.mainPath !== undefined) p.mainPath = prog.mainPath;
+    if (prog.subPath !== undefined) p.subPath = prog.subPath;
+    if (prog.stance) p.stance = prog.stance;
+    if (prog.meridians) p.meridians = prog.meridians;
+    p.deviation = hasDeviation(this.opts.data.paths, p.mainPath, p.subPath);
+    this.recalc(p);
+  }
+
+  setBaseStats(id: string, stats: StatBlock) {
+    const p = this.players.get(id);
+    if (!p) return;
+    p.baseStats = stats;
+    this.recalc(p);
+  }
+
+  inArea(e: { x: number; z: number }, areaId: string): boolean {
+    const a = this.opts.areas?.find((x) => x.id === areaId);
+    return !!a && Math.hypot(e.x - a.x, e.z - a.z) <= a.radius;
+  }
+
+  /** Lend a school's signature skill for a while (trial ground, tutorial lesson 9). */
+  grantTrialSkill(id: string, skillId: string, durationMs: number): boolean {
+    const p = this.players.get(id);
+    if (!p || !this.opts.data.skillById.has(skillId)) return false;
+    p.trial = { skillId, until: this.now + durationMs };
+    return true;
+  }
+
+  /** ท่วงท่า: switch stance, limited by switchCooldownMs. Returns an error code or null. */
+  setStance(id: string, stance: StanceId): string | null {
+    const p = this.players.get(id);
+    if (!p) return "dead";
+    if (p.dead) return "dead";
+    if (p.stance === stance) return null;
+    if (this.now < p.stanceReadyAt) return "stance_cooldown";
+    p.stance = stance;
+    p.stanceReadyAt = this.now + this.opts.data.stances.switchCooldownMs;
+    this.recalc(p);
+    return null;
+  }
+
+  /**
+   * Cast a skill (GAME_SPEC 0: validated on the server every time). Checks, in order: alive and not stunned, the
+   * skill is known and usable (or the active trial skill), active, off cooldown, out-of-combat requirement, MP,
+   * then the target (alive, in range). Only then is anything spent or applied.
+   */
+  useSkill(
+    id: string,
+    skillId: string,
+    target: { targetId?: string; x?: number; z?: number } = {},
+  ): SkillResult {
+    const p = this.players.get(id);
+    if (!p || p.dead) return { ok: false, code: "dead" };
+    if (p.mods.stunned) return { ok: false, code: "stunned" };
+    const def = this.opts.data.skillById.get(skillId);
+    const known = p.skills.get(skillId);
+    const trial = p.trial && p.trial.skillId === skillId && this.now < p.trial.until;
+    if (!def || (!known && !trial)) return { ok: false, code: "unknown_skill" };
+    if (known && !known.usable && !trial) return { ok: false, code: "skill_locked" };
+    if (!known && !this.inArea(p, "trial_ground")) return { ok: false, code: "trial_area_only" };
+    if (def.type !== "active") return { ok: false, code: "passive_skill" };
+    if (this.now < (p.cooldowns.get(skillId) ?? 0)) return { ok: false, code: "skill_cooldown" };
+    if (def.requires?.outOfCombat && this.now - p.lastCombatAt < this.cfg.combat.inCombatMs)
+      return { ok: false, code: "in_combat" };
+    if (p.mp < def.mpCost) return { ok: false, code: "not_enough_mp" };
+
+    const level = Math.min(10, Math.max(1, known?.level ?? 1));
+    const enlightened = known?.enlightened ?? false;
+    const reach = (def.range === 0 ? p.weapon.range : def.range) + this.cfg.combat.meleeRangeTolerance;
+    let targets: MonsterEnt[] = [];
+    let main: MonsterEnt | null = null;
+    let cx = p.x;
+    let cz = p.z;
+    if (target.targetId) {
+      const m = this.monsters.get(target.targetId);
+      if (m && m.state !== "dead") main = m;
+    }
+    switch (def.target) {
+      case "enemy":
+        if (!main) return { ok: false, code: "bad_target" };
+        if (Math.hypot(main.x - p.x, main.z - p.z) > reach) return { ok: false, code: "out_of_range" };
+        targets = [main];
+        cx = main.x;
+        cz = main.z;
+        break;
+      case "aoe_target": {
+        if (main) {
+          cx = main.x;
+          cz = main.z;
+        } else if (target.x !== undefined && target.z !== undefined && !target.targetId) {
+          cx = target.x;
+          cz = target.z;
+        } else return { ok: false, code: "bad_target" };
+        if (Math.hypot(cx - p.x, cz - p.z) > reach) return { ok: false, code: "out_of_range" };
+        targets = this.monstersAround(cx, cz, def.radius ?? 0);
+        break;
+      }
+      case "aoe_cone": {
+        let dirX = Math.sin(p.facing);
+        let dirZ = Math.cos(p.facing);
+        const aim =
+          main ?? (target.x !== undefined && target.z !== undefined ? { x: target.x, z: target.z } : null);
+        if (aim) {
+          const d = Math.hypot(aim.x - p.x, aim.z - p.z);
+          if (d > 1e-6) {
+            dirX = (aim.x - p.x) / d;
+            dirZ = (aim.z - p.z) / d;
+          }
+        }
+        p.facing = Math.atan2(dirX, dirZ);
+        const cosHalf = Math.cos((this.opts.data.config.skills.coneHalfAngleDeg * Math.PI) / 180);
+        const r = Math.max(def.radius ?? 0, def.range);
+        targets = this.monstersAround(p.x, p.z, r).filter((m) => {
+          const dx = m.x - p.x;
+          const dz = m.z - p.z;
+          const d = Math.hypot(dx, dz);
+          return d < 0.5 || (dx * dirX + dz * dirZ) / d >= cosHalf;
+        });
+        break;
+      }
+      case "aoe_self":
+        targets = this.monstersAround(p.x, p.z, def.radius ?? 0);
+        break;
+      case "self":
+        break;
+    }
+
+    // Everything checks out: spend MP, start the cooldown, then apply.
+    p.mp -= def.mpCost;
+    p.cooldowns.set(skillId, this.now + def.cooldownMs);
+    p.actionSeq++;
+    p.dirty = true;
+    if (main && def.target !== "self" && def.target !== "aoe_self")
+      p.facing = Math.atan2(main.x - p.x, main.z - p.z);
+    const combo = this.detectCombo(p, skillId);
+    this.events.push({
+      t: "skill",
+      src: p.id,
+      skillId,
+      ...(main ? { targetId: main.id } : {}),
+      x: cx,
+      z: cz,
+      ...(combo ? { combo: combo.id } : {}),
+    });
+
+    const enemyBuffs = def.buffs.filter((b) => b.target === "enemy");
+    if (enlightened && def.enlightenedEffect?.target === "enemy") enemyBuffs.push(def.enlightenedEffect);
+    if (targets.length > 0 || enemyBuffs.length > 0) p.lastCombatAt = this.now;
+    for (const m of targets) {
+      let landed = true;
+      if (def.damage) {
+        const mult = def.damage.multiplierByLevel[level - 1]! * (combo?.finisherMultiplier ?? 1);
+        landed = this.playerHitMonster(
+          p,
+          m,
+          mult,
+          def.ignoreDefPercent ?? 0,
+          def.critBonus ?? 0,
+          def.damage.kind === "magic",
+        );
+      } else if (m.state !== "dead") this.provoke(m, p);
+      if (!landed || m.state === "dead") continue;
+      for (const b of enemyBuffs) this.applyBuff(m, b, skillId, p.id);
+    }
+    for (const b of def.buffs) if (b.target === "self") this.applyBuff(p, b, skillId, p.id);
+    if (enlightened && def.enlightenedEffect?.target === "self")
+      this.applyBuff(p, def.enlightenedEffect, skillId, p.id, true);
+    if (def.heal) {
+      const amount = Math.round(p.stats.maxHp * def.heal.hpPercentByLevel[level - 1]!);
+      const before = p.hp;
+      p.hp = Math.min(p.stats.maxHp, p.hp + amount);
+      this.events.push({ t: "heal", id: p.id, amount: Math.round(p.hp - before), x: p.x, z: p.z });
+    }
+    return { ok: true, combo: combo?.id ?? null };
+  }
+
+  private monstersAround(x: number, z: number, radius: number): MonsterEnt[] {
+    const out: MonsterEnt[] = [];
+    for (const e of this.hash.query(x, z, radius, this.scratch.splice(0)))
+      if (e.kind === "monster" && e.state !== "dead") out.push(e);
+    return out;
+  }
+
+  /**
+   * Combos (combos.json): the cast finishes a combo when the previous casts match the rest of its sequence, each
+   * step within windowMs of the one before. The finisher's damage is multiplied; the chain then starts over.
+   */
+  private detectCombo(p: PlayerEnt, skillId: string): ComboDef | null {
+    const now = this.now;
+    for (const c of this.combosByLast.get(skillId) ?? []) {
+      const need = c.sequence.length - 1;
+      if (p.combo.length < need) continue;
+      const tail = p.combo.slice(p.combo.length - need);
+      let ok = true;
+      let prev = now;
+      for (let i = need - 1; i >= 0 && ok; i--) {
+        ok = tail[i]!.skillId === c.sequence[i] && prev - tail[i]!.at <= c.windowMs;
+        prev = tail[i]!.at;
+      }
+      if (ok) {
+        p.combo = [];
+        return c;
+      }
+    }
+    p.combo.push({ skillId, at: now });
+    if (p.combo.length > this.opts.data.config.skills.comboHistory) p.combo.shift();
+    return null;
+  }
+
+  /** Apply (or refresh) a timed effect. Stat effects take hold immediately via recalc / monster mods. */
+  applyBuff(e: Ent, spec: BuffSpec, skillId: string, srcId: string | null, enlightened = false) {
+    const key = `${skillId}:${enlightened ? "e:" : ""}${spec.stat}`;
+    const until = this.now + spec.durationMs;
+    const existing = e.buffs.find((b) => b.key === key);
+    if (existing) {
+      existing.value = spec.value;
+      existing.until = until;
+      existing.srcId = srcId;
+    } else
+      e.buffs.push({ key, stat: spec.stat, value: spec.value, until, nextTickAt: this.now + 1000, srcId });
+    if (STAT_BUFFS.has(spec.stat)) this.refreshMods(e);
+    this.events.push({ t: "buff", id: e.id, stat: spec.stat, durationMs: spec.durationMs, x: e.x, z: e.z });
+  }
+
+  private refreshMods(e: Ent) {
+    if (e.kind === "player") {
+      this.recalc(e);
+      return;
+    }
+    const m = noMonsterMods();
+    let speed = 0;
+    for (const b of e.buffs) {
+      if (b.stat === "atk") m.atkMul += b.value;
+      else if (b.stat === "def") m.defMul += b.value;
+      else if (b.stat === "damageTaken") m.damageTakenMul += b.value;
+      else if (b.stat === "speed") speed += b.value;
+      else if (b.stat === "slow") speed -= b.value;
+      else if (b.stat === "stun") m.stunned = true;
+    }
+    m.atkMul = Math.max(0, m.atkMul);
+    m.defMul = Math.max(0, m.defMul);
+    m.damageTakenMul = Math.max(0, m.damageTakenMul);
+    m.speedMul = Math.max(0.1, 1 + speed);
+    if (m.stunned) {
+      e.path = null;
+      e.dirX = 0;
+      e.dirZ = 0;
+    }
+    e.mods = m;
+  }
+
+  /** Expire buffs and run bleed (value × max HP per second) and regen (value × max HP per second) ticks. */
+  private tickBuffs(e: Ent) {
+    let changed = false;
+    const list = e.buffs;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const b = list[i]!;
+      if (b.stat === "bleed" || b.stat === "regen") {
+        while (this.now >= b.nextTickAt && b.nextTickAt <= b.until) {
+          b.nextTickAt += 1000;
+          const maxHp = e.kind === "player" ? e.stats.maxHp : e.def.hp;
+          const amount = Math.max(1, Math.round(maxHp * b.value));
+          if (b.stat === "regen" && e.kind === "player") {
+            e.hp = Math.min(e.stats.maxHp, e.hp + amount);
+            e.dirty = true;
+          } else if (b.stat === "bleed") {
+            if (e.kind === "monster") {
+              const src = b.srcId ? (this.players.get(b.srcId) ?? null) : null;
+              this.damageMonster(e, src, amount, false, b.srcId ?? "");
+              if (e.state === "dead") return;
+            } else {
+              this.damagePlayer(e, amount, false, b.srcId ?? "");
+              if (e.dead) return;
+            }
+          }
+        }
+      }
+      if (this.now >= b.until) {
+        list.splice(i, 1);
+        if (STAT_BUFFS.has(b.stat)) changed = true;
+      }
+    }
+    if (changed) this.refreshMods(e);
+  }
+
+  /** ธาตุไฟเข้าแทรก: lose hpLossPercent of max HP every intervalMs while in combat (never below 1 HP). */
+  private tickDeviation(p: PlayerEnt, inCombat: boolean) {
+    const cfg = this.opts.data.paths.deviation;
+    if (!inCombat) {
+      p.nextDeviationAt = 0;
+      return;
+    }
+    if (p.nextDeviationAt === 0) p.nextDeviationAt = this.now + cfg.intervalMs;
+    else if (this.now >= p.nextDeviationAt) {
+      p.nextDeviationAt += cfg.intervalMs;
+      p.hp = Math.max(1, p.hp - p.stats.maxHp * cfg.hpLossPercent);
+      p.dirty = true;
+    }
+  }
+
+  /** Skill definition helper for callers that only have an id. */
+  skillDef(id: string): SkillDef | undefined {
+    return this.opts.data.skillById.get(id);
+  }
+
   // ───────────────────────────── tick ─────────────────────────────
 
   tick(dtMs: number, now: number) {
@@ -468,11 +1034,23 @@ export class World {
 
   private tickPlayer(p: PlayerEnt, dt: number) {
     if (p.dead) return;
+    if (p.buffs.length > 0) {
+      this.tickBuffs(p);
+      if (p.dead) return;
+    }
+    if (p.trial && this.now >= p.trial.until) {
+      p.trial = null;
+      this.events.push({ t: "skills", player: p });
+    }
+    const inCombat = this.now - p.lastCombatAt < this.cfg.combat.inCombatMs;
+    if (p.deviation) this.tickDeviation(p, inCombat);
     const speed = this.cfg.movement.walkSpeed * p.stats.speedMul;
     const x0 = p.x;
     const z0 = p.z;
 
-    if (p.targetId) {
+    if (p.mods.stunned) {
+      // Stunned: no movement and no attacks until the stun expires.
+    } else if (p.targetId) {
       const m = this.monsters.get(p.targetId);
       if (!m || m.state === "dead" || p.pathFails >= 2) {
         p.targetId = null;
@@ -510,41 +1088,67 @@ export class World {
     this.playerHitMonster(p, m, 1, 0);
   }
 
-  /** Shared by basic attacks and (phase 3) skills. */
-  playerHitMonster(p: PlayerEnt, m: MonsterEnt, multiplier: number, ignoreDef: number, critBonus = 0) {
+  /** Path effects on this player's outgoing damage. Monsters have no path, so rivalries only apply vs players. */
+  playerPathModifier(p: PlayerEnt, defender: PlayerEnt | null = null): number {
+    const me = { mainPath: p.mainPath, subPath: p.subPath, hpFraction: p.hp / p.stats.maxHp };
+    const them = defender
+      ? {
+          mainPath: defender.mainPath,
+          subPath: defender.subPath,
+          hpFraction: defender.hp / defender.stats.maxHp,
+        }
+      : null;
+    return pathModifier(this.opts.data.paths, me, them, this.serverHour());
+  }
+
+  /**
+   * Shared by basic attacks and skills. `critBonus` is extra crit chance as a fraction (skills.json critBonus 0.2 =
+   * +20 percentage points). Returns false on a miss.
+   */
+  playerHitMonster(
+    p: PlayerEnt,
+    m: MonsterEnt,
+    multiplier: number,
+    ignoreDef: number,
+    critBonus = 0,
+    magic = p.weapon.magic,
+  ): boolean {
     const stats = this.opts.data.stats;
     p.lastCombatAt = this.now;
     const chance = hitChance(p.stats.hit, m.def.level * 0.5, stats.hitChance.min, stats.hitChance.max);
     if (this.opts.rng() * 100 >= chance) {
       this.events.push({ t: "hit", src: p.id, dst: m.id, dmg: 0, crit: false, miss: true, x: m.x, z: m.z });
       this.provoke(m, p);
-      return;
+      return false;
     }
     const r = computeDamage(
       {
-        attack: p.weapon.magic ? p.stats.matk : p.stats.atk,
+        attack: magic ? p.stats.matk : p.stats.atk,
         skillMultiplier: multiplier,
-        defense: m.def.def,
-        critChancePercent: p.stats.crit + critBonus,
+        defense: m.def.def * m.mods.defMul,
+        pathModifier: this.playerPathModifier(p),
+        critChancePercent: p.stats.crit + critBonus * 100,
         critDamage: stats.critDamage,
+        critDamageBonus: p.mods.critDamageBonus,
         ignoreDef,
         defMitigation: stats.defMitigation,
         variance: stats.damageVariance,
       },
       this.opts.rng,
     );
-    this.damageMonster(m, p, r.damage, r.crit);
+    this.damageMonster(m, p, Math.max(1, Math.round(r.damage * m.mods.damageTakenMul)), r.crit);
+    return true;
   }
 
-  damageMonster(m: MonsterEnt, p: PlayerEnt, dmg: number, crit: boolean) {
+  damageMonster(m: MonsterEnt, p: PlayerEnt | null, dmg: number, crit: boolean, src = p?.id ?? "") {
     if (m.state === "dead") return;
     const dealt = Math.min(m.hp, dmg);
     m.hp -= dealt;
     m.lastHitAt = this.now;
-    m.damageBy.set(p.characterId, (m.damageBy.get(p.characterId) ?? 0) + dealt);
-    this.events.push({ t: "hit", src: p.id, dst: m.id, dmg, crit, miss: false, x: m.x, z: m.z });
+    if (p) m.damageBy.set(p.characterId, (m.damageBy.get(p.characterId) ?? 0) + dealt);
+    this.events.push({ t: "hit", src, dst: m.id, dmg, crit, miss: false, x: m.x, z: m.z });
     if (m.hp <= 0) this.killMonster(m);
-    else this.provoke(m, p);
+    else if (p && !p.gone && !p.dead) this.provoke(m, p);
   }
 
   private provoke(m: MonsterEnt, p: PlayerEnt) {
@@ -573,6 +1177,8 @@ export class World {
     m.hp = 0;
     m.path = null;
     m.targetId = null;
+    m.buffs = [];
+    m.mods = noMonsterMods();
     m.respawnAt = this.now + m.def.respawnMs;
     this.events.push({ t: "death", id: m.id, x: m.x, z: m.z });
 
@@ -586,7 +1192,11 @@ export class World {
     m.damageBy.clear();
     for (const p of eligible) {
       const exp = m.def.exp * this.opts.rate("exp", p) * p.gainMultiplier;
-      const qi = qiFromKill(m.def.level, m.def.qiRate, this.opts.rate("qi", p) * p.gainMultiplier);
+      const qi = qiFromKill(
+        m.def.level,
+        m.def.qiRate,
+        this.opts.rate("qi", p) * p.gainMultiplier * (1 + p.mods.qiGain),
+      );
       this.grant(p, exp, qi);
     }
     if (eligible.length > 0) this.events.push({ t: "kill", monster: m, eligible });
@@ -643,9 +1253,15 @@ export class World {
   private tickMonster(m: MonsterEnt, dt: number) {
     const x0 = m.x;
     const z0 = m.z;
-    switch (m.state) {
+    if (m.buffs.length > 0) this.tickBuffs(m);
+    // Stunned monsters neither move nor attack (GAME_SPEC 4.5 control skills).
+    const state = m.mods.stunned && m.state !== "dead" ? "stunned" : m.state;
+    switch (state) {
+      case "stunned":
+        break;
       case "dead":
-        if (this.now >= m.respawnAt) {
+        // respawnMs 0 = never respawns (instance bosses such as the graduation battle's bandit chief).
+        if (m.def.respawnMs > 0 && this.now >= m.respawnAt) {
           m.hp = m.def.hp;
           m.state = "sleep";
           if (!this.opts.spawns.find((s) => s.id === m.spawnId)?.fixed) this.placeRandom(m);
@@ -673,7 +1289,7 @@ export class World {
       case "return":
         if (!m.path && !m.wantPath && this.now - m.lastPathAt > 500) this.queuePath(m, m.homeX, m.homeZ);
         if (
-          !this.followPath(m, m.def.moveSpeed * 1.5, dt) &&
+          !this.followPath(m, m.def.moveSpeed * 1.5 * m.mods.speedMul, dt) &&
           Math.hypot(m.x - m.homeX, m.z - m.homeZ) < 1.5
         ) {
           m.state = "idle";
@@ -739,7 +1355,8 @@ export class World {
       const p = this.nearestPlayer(m, m.def.aggroRadius);
       if (p) return this.provoke(m, p);
     }
-    if (m.state === "wander" && !this.followPath(m, m.def.moveSpeed * 0.5, dt)) m.state = "idle";
+    if (m.state === "wander" && !this.followPath(m, m.def.moveSpeed * 0.5 * m.mods.speedMul, dt))
+      m.state = "idle";
   }
 
   private tickChase(m: MonsterEnt, dt: number) {
@@ -750,7 +1367,7 @@ export class World {
     }
     const dist = Math.hypot(p.x - m.x, p.z - m.z);
     if (dist > m.def.attackRange + this.cfg.combat.meleeRangeTolerance * 0.5) {
-      this.approach(m, p.x, p.z, m.def.moveSpeed, dt);
+      this.approach(m, p.x, p.z, m.def.moveSpeed * m.mods.speedMul, dt);
       return;
     }
     m.path = null;
@@ -781,7 +1398,7 @@ export class World {
     }
     const r = computeDamage(
       {
-        attack: m.def.atk,
+        attack: m.def.atk * m.mods.atkMul,
         skillMultiplier: multiplier,
         defense: p.stats.def,
         critChancePercent: 5,
@@ -791,7 +1408,13 @@ export class World {
       },
       this.opts.rng,
     );
-    this.damagePlayer(p, r.damage, r.crit, m.id);
+    const dmg = Math.max(1, Math.round(r.damage * p.mods.damageTaken));
+    this.damagePlayer(p, dmg, r.crit, m.id);
+    // Reflect (stance / guard enlightenment) sends part of the damage back.
+    if (p.mods.reflect > 0 && !p.dead) {
+      const back = Math.max(1, Math.round(dmg * p.mods.reflect));
+      this.damageMonster(m, p, back, false);
+    }
   }
 
   damagePlayer(p: PlayerEnt, dmg: number, crit: boolean, src: string) {
@@ -806,6 +1429,11 @@ export class World {
       p.path = null;
       p.dirX = 0;
       p.dirZ = 0;
+      p.combo = [];
+      if (p.buffs.length > 0) {
+        p.buffs = [];
+        this.recalc(p);
+      }
       this.events.push({ t: "death", id: p.id, x: p.x, z: p.z });
       // TODO(GAME_SPEC 13): death penalty (EXP loss / durability) is undecided.
     }

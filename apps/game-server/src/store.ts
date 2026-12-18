@@ -9,7 +9,7 @@ import {
   type ItemDef,
 } from "@mk7/shared";
 
-type Tx = Prisma.TransactionClient;
+export type Tx = Prisma.TransactionClient;
 
 export interface InventoryItem {
   id: string;
@@ -73,12 +73,12 @@ export class GameStore {
   private readonly queues = new Map<string, Promise<unknown>>();
 
   constructor(
-    private readonly prisma: PrismaClient,
+    readonly prisma: PrismaClient,
     private readonly data: GameData,
   ) {}
 
   /** Serialise work per character inside this process. */
-  private run<T>(characterId: string, fn: () => Promise<T>): Promise<T> {
+  run<T>(characterId: string, fn: () => Promise<T>): Promise<T> {
     const prev = this.queues.get(characterId) ?? Promise.resolve();
     const next = prev.then(fn, fn);
     const settled = next.catch(() => undefined);
@@ -89,7 +89,8 @@ export class GameStore {
     return next;
   }
 
-  private tx<T>(characterId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  /** One transaction with the character row locked, queued behind any other work for that character. */
+  tx<T>(characterId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.run(characterId, () =>
       this.prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM "Character" WHERE id = ${characterId}::uuid FOR UPDATE`;
@@ -426,7 +427,7 @@ export class GameStore {
       const def = this.def(it.itemDefId);
       if (def.type !== "weapon" && def.type !== "armor") return { ok: false, reason: "not_equipment" };
       if (level < def.levelReq) return { ok: false, reason: "level_too_low" };
-      // TODO(phase 3): school weapon restrictions once a character joins a school (recruits may use every type).
+      // TODO(GAME_SPEC 13): per-school weapon restrictions (no data defines them yet; recruits may use every type).
       const equippedRows = await tx.itemInstance.findMany({
         where: { ownerId: characterId, location: "equip" },
       });
@@ -496,6 +497,34 @@ export class GameStore {
       data: { characterId, itemDefId: it.itemDefId, itemInstanceId: it.id, delta: -qty, reason },
     });
     return { ok: true, value: this.def(it.itemDefId) };
+  }
+
+  /** Remove `qty` of an item type from the bag (resignation letters, reset scrolls …), oldest stacks first. */
+  async consumeByDef(
+    tx: Tx,
+    characterId: string,
+    itemDefId: string,
+    qty: number,
+    reason: string,
+    refId?: string,
+  ) {
+    const stacks = await tx.itemInstance.findMany({
+      where: { ownerId: characterId, location: "bag", itemDefId },
+      orderBy: [{ createdAt: "asc" }, { slot: "asc" }],
+    });
+    if (stacks.reduce((n, s) => n + s.qty, 0) < qty) return false;
+    let left = qty;
+    for (const st of stacks) {
+      if (left <= 0) break;
+      const take = Math.min(left, st.qty);
+      if (take === st.qty) await tx.itemInstance.delete({ where: { id: st.id } });
+      else await tx.itemInstance.update({ where: { id: st.id }, data: { qty: { decrement: take } } });
+      await tx.itemLedger.create({
+        data: { characterId, itemDefId, itemInstanceId: st.id, delta: -take, reason, refId: refId ?? null },
+      });
+      left -= take;
+    }
+    return true;
   }
 
   /** Move overflow items into free bag slots, oldest first. */

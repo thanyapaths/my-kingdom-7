@@ -136,7 +136,19 @@ for (const b of bots) {
   const c = new Client(args.url!);
   c.auth.token = b.token;
   const room = await c.joinOrCreate(`zone:${ZONE}`, { characterId: b.characterId });
-  for (const t of ["me", "inventory", "fx", "loot", "gain", "error", "rateEvents", "kicked"])
+  for (const t of [
+    "me",
+    "inventory",
+    "fx",
+    "loot",
+    "gain",
+    "error",
+    "rateEvents",
+    "kicked",
+    "skills",
+    "progress",
+    "quests",
+  ])
     room.onMessage(t, () => {});
   rooms.push(room);
   stops.push(behave(room));

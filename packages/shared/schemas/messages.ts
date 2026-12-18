@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DropFilter, EquipSlot } from "./game.ts";
+import { StatBlock } from "./data.ts";
 
 /**
  * Options a client passes when joining a game room. Only identifiers — never results.
@@ -44,6 +45,48 @@ export const ClientMessages = {
   claimOverflow: Empty,
   setDropFilter: DropFilter,
   inventory: Empty,
+
+  // ── phase 3: skills, schools, paths, quests (GAME_SPEC 4.3–4.5, 9.8) ──
+  /** Cast a skill. Target is an entity (enemy skills, aoe_target on an entity) or a ground point (aoe_target). */
+  useSkill: z.object({ skillId: Id, targetId: Id.optional(), x: Coord.optional(), z: Coord.optional() }),
+  /** Study a scripture item from the bag with qi (learns the skill at level 1; may roll enlightenment). */
+  study: z.object({ itemId: z.uuid() }),
+  /** Raise a known skill one level with qi (level 10 also consumes a complete scripture set). */
+  upgradeSkill: z.object({ skillId: Id }),
+  /** Assign up to 10 skills to the hotbar (null = empty slot). */
+  setHotbar: z.object({ slots: z.array(Id.nullable()).max(10) }),
+  openMeridian: z.object({ meridianId: Id }),
+  /** Spend unspent stat points (each value is points to add, not the new total). */
+  allocateStats: StatBlock.extend({
+    str: z.number().int().min(0).max(1000),
+    agi: z.number().int().min(0).max(1000),
+    int: z.number().int().min(0).max(1000),
+    vit: z.number().int().min(0).max(1000),
+    spi: z.number().int().min(0).max(1000),
+  }),
+  /** Refund all allocated points: uses the free reset from joining a school, else a stat reset scroll. */
+  resetStats: Empty,
+  setStance: z.object({ stance: z.enum(["balanced", "offense", "defense", "void"]) }),
+  /** Talk to an NPC in range: the server answers with an "npc" dialog and advances talk objectives. */
+  npcTalk: z.object({ npcId: Id }),
+  acceptQuest: z.object({ questId: Id }),
+  turnInQuest: z.object({ questId: Id }),
+  buy: z.object({ npcId: Id, itemId: Id, qty: z.number().int().min(1).max(99) }),
+  sell: z.object({ itemId: z.uuid(), qty: z.number().int().min(1).max(999) }),
+  /** At a school master after graduating: become a disciple (tier 1, rank 9, free stat reset, starter kit). */
+  joinSchool: z.object({ schoolId: Id }),
+  /** Advance to the next school tier (level, trial quest and silver fee checked by the server). */
+  advanceTier: Empty,
+  /** Leave the current school using a resignation letter; old school skills are kept but locked. */
+  resignSchool: Empty,
+  /** Pick the main path at Lv 20 or the sub path at Lv 60 (GAME_SPEC 4.5). Permanent. */
+  choosePath: z.object({ slot: z.enum(["main", "sub"]), pathId: Id }),
+  /** Trial ground (tutorial lesson 9): borrow a school's signature skill while standing in the area. */
+  trySchoolSkill: z.object({ schoolId: Id }),
+  /** Start the solo graduation battle (tutorial lesson 10); the server answers with "zoneChange". */
+  startGraduation: Empty,
+  /** Leave an instance and return to its return zone; the server answers with "zoneChange". */
+  leaveInstance: Empty,
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 
