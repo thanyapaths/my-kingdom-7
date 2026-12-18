@@ -12,6 +12,7 @@ import {
 } from "@mk7/shared";
 import { PHASE5_FOLLOWER_ERRORS } from "./followerErrors.ts"; // phase 5: followers
 import { PHASE6_COURT_ERRORS } from "./courtErrors.ts"; // phase 6: court
+import { PHASE7_MALL_ERRORS } from "./mallErrors.ts"; // phase 7: Item Mall
 
 // ───────────── server → client payloads (mirrors apps/game-server WorldRoom / store) ─────────────
 
@@ -291,6 +292,7 @@ const KNOWN_ERRORS = new Set<string>([
   ...PHASE5_EQUIPMENT_ERRORS,
   ...PHASE5_FOLLOWER_ERRORS, // phase 5: followers
   ...PHASE6_COURT_ERRORS, // phase 6: court
+  ...PHASE7_MALL_ERRORS, // phase 7: Item Mall
 ]);
 
 /** Translation key for a game-server error code; unknown codes map to a generic message. */

@@ -128,8 +128,14 @@ export class AfkStore {
       let pending = parseCampPending(c.campPending);
       if (c.lastLogoutAt) {
         const logoutAt = c.lastLogoutAt.getTime();
-        // TODO(phase 7): the Item Mall training manual raises the cap to camp.capHoursWithManual (16 h).
-        const capHours = this.data.camp.capHours;
+        // Phase 7: a training manual (Item Mall) running when the character logged out raises the cap to
+        // camp.capHoursWithManual (16 h).
+        const perks = await tx.characterPerks.findUnique({
+          where: { characterId },
+          select: { campManualUntil: true },
+        });
+        const manual = !!perks?.campManualUntil && perks.campManualUntil.getTime() > logoutAt;
+        const capHours = manual ? this.data.camp.capHoursWithManual : this.data.camp.capHours;
         const reward = campReward(
           this.data.camp,
           this.data.config.exp,

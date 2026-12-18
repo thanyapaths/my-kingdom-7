@@ -223,7 +223,18 @@ describe("mountGameUi (jsdom)", () => {
     document.body.append(root);
     const { room, handlers, sent, emit } = fakeRoom();
     const ui = mountGameUiOn(root, room);
-    expect([...handlers.keys()].sort()).toEqual([
+    // phase 7: Item Mall / top-up messages are checked on their own (keeps this list stable across phases).
+    const phase7 = [
+      "expBoost",
+      "mall",
+      "mallFailed",
+      "mallResult",
+      "monthlyClaimed",
+      "topupCredited",
+      "wallet",
+    ];
+    expect(phase7.every((k) => handlers.has(k))).toBe(true);
+    expect([...handlers.keys()].filter((k) => !phase7.includes(k)).sort()).toEqual([
       "bot",
       "camp",
       // phase 6: court

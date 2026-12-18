@@ -3,6 +3,7 @@ import { BotSettings, DropFilter, EquipSlot } from "./game.ts";
 import { StatBlock } from "./data.ts";
 import { CraftType } from "./equipment.ts"; // phase 5: equipment
 import { RankLine } from "./court.ts"; // phase 6: court
+import { MallBuyMsg } from "./mall.ts"; // phase 7
 
 /**
  * Options a client passes when joining a game room. Only identifiers — never results.
@@ -188,6 +189,14 @@ export const ClientMessages = {
   /** Envoy: report a finished redemption task (ends the exile). */
   redeemComplete: z.object({ npcId: Id }),
   // ── end phase 6: court ──
+  // ── phase 7: Item Mall (GAME_SPEC 3.5) ──
+  /** Ask for the Item Mall state ("mall" + "wallet" messages). */
+  mallOpen: Empty,
+  /** Buy a mall product: the price comes from shop.json on the server; repeats of idempotencyKey charge once. */
+  mallBuy: MallBuyMsg,
+  /** Claim today's เบี้ยหวัดขุนนาง bound jade (once per server day while the monthly package runs). */
+  claimMonthly: Empty,
+  // ── end phase 7 ──
 } as const;
 export type ClientMessageType = keyof typeof ClientMessages;
 

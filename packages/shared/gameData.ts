@@ -50,6 +50,9 @@ import { followerItems, loadFollowerData, mergeFollowerDrops, validateFollowerDa
 // ── phase 6: court (GAME_SPEC 7) ──
 import { courtItems, loadCourtData, validateCourtData } from "./courtData.ts";
 // ── end phase 6: court ──
+// ── phase 7: Item Mall and top-up (GAME_SPEC 3.5, 3.6) ──
+import { loadMallData, mallItems, validateMallData } from "./mallData.ts";
+// ── end phase 7 ──
 
 /**
  * Every data file is validated with its Zod schema when first loaded (GAME_SPEC 11), then cross-checked
@@ -80,6 +83,7 @@ export function loadGameData() {
     ...scriptureItems,
     ...followerItems(),
     ...courtItems(), // phase 6: the bestowed weapon
+    ...mallItems(), // phase 7: Item Mall items (EXP elixir, outfits, mounts) live in mall_items.json.
   ];
   const equipment = loadEquipmentData();
   // ── end phase 5: equipment ──
@@ -118,6 +122,9 @@ export function loadGameData() {
     // ── phase 6: court — ranks, season emperors, favour, exams, memorials, eunuch events ──
     court: loadCourtData(),
     // ── end phase 6: court ──
+    // ── phase 7: Item Mall catalog (shop.json) and top-up packages (topup.json) ──
+    mall: loadMallData(),
+    // ── end phase 7 ──
   };
   // phase 5: followers — follower drops are merged into the monster drop tables (one roll per kill).
   mergeFollowerDrops(data.dropTables, data.monsters);
@@ -251,6 +258,9 @@ function validateReferences(d: GameData) {
     }),
   );
   // ── end phase 6: court ──
+  // ── phase 7 ──
+  errors.push(...validateMallData(d.mall, { itemIds: new Set(d.itemById.keys()) }));
+  // ── end phase 7 ──
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);
 }
 

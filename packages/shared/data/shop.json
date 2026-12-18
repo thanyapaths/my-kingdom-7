@@ -1,0 +1,144 @@
+{
+  "timezone": "Asia/Bangkok",
+  "maxQuantityPerPurchase": 99,
+  "maxBagSlotsBonus": 40,
+  "categories": [
+    { "id": "fashion", "name": { "th": "ชุดแฟชั่น / สกินอาวุธ", "en": "Outfits & Weapon Skins" } },
+    { "id": "mounts", "name": { "th": "สัตว์ขี่", "en": "Mounts" } },
+    { "id": "summon", "name": { "th": "ตั๋วอัญเชิญขุนพล", "en": "General Summons" } },
+    { "id": "mercenary", "name": { "th": "ทหารรับจ้าง", "en": "Mercenaries" } },
+    { "id": "convenience", "name": { "th": "ความสะดวก", "en": "Convenience" } },
+    { "id": "monthly", "name": { "th": "แพ็กเกจรายเดือน", "en": "Monthly Package" } }
+  ],
+  "products": [
+    {
+      "id": "outfit_crimson_hanfu",
+      "category": "fashion",
+      "priceJade": 680,
+      "effect": { "kind": "item", "itemId": "outfit_crimson_hanfu", "qty": 1 },
+      "comingSoon": true
+    },
+    {
+      "id": "skin_cloud_pattern_blade",
+      "category": "fashion",
+      "priceJade": 480,
+      "effect": { "kind": "item", "itemId": "skin_cloud_pattern_blade", "qty": 1 },
+      "comingSoon": true
+    },
+    {
+      "id": "mount_ferghana_horse",
+      "category": "mounts",
+      "priceJade": 1280,
+      "effect": { "kind": "item", "itemId": "mount_ferghana_horse", "qty": 1 },
+      "comingSoon": true
+    },
+    {
+      "id": "summon_ticket_1",
+      "category": "summon",
+      "priceJade": 150,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "summon_ticket", "qty": 1 }
+    },
+    {
+      "id": "summon_ticket_10",
+      "category": "summon",
+      "priceJade": 1350,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "summon_ticket", "qty": 10 }
+    },
+    {
+      "id": "summon_ticket_10_newyear",
+      "name": { "th": "ตั๋วอัญเชิญขุนพล ×10 ฉลองปีใหม่", "en": "New Year Summon Tickets ×10" },
+      "category": "summon",
+      "priceJade": 1350,
+      "boundJade": false,
+      "effect": { "kind": "item", "itemId": "summon_ticket", "qty": 10 },
+      "availableFrom": "2026-12-31T17:00:00Z",
+      "availableUntil": "2027-01-15T17:00:00Z",
+      "discount": { "percent": 20 },
+      "limit": { "max": 1, "period": "lifetime" }
+    },
+    {
+      "id": "promotion_token_wood",
+      "category": "mercenary",
+      "priceJade": 20,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "promotion_token_wood", "qty": 1 }
+    },
+    {
+      "id": "promotion_token_copper",
+      "category": "mercenary",
+      "priceJade": 60,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "promotion_token_copper", "qty": 1 }
+    },
+    {
+      "id": "promotion_token_silver",
+      "category": "mercenary",
+      "priceJade": 180,
+      "effect": { "kind": "item", "itemId": "promotion_token_silver", "qty": 1 },
+      "limit": { "max": 10, "period": "week" }
+    },
+    {
+      "id": "promotion_token_gold",
+      "category": "mercenary",
+      "priceJade": 600,
+      "effect": { "kind": "item", "itemId": "promotion_token_gold", "qty": 1 },
+      "limit": { "max": 2, "period": "week" }
+    },
+    {
+      "id": "line_change_manual",
+      "category": "mercenary",
+      "priceJade": 300,
+      "effect": { "kind": "item", "itemId": "line_change_manual", "qty": 1 }
+    },
+    {
+      "id": "recruit_notice",
+      "category": "mercenary",
+      "priceJade": 30,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "recruit_notice", "qty": 1 }
+    },
+    {
+      "id": "barracks_expansion",
+      "name": { "th": "ขยายค่ายทหาร (+5 ช่อง)", "en": "Barracks Expansion (+5 slots)" },
+      "category": "mercenary",
+      "priceJade": 200,
+      "boundJade": true,
+      "effect": { "kind": "barracks_expand", "steps": 1 }
+    },
+    {
+      "id": "bag_slots_10",
+      "name": { "th": "ขยายกระเป๋า (+10 ช่อง)", "en": "Bag Expansion (+10 slots)" },
+      "category": "convenience",
+      "priceJade": 200,
+      "boundJade": true,
+      "effect": { "kind": "bag_slots", "slots": 10 }
+    },
+    {
+      "id": "training_manual_30d",
+      "name": { "th": "ตำราเร่งฝึก (30 วัน)", "en": "Accelerated Training Manual (30 days)" },
+      "category": "convenience",
+      "priceJade": 300,
+      "boundJade": true,
+      "effect": { "kind": "camp_manual", "days": 30 }
+    },
+    {
+      "id": "edict_tokens_2h",
+      "name": { "th": "ป้ายราชโองการเพิ่ม (2 ชั่วโมง)", "en": "Extra Edict Tokens (2 hours)" },
+      "category": "convenience",
+      "priceJade": 50,
+      "boundJade": true,
+      "effect": { "kind": "bot_seconds", "seconds": 7200 },
+      "limit": { "max": 3, "period": "day" }
+    },
+    {
+      "id": "exp_elixir",
+      "category": "convenience",
+      "priceJade": 80,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_elixir", "qty": 1 },
+      "limit": { "max": 5, "period": "day" }
+    }
+  ]
+}

@@ -9,6 +9,8 @@ import { HttpError, sendError } from "./http.ts";
 import { authRoutes } from "./routes/auth.ts";
 import { characterRoutes } from "./routes/characters.ts";
 import { accountRoutes } from "./routes/account.ts";
+import { paymentRoutes } from "./routes/payments.ts"; // phase 7
+import type { PaymentService } from "./payments/service.ts"; // phase 7
 
 export interface AppDeps {
   env: Env;
@@ -16,6 +18,8 @@ export interface AppDeps {
   data: GameData;
   throttle: LoginThrottle;
   mailer: Mailer;
+  /** Phase 7: top-up (GAME_SPEC 3.6). Omitted = no /payments routes. */
+  payments?: PaymentService;
   logger?: boolean;
 }
 
@@ -47,5 +51,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(authRoutes, { prefix: "/auth" });
   await app.register(accountRoutes, { prefix: "/account" });
   await app.register(characterRoutes, { prefix: "/characters" });
+  await app.register(paymentRoutes, { prefix: "/payments" }); // phase 7
   return app;
 }
