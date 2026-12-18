@@ -1,0 +1,45 @@
+[
+  {
+    "id": "han_founders",
+    "name": { "th": "ผู้ก่อตั้งฮั่น", "en": "Founders of the Han" },
+    "desc": { "th": "ATK ทั้งทีม +12%", "en": "+12% ATK for the whole team" },
+    "members": ["liu_bang", "han_xin", "zhang_liang"],
+    "min": 3,
+    "effects": { "atkPercent": 0.12 }
+  },
+  {
+    "id": "peach_garden",
+    "name": { "th": "สามพี่น้องสวนท้อ", "en": "Oath of the Peach Garden" },
+    "desc": { "th": "HP ทั้งทีม +10%", "en": "+10% HP for the whole team" },
+    "members": ["guan_yu", "liu_bei", "zhang_fei"],
+    "min": 2,
+    "effects": { "hpPercent": 0.1 }
+  },
+  {
+    "id": "rivals_across_eras",
+    "name": { "th": "คู่ปรับข้ามยุค", "en": "Rivals Across the Ages" },
+    "desc": {
+      "th": "ATK +20% แต่ความภักดีลด 1/นาทีระหว่างต่อสู้",
+      "en": "+20% ATK, but loyalty drops by 1 per minute in combat"
+    },
+    "members": ["lu_bu", "xiang_yu"],
+    "min": 2,
+    "effects": { "atkPercent": 0.2, "loyaltyLossPerMinuteInCombat": 1 }
+  },
+  {
+    "id": "iron_frontier",
+    "name": { "th": "ทัพเหล็กชายแดน", "en": "Iron Army of the Frontier" },
+    "desc": { "th": "DEF ทหารรับจ้าง +15%", "en": "+15% DEF for mercenaries" },
+    "members": ["bai_qi", "meng_tian"],
+    "min": 2,
+    "effects": { "mercDefPercent": 0.15 }
+  },
+  {
+    "id": "yang_family_generals",
+    "name": { "th": "ขุนพลตระกูลหยาง", "en": "Generals of the Yang Family" },
+    "desc": { "th": "HP ทั้งทีม +8%", "en": "+8% HP for the whole team" },
+    "members": ["yang_ye", "yang_yanzhao"],
+    "min": 2,
+    "effects": { "hpPercent": 0.08 }
+  }
+]

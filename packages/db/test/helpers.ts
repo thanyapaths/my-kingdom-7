@@ -9,6 +9,6 @@ export function testPrisma(): PrismaClient {
 /** Empties every table touched by tests. */
 export async function resetDb(prisma: PrismaClient) {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "AuditLog", "Character", "PasswordResetToken", "RefreshToken", "Account" CASCADE',
+    'TRUNCATE "AuditLog", "Character", "PasswordResetToken", "RefreshToken", "Account", "CourtJobRun" CASCADE',
   );
 }

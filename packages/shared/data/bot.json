@@ -1,0 +1,9 @@
+{
+  "dailyFreeSeconds": 14400,
+  "maxStoredSeconds": 43200,
+  "timezone": "Asia/Bangkok",
+  "purchase": { "seconds": 3600, "priceSilver": 500, "maxPerDay": 2 },
+  "expQiMultiplier": 0.8,
+  "huntRadius": { "min": 5, "max": 40 },
+  "maxSkills": 8
+}

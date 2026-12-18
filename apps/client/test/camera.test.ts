@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NullEngine } from "@babylonjs/core/Engines/nullEngine.js";
 import { Scene } from "@babylonjs/core/scene.js";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { IsoCamera, CAMERA } from "../src/game/camera.ts";
 
 function cam() {
@@ -35,5 +36,16 @@ describe("IsoCamera", () => {
     for (let i = 0; i < 10; i++) c.zoom(1);
     c.update(10, c.camera.target);
     expect(c.camera.radius).toBeCloseTo(CAMERA.zoomLevels.at(-1)!);
+  });
+  it("keeps the ~50° tilt while following a target that moves north/south", () => {
+    const c = cam();
+    const target = new Vector3(0, 0, 0);
+    for (let i = 0; i < 300; i++) {
+      target.z += 0.07;
+      c.update(1 / 60, target);
+      c.camera.getViewMatrix(true);
+    }
+    expect(90 - (c.camera.beta * 180) / Math.PI).toBeCloseTo(CAMERA.elevationDeg);
+    expect(c.camera.target.z).toBeGreaterThan(19);
   });
 });

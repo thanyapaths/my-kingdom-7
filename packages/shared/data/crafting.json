@@ -1,0 +1,195 @@
+{
+  "professions": [
+    {
+      "id": "weaponsmith",
+      "name": {
+        "th": "ช่างตีอาวุธ",
+        "en": "Weaponsmith"
+      }
+    },
+    {
+      "id": "armorsmith",
+      "name": {
+        "th": "ช่างเกราะ",
+        "en": "Armoursmith"
+      }
+    },
+    {
+      "id": "bowyer",
+      "name": {
+        "th": "ช่างธนู-หน้าไม้",
+        "en": "Bowyer"
+      }
+    },
+    {
+      "id": "jeweler",
+      "name": {
+        "th": "ช่างเครื่องประดับ",
+        "en": "Jeweller"
+      }
+    },
+    {
+      "id": "tailor",
+      "name": {
+        "th": "ช่างตัดเย็บ",
+        "en": "Tailor"
+      }
+    }
+  ],
+  "maxProfessions": 2,
+  "maxLevel": 100,
+  "expCurve": {
+    "base": 40,
+    "exponent": 1.4
+  },
+  "grades": [
+    {
+      "id": "common",
+      "lines": 2,
+      "special": 0,
+      "chance": 0.6,
+      "valueRange": [0.6, 1.0],
+      "color": "green",
+      "signature": false
+    },
+    {
+      "id": "fine",
+      "lines": 3,
+      "special": 0,
+      "chance": 0.28,
+      "valueRange": [0.6, 1.0],
+      "color": "blue",
+      "signature": false
+    },
+    {
+      "id": "superior",
+      "lines": 3,
+      "special": 0,
+      "chance": 0.1,
+      "valueRange": [0.8, 1.0],
+      "color": "purple",
+      "signature": true
+    },
+    {
+      "id": "masterwork",
+      "lines": 4,
+      "special": 1,
+      "chance": 0.02,
+      "valueRange": [0.8, 1.0],
+      "color": "gold",
+      "signature": true
+    }
+  ],
+  "bonus": {
+    "perLevelAboveRecipe": 0.01,
+    "maxLevelBonus": 0.5,
+    "materialGrade": {
+      "white": 0,
+      "green": 0.05,
+      "blue": 0.1,
+      "purple": 0.2,
+      "gold": 0.3
+    },
+    "school": {
+      "mohist": 0.05
+    }
+  },
+  "schoolExpBonus": {
+    "mohist": 0.1
+  },
+  "siegeSchools": ["mohist"],
+  "catalysts": [
+    {
+      "itemId": "catalyst_crit",
+      "optionId": "crit"
+    },
+    {
+      "itemId": "catalyst_str",
+      "optionId": "str"
+    },
+    {
+      "itemId": "catalyst_vit",
+      "optionId": "vit"
+    },
+    {
+      "itemId": "catalyst_atk",
+      "optionId": "atk"
+    }
+  ],
+  "refine": {
+    "stoneItemId": "refine_stone",
+    "lockItemId": "option_lock",
+    "silver": 100
+  },
+  "dismantle": {
+    "byGrade": {
+      "white": [
+        {
+          "itemId": "iron_ore",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "green": [
+        {
+          "itemId": "iron_ore",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "itemId": "enhance_stone_low",
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "blue": [
+        {
+          "itemId": "fine_steel",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "itemId": "enhance_stone_low",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "purple": [
+        {
+          "itemId": "fine_steel",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "itemId": "crystal_shard",
+          "min": 1,
+          "max": 2
+        },
+        {
+          "itemId": "enhance_stone_mid",
+          "min": 0,
+          "max": 1
+        }
+      ],
+      "gold": [
+        {
+          "itemId": "fine_steel",
+          "min": 4,
+          "max": 6
+        },
+        {
+          "itemId": "crystal_shard",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "itemId": "enhance_stone_mid",
+          "min": 1,
+          "max": 2
+        }
+      ]
+    },
+    "fragmentItemId": "option_fragment",
+    "fragmentsPerLine": 1
+  }
+}

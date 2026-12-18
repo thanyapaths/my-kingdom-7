@@ -24,10 +24,13 @@ describe("characters", () => {
       level: 1,
       school: null,
       schoolTier: 0,
-      zoneId: "test_plain",
+      zoneId: "changan_outskirts",
     });
     const list = await ctx.app.inject({ method: "GET", url: "/characters", headers: bearer(token) });
     expect(list.json().characters).toHaveLength(1);
+    // Placed at the recruit camp spawn point of the starting zone, not at the map origin (the river).
+    const row = await ctx.prisma.character.findUniqueOrThrow({ where: { id: res.json().id } });
+    expect([row.x, row.z]).toEqual([0, 46]);
   });
 
   it("allows at most 3 characters per server, even when created concurrently", async () => {
@@ -74,7 +77,7 @@ describe("characters", () => {
       headers: bearer(token),
     });
     expect(sel.statusCode).toBe(200);
-    expect(sel.json().zoneId).toBe("test_plain");
+    expect(sel.json().zoneId).toBe("changan_outskirts");
     expect(
       (await ctx.app.inject({ method: "DELETE", url: `/characters/${mine.id}`, headers: bearer(token) }))
         .statusCode,

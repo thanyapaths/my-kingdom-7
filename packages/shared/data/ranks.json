@@ -1,0 +1,231 @@
+{
+  "joinRank": 9,
+  "directPromotionUpTo": 3,
+  "ranks": [
+    {
+      "rank": 9,
+      "names": {
+        "military": {
+          "th": "นายสิบ",
+          "en": "Sergeant"
+        },
+        "civil": {
+          "th": "เสมียน",
+          "en": "Clerk"
+        }
+      },
+      "unlocks": [],
+      "promotion": null
+    },
+    {
+      "rank": 8,
+      "names": {
+        "military": {
+          "th": "นายร้อย",
+          "en": "Captain"
+        },
+        "civil": {
+          "th": "นายอำเภอ",
+          "en": "County Magistrate"
+        }
+      },
+      "unlocks": [],
+      "promotion": {
+        "levelReq": 15,
+        "favorReq": 0,
+        "feeSilver": 200,
+        "military": {
+          "merit": 100
+        },
+        "civil": {
+          "merit": 60,
+          "examGrade": "xiucai"
+        }
+      }
+    },
+    {
+      "rank": 7,
+      "names": {
+        "military": {
+          "th": "นายพัน",
+          "en": "Major"
+        },
+        "civil": {
+          "th": "ผู้ตรวจการ",
+          "en": "Inspector"
+        }
+      },
+      "unlocks": [],
+      "promotion": {
+        "levelReq": 25,
+        "favorReq": 0,
+        "feeSilver": 1000,
+        "military": {
+          "merit": 400
+        },
+        "civil": {
+          "merit": 240,
+          "examGrade": "xiucai"
+        }
+      }
+    },
+    {
+      "rank": 6,
+      "names": {
+        "military": {
+          "th": "ผู้บังคับกอง",
+          "en": "Commandant"
+        },
+        "civil": {
+          "th": "เจ้าเมืองเล็ก",
+          "en": "Prefect"
+        }
+      },
+      "unlocks": ["small_city"],
+      "promotion": {
+        "levelReq": 35,
+        "favorReq": 1000,
+        "feeSilver": 3000,
+        "military": {
+          "merit": 1200
+        },
+        "civil": {
+          "merit": 700,
+          "examGrade": "juren"
+        }
+      }
+    },
+    {
+      "rank": 5,
+      "names": {
+        "military": {
+          "th": "แม่ทัพ",
+          "en": "General"
+        },
+        "civil": {
+          "th": "ขุนนางกรม",
+          "en": "Ministry Official"
+        }
+      },
+      "unlocks": ["ur_generals"],
+      "promotion": {
+        "levelReq": 50,
+        "favorReq": 1000,
+        "feeSilver": 8000,
+        "military": {
+          "merit": 3000
+        },
+        "civil": {
+          "merit": 1800,
+          "examGrade": "juren"
+        }
+      }
+    },
+    {
+      "rank": 4,
+      "names": {
+        "military": {
+          "th": "แม่ทัพภาค",
+          "en": "Regional General"
+        },
+        "civil": {
+          "th": "เจ้ากรม",
+          "en": "Minister"
+        }
+      },
+      "unlocks": ["large_city"],
+      "promotion": {
+        "levelReq": 65,
+        "favorReq": 1500,
+        "feeSilver": 20000,
+        "military": {
+          "merit": 7000
+        },
+        "civil": {
+          "merit": 4200,
+          "examGrade": "jinshi"
+        }
+      }
+    },
+    {
+      "rank": 3,
+      "names": {
+        "military": {
+          "th": "จอมพล",
+          "en": "Marshal"
+        },
+        "civil": {
+          "th": "เสนาบดี",
+          "en": "Chancellor"
+        }
+      },
+      "unlocks": ["audience", "memorial"],
+      "promotion": {
+        "levelReq": 80,
+        "favorReq": 2000,
+        "feeSilver": 50000,
+        "military": {
+          "merit": 15000
+        },
+        "civil": {
+          "merit": 9000,
+          "examGrade": "jinshi"
+        }
+      }
+    },
+    {
+      "rank": 2,
+      "names": {
+        "military": {
+          "th": "มหาจอมพล",
+          "en": "Grand Marshal"
+        },
+        "civil": {
+          "th": "ราชครู",
+          "en": "Imperial Tutor"
+        }
+      },
+      "unlocks": ["vote"],
+      "promotion": {
+        "levelReq": 95,
+        "favorReq": 3000,
+        "feeSilver": 0,
+        "military": {
+          "merit": 25000
+        },
+        "civil": {
+          "merit": 15000,
+          "examGrade": "jinshi"
+        }
+      },
+      "limitPerLine": 5
+    },
+    {
+      "rank": 1,
+      "names": {
+        "military": {
+          "th": "มหาเสนาบดีฝ่ายทหาร",
+          "en": "Grand Minister of War"
+        },
+        "civil": {
+          "th": "อัครมหาเสนาบดี",
+          "en": "Grand Chancellor"
+        }
+      },
+      "unlocks": ["vote", "unique"],
+      "promotion": {
+        "levelReq": 105,
+        "favorReq": 3000,
+        "feeSilver": 0,
+        "military": {
+          "merit": 25000
+        },
+        "civil": {
+          "merit": 15000,
+          "examGrade": "jinshi"
+        }
+      },
+      "limitPerLine": 1
+    }
+  ]
+}

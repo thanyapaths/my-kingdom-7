@@ -1,0 +1,384 @@
+{
+  "scalePerItemLevel": 0.02,
+  "bossMonsterIds": ["bandit_chief"],
+  "sources": {
+    "monster": {
+      "lines": [
+        {
+          "count": 0,
+          "weight": 50
+        },
+        {
+          "count": 1,
+          "weight": 35
+        },
+        {
+          "count": 2,
+          "weight": 15
+        }
+      ],
+      "valueRange": [0.4, 0.8],
+      "specialChance": 0
+    },
+    "boss": {
+      "lines": [
+        {
+          "count": 1,
+          "weight": 50
+        },
+        {
+          "count": 2,
+          "weight": 35
+        },
+        {
+          "count": 3,
+          "weight": 15
+        }
+      ],
+      "valueRange": [0.5, 0.9],
+      "specialChance": 0.05
+    }
+  },
+  "options": [
+    {
+      "id": "str",
+      "name": {
+        "th": "พละกำลัง",
+        "en": "Strength"
+      },
+      "stat": "str",
+      "max": 8,
+      "unit": "flat",
+      "weight": 10,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "agi",
+      "name": {
+        "th": "ว่องไว",
+        "en": "Agility"
+      },
+      "stat": "agi",
+      "max": 8,
+      "unit": "flat",
+      "weight": 10,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "int",
+      "name": {
+        "th": "ปัญญา",
+        "en": "Intellect"
+      },
+      "stat": "int",
+      "max": 8,
+      "unit": "flat",
+      "weight": 10,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "vit",
+      "name": {
+        "th": "ทนทาน",
+        "en": "Vitality"
+      },
+      "stat": "vit",
+      "max": 8,
+      "unit": "flat",
+      "weight": 10,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "spi",
+      "name": {
+        "th": "จิตวิญญาณ",
+        "en": "Spirit"
+      },
+      "stat": "spi",
+      "max": 8,
+      "unit": "flat",
+      "weight": 10,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "hp",
+      "name": {
+        "th": "พลังชีวิต",
+        "en": "Max HP"
+      },
+      "stat": "hp",
+      "max": 120,
+      "unit": "flat",
+      "weight": 8,
+      "slots": ["helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "mp",
+      "name": {
+        "th": "พลังภายใน",
+        "en": "Max MP"
+      },
+      "stat": "mp",
+      "max": 80,
+      "unit": "flat",
+      "weight": 8,
+      "slots": ["helmet", "armor", "boots", "accessory", "seal"]
+    },
+    {
+      "id": "atk",
+      "name": {
+        "th": "พลังโจมตี",
+        "en": "Attack"
+      },
+      "stat": "atk",
+      "max": 12,
+      "unit": "flat",
+      "weight": 8,
+      "slots": ["weapon", "accessory"]
+    },
+    {
+      "id": "matk",
+      "name": {
+        "th": "พลังเวท",
+        "en": "Spell power"
+      },
+      "stat": "matk",
+      "max": 12,
+      "unit": "flat",
+      "weight": 8,
+      "slots": ["weapon", "accessory"]
+    },
+    {
+      "id": "def",
+      "name": {
+        "th": "พลังป้องกัน",
+        "en": "Defence"
+      },
+      "stat": "def",
+      "max": 10,
+      "unit": "flat",
+      "weight": 8,
+      "slots": ["helmet", "armor", "boots"]
+    },
+    {
+      "id": "mdef",
+      "name": {
+        "th": "ต้านทานเวท",
+        "en": "Spell resistance"
+      },
+      "stat": "mdef",
+      "max": 10,
+      "unit": "flat",
+      "weight": 8,
+      "slots": ["helmet", "armor", "boots", "accessory"]
+    },
+    {
+      "id": "crit",
+      "name": {
+        "th": "โอกาสคริติคอล",
+        "en": "Critical chance"
+      },
+      "stat": "crit",
+      "max": 4,
+      "unit": "points",
+      "weight": 6,
+      "slots": ["weapon", "helmet", "accessory", "seal"]
+    },
+    {
+      "id": "atk_pct",
+      "name": {
+        "th": "พลังโจมตี %",
+        "en": "Attack %"
+      },
+      "stat": "atkPercent",
+      "max": 0.06,
+      "unit": "fraction",
+      "weight": 5,
+      "slots": ["weapon", "seal"]
+    },
+    {
+      "id": "def_pct",
+      "name": {
+        "th": "พลังป้องกัน %",
+        "en": "Defence %"
+      },
+      "stat": "defPercent",
+      "max": 0.06,
+      "unit": "fraction",
+      "weight": 5,
+      "slots": ["armor", "helmet", "seal"]
+    },
+    {
+      "id": "hp_pct",
+      "name": {
+        "th": "พลังชีวิต %",
+        "en": "Max HP %"
+      },
+      "stat": "hpPercent",
+      "max": 0.06,
+      "unit": "fraction",
+      "weight": 5,
+      "slots": ["armor", "accessory", "seal"]
+    },
+    {
+      "id": "qi_gain",
+      "name": {
+        "th": "ปราณที่ได้รับ %",
+        "en": "Qi gained %"
+      },
+      "stat": "qiGain",
+      "max": 0.08,
+      "unit": "fraction",
+      "weight": 4,
+      "slots": ["helmet", "accessory", "seal"]
+    },
+    {
+      "id": "lifesteal",
+      "name": {
+        "th": "ดูดเลือด %",
+        "en": "Life steal %"
+      },
+      "stat": "lifesteal",
+      "max": 0.03,
+      "unit": "fraction",
+      "weight": 3,
+      "slots": ["weapon"]
+    },
+    {
+      "id": "cdr",
+      "name": {
+        "th": "ลดคูลดาวน์ %",
+        "en": "Cooldown reduction %"
+      },
+      "stat": "cooldownReduction",
+      "max": 0.05,
+      "unit": "fraction",
+      "weight": 3,
+      "slots": ["helmet", "accessory", "seal"]
+    },
+    {
+      "id": "vs_cavalry",
+      "name": {
+        "th": "ดาเมจใส่ทหารม้า %",
+        "en": "Damage vs cavalry %"
+      },
+      "stat": "vsCavalry",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 4,
+      "slots": ["weapon"]
+    },
+    {
+      "id": "path_deva",
+      "name": {
+        "th": "ประสานวิถีเทวะ",
+        "en": "Deva Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "deva"
+    },
+    {
+      "id": "path_naga",
+      "name": {
+        "th": "ประสานวิถีนาคา",
+        "en": "Naga Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "naga"
+    },
+    {
+      "id": "path_yaksha",
+      "name": {
+        "th": "ประสานวิถียักษา",
+        "en": "Yaksha Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "yaksha"
+    },
+    {
+      "id": "path_gandharva",
+      "name": {
+        "th": "ประสานวิถีคนธรรพ์",
+        "en": "Gandharva Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "gandharva"
+    },
+    {
+      "id": "path_asura",
+      "name": {
+        "th": "ประสานวิถีอสุรา",
+        "en": "Asura Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "asura"
+    },
+    {
+      "id": "path_garuda",
+      "name": {
+        "th": "ประสานวิถีครุฑา",
+        "en": "Garuda Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "garuda"
+    },
+    {
+      "id": "path_kinnara",
+      "name": {
+        "th": "ประสานวิถีกินนรา",
+        "en": "Kinnara Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "kinnara"
+    },
+    {
+      "id": "path_mahoraga",
+      "name": {
+        "th": "ประสานวิถีมโหรคา",
+        "en": "Mahoraga Resonance"
+      },
+      "stat": "pathDamage",
+      "max": 0.1,
+      "unit": "fraction",
+      "weight": 1,
+      "slots": ["weapon", "helmet", "armor", "boots", "accessory", "seal"],
+      "special": true,
+      "path": "mahoraga"
+    }
+  ]
+}

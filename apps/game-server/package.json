@@ -14,6 +14,7 @@
     "@colyseus/ws-transport": "^0.18.5",
     "@mk7/db": "workspace:*",
     "@mk7/shared": "workspace:*",
+    "ioredis": "^6.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

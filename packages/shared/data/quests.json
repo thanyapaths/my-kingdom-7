@@ -1,0 +1,177 @@
+[
+  {
+    "id": "tut_01",
+    "chain": "recruit",
+    "levelReq": 1,
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 1: รายงานตัว", "en": "Lesson 1: Report for Duty" },
+    "desc": {
+      "th": "เดินไปหาครูฝึกจางเหลียงในค่าย (WASD หรือคลิกพื้น, Q/E หมุนกล้อง)",
+      "en": "Walk to Drill Instructor Zhang in the camp (WASD or click the ground, Q/E to rotate)"
+    },
+    "objectives": [{ "type": "talk", "npcId": "drill_instructor", "count": 1 }],
+    "rewards": { "exp": 60, "silver": 10, "items": [{ "itemId": "wooden_sword", "qty": 1 }] }
+  },
+  {
+    "id": "tut_02",
+    "chain": "recruit",
+    "levelReq": 1,
+    "requires": "tut_01",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 2: ล่าหมูป่า", "en": "Lesson 2: Boar Hunt" },
+    "desc": {
+      "th": "ปราบหมูป่าที่ทุ่งตะวันตก 3 ตัว (คลิกที่มอนเพื่อโจมตี)",
+      "en": "Defeat 3 wild boars in the western meadow (click a monster to attack)"
+    },
+    "objectives": [{ "type": "kill", "monsterId": "wild_boar", "count": 3 }],
+    "rewards": { "exp": 120, "silver": 20, "items": [{ "itemId": "hp_potion_small", "qty": 5 }] }
+  },
+  {
+    "id": "tut_03",
+    "chain": "recruit",
+    "levelReq": 3,
+    "requires": "tut_02",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 3: กระเป๋าและอุปกรณ์", "en": "Lesson 3: Bag and Gear" },
+    "desc": {
+      "th": "เปิดกระเป๋า (I) สวมอาวุธ และดื่มยาสมานแผล 1 ขวด ร้านเสบียงค่ายเปิดให้ซื้อแล้ว",
+      "en": "Open the bag (I), equip a weapon and drink one wound salve. The camp shop is now open."
+    },
+    "objectives": [
+      { "type": "equip", "slot": "weapon", "count": 1 },
+      { "type": "use_item", "itemId": "hp_potion_small", "count": 1 }
+    ],
+    "rewards": { "exp": 200, "silver": 30, "items": [{ "itemId": "padded_vest", "qty": 1 }] }
+  },
+  {
+    "id": "tut_04",
+    "chain": "recruit",
+    "levelReq": 4,
+    "requires": "tut_03",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 4: ปราณและคัมภีร์", "en": "Lesson 4: Qi and Scriptures" },
+    "desc": {
+      "th": "ศึกษาคัมภีร์ฟันวงล้อมค่ายด้วยปราณ (เปิดหน้าสกิล K)",
+      "en": "Study the Camp Circle Sweep scripture with qi (skills window, K)"
+    },
+    "onAccept": { "items": [{ "itemId": "scripture:recruit_whirlwind", "qty": 1 }] },
+    "objectives": [{ "type": "study", "count": 1 }],
+    "rewards": { "exp": 300, "silver": 30 }
+  },
+  {
+    "id": "tut_05",
+    "chain": "recruit",
+    "levelReq": 5,
+    "requires": "tut_04",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 5: องครักษ์ผู้ภักดี", "en": "Lesson 5: The Loyal Guard" },
+    "desc": {
+      "th": "ตั้งค่าบอทองครักษ์ครั้งแรก (B) รับป้ายราชโองการฟรี 2 ชั่วโมง",
+      "en": "Set up the loyal guard bot for the first time (B) and get 2 free hours of edict tokens"
+    },
+    "objectives": [{ "type": "bot_setup", "count": 1 }],
+    "rewards": { "exp": 350, "botSeconds": 7200 }
+  },
+  {
+    "id": "tut_06",
+    "chain": "recruit",
+    "levelReq": 6,
+    "requires": "tut_05",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 6: สอดแนมป่าโจร", "en": "Lesson 6: Scout the Bandit Woods" },
+    "desc": {
+      "th": "ปราบโจรป่าหน่วยสอดแนม 5 คนที่ป่าทางเหนือ",
+      "en": "Defeat 5 bandit scouts in the northern woods"
+    },
+    "note": "TODO(phase 5+): the spec's lesson 6 teaches party + chat; replace this objective when those systems exist.",
+    "objectives": [{ "type": "kill", "monsterId": "bandit_scout", "count": 5 }],
+    "rewards": { "exp": 500, "silver": 40, "items": [{ "itemId": "mp_potion_small", "qty": 5 }] }
+  },
+  {
+    "id": "tut_07",
+    "chain": "recruit",
+    "levelReq": 7,
+    "requires": "tut_06",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 7: ฝูงหมาป่า", "en": "Lesson 7: The Wolf Pack" },
+    "desc": {
+      "th": "ปราบหมาป่าเทา 3 ตัวที่หุบทางตะวันออกเฉียงเหนือ",
+      "en": "Defeat 3 grey wolves in the north-eastern hollow"
+    },
+    "note": "TODO(phase 5): the spec's lesson 7 hires the first mercenary; replace when the mercenary system exists.",
+    "objectives": [{ "type": "kill", "monsterId": "grey_wolf", "count": 3 }],
+    "rewards": { "exp": 700, "silver": 50, "items": [{ "itemId": "promotion_token_wood", "qty": 1 }] }
+  },
+  {
+    "id": "tut_08",
+    "chain": "recruit",
+    "levelReq": 8,
+    "requires": "tut_07",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 8: ราชโองการรายวัน", "en": "Lesson 8: The Daily Imperial Edict" },
+    "desc": {
+      "th": "รับราชโองการประจำวันจากราชทูตราชสำนักข้างค่าย ทำให้สำเร็จแล้วกลับไปรายงานราชทูต (เปิดระบบความโปรดปราน)",
+      "en": "Take today's imperial edict from the Court Envoy beside the camp, carry it out and report back to the envoy (unlocks imperial favour)"
+    },
+    "objectives": [{ "type": "edict", "count": 1 }],
+    "rewards": { "exp": 900, "silver": 60 }
+  },
+  {
+    "id": "tut_09",
+    "chain": "recruit",
+    "levelReq": 9,
+    "requires": "tut_08",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 9: เยี่ยมชมสำนัก", "en": "Lesson 9: Visit the Schools" },
+    "desc": {
+      "th": "พบอาจารย์ทั้ง 6 สำนักที่ลานทดสอบทางตะวันออก แต่ละท่านให้ลองสกิลเด่นกับหุ่นฟาง",
+      "en": "Meet all 6 school masters at the eastern trial ground; each lets you try a signature skill on the dummies"
+    },
+    "objectives": [{ "type": "talk_school_masters", "count": 6 }],
+    "rewards": { "exp": 1200, "silver": 80 }
+  },
+  {
+    "id": "tut_10",
+    "chain": "recruit",
+    "levelReq": 10,
+    "requires": "tut_09",
+    "giver": "drill_instructor",
+    "name": { "th": "บทฝึก 10: ศึกจบการฝึก", "en": "Lesson 10: Graduation Battle" },
+    "desc": {
+      "th": "คุยกับครูฝึกเพื่อเข้าศึกจบการฝึก ปราบหัวหน้าโจรป่า แล้วไปฝากตัวกับอาจารย์สำนักที่เลือก",
+      "en": "Talk to the instructor to enter the graduation battle, defeat the Bandit Chief, then join the school of your choice"
+    },
+    "objectives": [{ "type": "kill", "monsterId": "bandit_chief", "count": 1 }],
+    "rewards": { "exp": 1500, "silver": 150 },
+    "unlocks": "choose_school",
+    "instanceZoneId": "graduation_camp"
+  },
+  {
+    "id": "tier2_trial",
+    "chain": "school",
+    "levelReq": 40,
+    "giver": "school_master",
+    "name": { "th": "บททดสอบศิษย์เอก", "en": "Senior Disciple Trial" },
+    "desc": {
+      "th": "พิสูจน์ฝีมือต่ออาจารย์: ปราบหมาป่าเทา 30 ตัว",
+      "en": "Prove yourself to your master: defeat 30 grey wolves"
+    },
+    "note": "TODO(content): placeholder trial until level 40 zones and school-specific trials exist.",
+    "objectives": [{ "type": "kill", "monsterId": "grey_wolf", "count": 30 }],
+    "rewards": { "exp": 5000 }
+  },
+  {
+    "id": "tier3_trial",
+    "chain": "school",
+    "levelReq": 80,
+    "giver": "school_master",
+    "name": { "th": "บททดสอบปรมาจารย์", "en": "Grandmaster Trial" },
+    "desc": {
+      "th": "พิสูจน์ฝีมือต่ออาจารย์: ปราบโจรป่าหน่วยสอดแนม 100 คน",
+      "en": "Prove yourself to your master: defeat 100 bandit scouts"
+    },
+    "note": "TODO(content): placeholder trial until level 80 zones and school-specific trials exist.",
+    "objectives": [{ "type": "kill", "monsterId": "bandit_scout", "count": 100 }],
+    "rewards": { "exp": 50000 }
+  }
+]

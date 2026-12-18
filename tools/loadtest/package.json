@@ -1,0 +1,15 @@
+{
+  "name": "@mk7/loadtest",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "loadtest": "tsx --env-file-if-exists=../../.env src/run.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@colyseus/sdk": "^0.18.10",
+    "@mk7/db": "workspace:*",
+    "@mk7/shared": "workspace:*"
+  }
+}

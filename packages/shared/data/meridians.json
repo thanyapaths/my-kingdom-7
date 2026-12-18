@@ -1,0 +1,164 @@
+{
+  "points": 5,
+  "costMultiplierByMeridian": [1, 1.1, 1.2, 1.3, 1.45, 1.6, 1.75, 1.9, 2.1, 2.3, 2.5, 2.8],
+  "baseCostByPoint": [100, 250, 500, 900, 1500],
+  "levelReqByMeridian": [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80],
+  "meridians": [
+    {
+      "id": "lung",
+      "name": {
+        "th": "เส้นลมปราณปอด",
+        "en": "Lung Meridian"
+      },
+      "perPoint": {
+        "hp": 40
+      },
+      "lineBonus": {
+        "hpPercent": 0.05
+      }
+    },
+    {
+      "id": "large_intestine",
+      "name": {
+        "th": "เส้นลมปราณลำไส้ใหญ่",
+        "en": "Large Intestine Meridian"
+      },
+      "perPoint": {
+        "str": 2
+      },
+      "lineBonus": {
+        "atkPercent": 0.03
+      }
+    },
+    {
+      "id": "stomach",
+      "name": {
+        "th": "เส้นลมปราณกระเพาะ",
+        "en": "Stomach Meridian"
+      },
+      "perPoint": {
+        "vit": 2
+      },
+      "lineBonus": {
+        "defPercent": 0.04
+      }
+    },
+    {
+      "id": "spleen",
+      "name": {
+        "th": "เส้นลมปราณม้าม",
+        "en": "Spleen Meridian"
+      },
+      "perPoint": {
+        "hp": 40
+      },
+      "lineBonus": {
+        "hpPercent": 0.05
+      }
+    },
+    {
+      "id": "heart",
+      "name": {
+        "th": "เส้นลมปราณหัวใจ",
+        "en": "Heart Meridian"
+      },
+      "perPoint": {
+        "spi": 2
+      },
+      "lineBonus": {
+        "qiGain": 0.05
+      }
+    },
+    {
+      "id": "small_intestine",
+      "name": {
+        "th": "เส้นลมปราณลำไส้เล็ก",
+        "en": "Small Intestine Meridian"
+      },
+      "perPoint": {
+        "agi": 2
+      },
+      "lineBonus": {
+        "crit": 1.5
+      }
+    },
+    {
+      "id": "bladder",
+      "name": {
+        "th": "เส้นลมปราณกระเพาะปัสสาวะ",
+        "en": "Bladder Meridian"
+      },
+      "perPoint": {
+        "def": 3
+      },
+      "lineBonus": {
+        "damageTaken": -0.03
+      }
+    },
+    {
+      "id": "kidney",
+      "name": {
+        "th": "เส้นลมปราณไต",
+        "en": "Kidney Meridian"
+      },
+      "perPoint": {
+        "mp": 25
+      },
+      "lineBonus": {
+        "mpPercent": 0.05
+      }
+    },
+    {
+      "id": "pericardium",
+      "name": {
+        "th": "เส้นลมปราณเยื่อหุ้มหัวใจ",
+        "en": "Pericardium Meridian"
+      },
+      "perPoint": {
+        "int": 2
+      },
+      "lineBonus": {
+        "matkPercent": 0.03
+      }
+    },
+    {
+      "id": "triple_burner",
+      "name": {
+        "th": "เส้นลมปราณซานเจียว",
+        "en": "Triple Burner Meridian"
+      },
+      "perPoint": {
+        "crit": 0.5
+      },
+      "lineBonus": {
+        "critDamage": 0.1
+      }
+    },
+    {
+      "id": "gallbladder",
+      "name": {
+        "th": "เส้นลมปราณถุงน้ำดี",
+        "en": "Gallbladder Meridian"
+      },
+      "perPoint": {
+        "atk": 3
+      },
+      "lineBonus": {
+        "atkPercent": 0.04
+      }
+    },
+    {
+      "id": "liver",
+      "name": {
+        "th": "เส้นลมปราณตับ",
+        "en": "Liver Meridian"
+      },
+      "perPoint": {
+        "matk": 3
+      },
+      "lineBonus": {
+        "matkPercent": 0.04
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "currency": "THB",
+  "timezone": "Asia/Bangkok",
+  "requireVerifiedEmail": false,
+  "maxPendingOrders": 5,
+  "orderTtlMinutes": 60,
+  "firstTopup": { "multiplier": 2, "kinds": ["jade"] },
+  "packages": [
+    { "id": "jade_60", "kind": "jade", "amount": 3500, "jade": 60 },
+    { "id": "jade_300", "kind": "jade", "amount": 15900, "jade": 300 },
+    { "id": "jade_980", "kind": "jade", "amount": 49900, "jade": 980 },
+    { "id": "jade_1980", "kind": "jade", "amount": 99900, "jade": 1980 },
+    { "id": "jade_6480", "kind": "jade", "amount": 299000, "jade": 6480 },
+    {
+      "id": "monthly_stipend",
+      "kind": "monthly",
+      "amount": 14900,
+      "jade": 0,
+      "monthly": { "days": 30, "boundJadePerDay": 100 }
+    }
+  ]
+}

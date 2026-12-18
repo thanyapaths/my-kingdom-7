@@ -1,0 +1,23 @@
+[
+  {
+    "id": "recruit_triple_cut",
+    "name": { "th": "สามดาบทลายค่าย", "en": "Camp-Breaker Triple Cut" },
+    "sequence": ["recruit_basic_slash", "recruit_whirlwind", "recruit_basic_slash"],
+    "windowMs": 2000,
+    "finisherMultiplier": 1.5
+  },
+  {
+    "id": "naga_tidal_chain",
+    "name": { "th": "คลื่นซัดต่อเนื่อง", "en": "Tidal Chain" },
+    "sequence": ["naga_wave_palm", "naga_whirlpool"],
+    "windowMs": 2000,
+    "finisherMultiplier": 1.35
+  },
+  {
+    "id": "assassin_execution",
+    "name": { "th": "เงาประหาร", "en": "Shadow Execution" },
+    "sequence": ["assassin_vein_cut", "assassin_shadow_stab"],
+    "windowMs": 2000,
+    "finisherMultiplier": 1.4
+  }
+]

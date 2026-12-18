@@ -1,0 +1,27 @@
+{
+  "camp_merchant": {
+    "unlockQuestId": "tut_03",
+    "items": [
+      { "itemId": "hp_potion_small", "price": 10 },
+      { "itemId": "mp_potion_small", "price": 12 },
+      { "itemId": "wooden_sword", "price": 20 },
+      { "itemId": "training_spear", "price": 20 },
+      { "itemId": "training_crossbow", "price": 20 },
+      { "itemId": "paper_fan", "price": 20 },
+      { "itemId": "padded_vest", "price": 15 },
+      { "itemId": "straw_sandals", "price": 8 }
+    ]
+  },
+  "blacksmith": {
+    "items": [
+      { "itemId": "iron_ore", "price": 5 },
+      { "itemId": "hardwood", "price": 5 },
+      { "itemId": "hemp_cloth", "price": 5 },
+      { "itemId": "crystal_shard", "price": 30 },
+      { "itemId": "fine_steel", "price": 45 },
+      { "itemId": "enhance_stone_low", "price": 20 },
+      { "itemId": "enhance_stone_mid", "price": 80 },
+      { "itemId": "refine_stone", "price": 200 }
+    ]
+  }
+}

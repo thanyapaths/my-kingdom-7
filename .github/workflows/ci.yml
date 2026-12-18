@@ -17,7 +17,11 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U mk7" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
     env:
+      REDIS_URL: redis://localhost:6379
       DATABASE_URL: postgresql://mk7:mk7_dev_password@localhost:5432/mk7_test
       TEST_DATABASE_URL: postgresql://mk7:mk7_dev_password@localhost:5432/mk7_test
     steps:

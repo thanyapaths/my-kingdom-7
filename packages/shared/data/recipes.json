@@ -1,0 +1,279 @@
+[
+  {
+    "id": "iron_jian",
+    "craftType": "weaponsmith",
+    "level": 1,
+    "output": "iron_jian",
+    "materials": [
+      {
+        "itemId": "iron_ore",
+        "qty": 6
+      },
+      {
+        "itemId": "hardwood",
+        "qty": 2
+      }
+    ],
+    "silver": 100,
+    "exp": 20,
+    "source": "npc",
+    "price": 200
+  },
+  {
+    "id": "iron_spear",
+    "craftType": "weaponsmith",
+    "level": 5,
+    "output": "iron_spear",
+    "materials": [
+      {
+        "itemId": "iron_ore",
+        "qty": 6
+      },
+      {
+        "itemId": "hardwood",
+        "qty": 4
+      }
+    ],
+    "silver": 120,
+    "exp": 25,
+    "source": "npc",
+    "price": 300
+  },
+  {
+    "id": "crescent_glaive",
+    "craftType": "weaponsmith",
+    "level": 15,
+    "output": "crescent_glaive",
+    "materials": [
+      {
+        "itemId": "fine_steel",
+        "qty": 4
+      },
+      {
+        "itemId": "iron_ore",
+        "qty": 8
+      },
+      {
+        "itemId": "hardwood",
+        "qty": 4
+      },
+      {
+        "itemId": "wolf_fang",
+        "qty": 4
+      }
+    ],
+    "silver": 400,
+    "exp": 60,
+    "source": "boss",
+    "scrollItemId": "recipe_crescent_glaive"
+  },
+  {
+    "id": "ganjiang_sword",
+    "craftType": "weaponsmith",
+    "level": 30,
+    "output": "ganjiang_sword",
+    "materials": [
+      {
+        "itemId": "fine_steel",
+        "qty": 20
+      },
+      {
+        "itemId": "crystal_shard",
+        "qty": 10
+      }
+    ],
+    "silver": 5000,
+    "exp": 300,
+    "source": "quest",
+    "scrollItemId": "recipe_ganjiang"
+  },
+  {
+    "id": "moye_sword",
+    "craftType": "weaponsmith",
+    "level": 30,
+    "output": "moye_sword",
+    "materials": [
+      {
+        "itemId": "fine_steel",
+        "qty": 20
+      },
+      {
+        "itemId": "crystal_shard",
+        "qty": 10
+      }
+    ],
+    "silver": 5000,
+    "exp": 300,
+    "source": "quest",
+    "scrollItemId": "recipe_moye"
+  },
+  {
+    "id": "battering_ram_kit",
+    "craftType": "weaponsmith",
+    "level": 10,
+    "output": "battering_ram_kit",
+    "materials": [
+      {
+        "itemId": "hardwood",
+        "qty": 20
+      },
+      {
+        "itemId": "iron_ore",
+        "qty": 10
+      }
+    ],
+    "silver": 500,
+    "exp": 40,
+    "source": "npc",
+    "price": 500,
+    "siege": true
+  },
+  {
+    "id": "qin_crossbow",
+    "craftType": "bowyer",
+    "level": 1,
+    "output": "qin_crossbow",
+    "materials": [
+      {
+        "itemId": "hardwood",
+        "qty": 6
+      },
+      {
+        "itemId": "iron_ore",
+        "qty": 2
+      },
+      {
+        "itemId": "boar_hide",
+        "qty": 2
+      }
+    ],
+    "silver": 100,
+    "exp": 20,
+    "source": "npc",
+    "price": 200
+  },
+  {
+    "id": "crane_feather_fan",
+    "craftType": "tailor",
+    "level": 1,
+    "output": "crane_feather_fan",
+    "materials": [
+      {
+        "itemId": "hemp_cloth",
+        "qty": 4
+      },
+      {
+        "itemId": "hardwood",
+        "qty": 2
+      },
+      {
+        "itemId": "crystal_shard",
+        "qty": 1
+      }
+    ],
+    "silver": 100,
+    "exp": 20,
+    "source": "npc",
+    "price": 200
+  },
+  {
+    "id": "traveler_boots",
+    "craftType": "tailor",
+    "level": 1,
+    "output": "traveler_boots",
+    "materials": [
+      {
+        "itemId": "hemp_cloth",
+        "qty": 4
+      },
+      {
+        "itemId": "boar_hide",
+        "qty": 2
+      }
+    ],
+    "silver": 80,
+    "exp": 15,
+    "source": "npc",
+    "price": 150
+  },
+  {
+    "id": "lamellar_armor",
+    "craftType": "armorsmith",
+    "level": 1,
+    "output": "lamellar_armor",
+    "materials": [
+      {
+        "itemId": "iron_ore",
+        "qty": 8
+      },
+      {
+        "itemId": "boar_hide",
+        "qty": 4
+      }
+    ],
+    "silver": 120,
+    "exp": 20,
+    "source": "npc",
+    "price": 200
+  },
+  {
+    "id": "iron_helmet",
+    "craftType": "armorsmith",
+    "level": 1,
+    "output": "iron_helmet",
+    "materials": [
+      {
+        "itemId": "iron_ore",
+        "qty": 5
+      },
+      {
+        "itemId": "boar_hide",
+        "qty": 1
+      }
+    ],
+    "silver": 80,
+    "exp": 15,
+    "source": "npc",
+    "price": 150
+  },
+  {
+    "id": "bronze_ring",
+    "craftType": "jeweler",
+    "level": 1,
+    "output": "bronze_ring",
+    "materials": [
+      {
+        "itemId": "iron_ore",
+        "qty": 2
+      },
+      {
+        "itemId": "crystal_shard",
+        "qty": 2
+      }
+    ],
+    "silver": 80,
+    "exp": 15,
+    "source": "npc",
+    "price": 150
+  },
+  {
+    "id": "officer_seal",
+    "craftType": "jeweler",
+    "level": 5,
+    "output": "officer_seal",
+    "materials": [
+      {
+        "itemId": "crystal_shard",
+        "qty": 3
+      },
+      {
+        "itemId": "hardwood",
+        "qty": 1
+      }
+    ],
+    "silver": 120,
+    "exp": 25,
+    "source": "npc",
+    "price": 300
+  }
+]

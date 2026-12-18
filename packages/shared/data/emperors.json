@@ -1,0 +1,112 @@
+{
+  "seasonWeeks": { "min": 8, "max": 12 },
+  "emperors": [
+    {
+      "id": "han_wudi",
+      "name": { "th": "ฮั่นอู่ตี้", "en": "Emperor Wu of Han" },
+      "era": "han",
+      "reign": { "th": "141–87 ปีก่อนคริสตกาล", "en": "141–87 BC" },
+      "capital": {
+        "cityId": "changan",
+        "name": { "th": "ฉางอาน", "en": "Chang'an" },
+        "regionId": "yongzhou"
+      },
+      "likes": [
+        { "th": "ขยายดินแดน", "en": "Expanding the realm" },
+        { "th": "ชนะศึก", "en": "Winning battles" }
+      ],
+      "dislikes": [{ "th": "ยอมแพ้", "en": "Surrender" }],
+      "multipliers": {
+        "battle_win": 1.5,
+        "boss_kill": 1.5,
+        "city_tax": 1.2,
+        "surrender": 2,
+        "defense_loss": 1.5
+      },
+      "audienceLines": [
+        {
+          "th": "ม้าของเราไปถึงที่ใด แผ่นดินของเราก็ถึงที่นั่น",
+          "en": "Wherever Our horses can ride, Our realm shall reach."
+        },
+        {
+          "th": "ทัพที่ถอยไม่ใช่ทัพของเรา จงกลับไปรบให้ชนะ",
+          "en": "An army that retreats is no army of Ours. Go and win."
+        }
+      ]
+    },
+    {
+      "id": "wu_zetian",
+      "name": { "th": "บูเช็กเทียน", "en": "Wu Zetian" },
+      "era": "tang",
+      "reign": { "th": "ค.ศ. 690–705 (ราชวงศ์โจว)", "en": "AD 690–705 (Zhou dynasty)" },
+      "capital": { "cityId": "luoyang", "name": { "th": "ลั่วหยาง", "en": "Luoyang" }, "regionId": "yuzhou" },
+      "likes": [
+        { "th": "ความภักดี", "en": "Loyalty" },
+        { "th": "ผู้มีความสามารถ", "en": "Men and women of talent" }
+      ],
+      "dislikes": [{ "th": "การกล่าวโทษเท็จ", "en": "False accusations" }],
+      "multipliers": {
+        "edict": 1.3,
+        "exam": 1.5,
+        "audience": 1.2,
+        "failed_impeachment": 2
+      },
+      "audienceLines": [
+        {
+          "th": "ผู้ใดมีความสามารถ ข้าไม่ถามว่ามาจากตระกูลใด",
+          "en": "Show Us talent, and We will not ask what family you come from."
+        },
+        { "th": "ความภักดีของท่าน ข้าจดจำไว้", "en": "We remember your loyalty." }
+      ]
+    },
+    {
+      "id": "song_huizong",
+      "name": { "th": "ซ่งฮุยจง", "en": "Emperor Huizong of Song" },
+      "era": "song",
+      "reign": { "th": "ค.ศ. 1100–1126", "en": "AD 1100–1126" },
+      "capital": { "cityId": "kaifeng", "name": { "th": "ไคเฟิง", "en": "Kaifeng" }, "regionId": "yuzhou" },
+      "likes": [
+        { "th": "ศิลปะ", "en": "The arts" },
+        { "th": "ของกำนัลหายาก", "en": "Rare gifts" }
+      ],
+      "dislikes": [{ "th": "ศึกสงครามยืดเยื้อ", "en": "Drawn-out wars" }],
+      "multipliers": {
+        "rare_gift": 1.6,
+        "tribute": 1.3,
+        "battle_win": 0.7,
+        "boss_kill": 0.8,
+        "defense_loss": 0.8
+      },
+      "audienceLines": [
+        {
+          "th": "ภาพวาดดีๆ สักภาพ มีค่ากว่าชัยชนะร้อยครั้ง",
+          "en": "One fine painting is worth more than a hundred victories."
+        },
+        { "th": "นำของงามมาให้ข้าดูบ้างสิ", "en": "Bring Us something beautiful to look at." }
+      ]
+    }
+  ],
+  "seasons": [
+    {
+      "id": "s1",
+      "number": 1,
+      "emperorId": "han_wudi",
+      "start": "2026-11-02T00:00:00+07:00",
+      "end": "2027-01-25T00:00:00+07:00"
+    },
+    {
+      "id": "s2",
+      "number": 2,
+      "emperorId": "wu_zetian",
+      "start": "2027-01-25T00:00:00+07:00",
+      "end": "2027-04-19T00:00:00+07:00"
+    },
+    {
+      "id": "s3",
+      "number": 3,
+      "emperorId": "song_huizong",
+      "start": "2027-04-19T00:00:00+07:00",
+      "end": "2027-07-12T00:00:00+07:00"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "paths": [
+    {
+      "id": "deva",
+      "name": { "th": "เทวะ", "en": "Deva" },
+      "style": { "th": "แสง ฮีล บัฟ", "en": "Light, healing, buffs" }
+    },
+    {
+      "id": "naga",
+      "name": { "th": "นาคา", "en": "Naga" },
+      "style": { "th": "น้ำ AoE คอมโบ", "en": "Water, AoE, combos" }
+    },
+    {
+      "id": "yaksha",
+      "name": { "th": "ยักษา", "en": "Yaksha" },
+      "style": { "th": "ความเร็ว ลอบโจมตี แรงขึ้นกลางคืน", "en": "Speed, ambush, stronger at night" }
+    },
+    {
+      "id": "gandharva",
+      "name": { "th": "คนธรรพ์", "en": "Gandharva" },
+      "style": { "th": "ดนตรี บัฟ/ดีบัฟวงกว้าง", "en": "Music, wide buffs/debuffs" }
+    },
+    {
+      "id": "asura",
+      "name": { "th": "อสุรา", "en": "Asura" },
+      "style": { "th": "คลั่ง ยิ่งเลือดน้อยยิ่งแรง", "en": "Frenzy, stronger at low HP" }
+    },
+    {
+      "id": "garuda",
+      "name": { "th": "ครุฑา", "en": "Garuda" },
+      "style": { "th": "อากาศ เจาะเกราะ", "en": "Air, armour piercing" }
+    },
+    {
+      "id": "kinnara",
+      "name": { "th": "กินนรา", "en": "Kinnara" },
+      "style": { "th": "ร่ายรำ ภาพลวง ควบคุม", "en": "Dance, illusion, control" }
+    },
+    {
+      "id": "mahoraga",
+      "name": { "th": "มโหรคา", "en": "Mahoraga" },
+      "style": { "th": "ดิน พิษ แทงก์", "en": "Earth, poison, tank" }
+    }
+  ],
+  "mainPathLevel": 20,
+  "subPathLevel": 60,
+  "rivalries": [
+    { "attacker": "garuda", "defender": "naga", "multiplier": 1.25 },
+    { "attacker": "naga", "defender": "garuda", "multiplier": 0.85 },
+    { "attacker": "garuda", "defender": "mahoraga", "multiplier": 1.15 }
+  ],
+  "lowerHpBonusPairs": [{ "a": "deva", "b": "asura", "bonus": 0.1 }],
+  "synergies": [
+    { "main": "gandharva", "sub": "kinnara", "unlocksSkill": "celestial_pageant", "eitherOrder": true }
+  ],
+  "deviations": [
+    { "a": "deva", "b": "asura" },
+    { "a": "garuda", "b": "naga" }
+  ],
+  "deviation": { "damageBonus": 0.15, "hpLossPercent": 0.01, "intervalMs": 5000 },
+  "asuraLowHp": { "maxBonus": 0.3 },
+  "yakshaNight": { "bonus": 0.1, "nightStartHour": 19, "nightEndHour": 5 },
+  "eraBonusPerGeneral": 0.05
+}
