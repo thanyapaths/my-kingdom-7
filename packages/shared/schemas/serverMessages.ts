@@ -205,3 +205,122 @@ export interface EnhanceAnnounceMsg {
   level: number;
 }
 // ── end phase 5: equipment ──
+// ── phase 5: followers (GAME_SPEC 5) ──
+
+export type FollowerMode = "follow" | "attack" | "defend";
+
+export interface MercenaryView {
+  id: string;
+  /** The localised name is built from the seed (mercenaryName). */
+  seed: number;
+  classId: string;
+  tier: number;
+  level: number;
+  exp: number;
+  expToNext: number;
+  quality: number;
+  traits: string[];
+  originRegionId: string;
+  morale: number;
+  unpaidDays: number;
+  dailyWage: number;
+  /** Primary stats (class base + spread + growth + promotion bonuses). */
+  primary: { str: number; agi: number; int: number; vit: number; spi: number; hp: number };
+  combat: { maxHp: number; atk: number; def: number };
+  tonic: boolean;
+  /** Epoch ms (server clock) until the injury heals, or null. */
+  injuredUntil: number | null;
+  deployed: boolean;
+}
+
+export interface GeneralView {
+  id: string;
+  generalDefId: string;
+  level: number;
+  exp: number;
+  expToNext: number;
+  stars: number;
+  loyalty: number;
+  /** False when the owner's rank is below the general's requirement (50% strength, loyalty drops). */
+  rankMet: boolean;
+  combat: { maxHp: number; atk: number; def: number };
+  injuredUntil: number | null;
+  deployed: boolean;
+}
+
+/** "followers": the barracks, sent on join and after every follower change. */
+export interface FollowersMsg {
+  mercenaries: MercenaryView[];
+  generals: GeneralView[];
+  barracks: { used: number; capacity: number; max: number; nextExpandCost: number | null };
+  slots: { openWorld: number; dungeon: number; maxGenerals: number; inInstance: boolean };
+  summonPoints: number;
+  /** Jade balances for the summon window (TODO(phase 7): the Item Mall owns top-ups). */
+  jade: number;
+  boundJade: number;
+  /** bannerId → pity counters. */
+  pity: Record<string, { sinceSSR: number; sinceUR: number }>;
+  mode: FollowerMode;
+  /** Active bond ids. */
+  bonds: string[];
+  /** Server clock when the message was built (injury countdowns). */
+  asOf: number;
+}
+
+export interface ApplicantView {
+  slot: number;
+  seed: number;
+  quality: number;
+  traits: string[];
+  originRegionId: string;
+  hireCost: number;
+  dailyWage: number;
+  primary: { str: number; agi: number; int: number; vit: number; spi: number; hp: number };
+}
+
+/** "recruitCamp": reply to recruitOpen / recruitRefresh / hireMercenary. Hired slots are null. */
+export interface RecruitCampMsg {
+  npcId: string;
+  applicants: (ApplicantView | null)[];
+  refreshesAt: number;
+  refreshCost: number;
+}
+
+/** "summonResult": reply to summonGenerals. */
+export interface SummonResultMsg {
+  bannerId: string;
+  results: {
+    generalId: string;
+    rarity: string;
+    forced: "ssr" | "ur" | null;
+    isNew: boolean;
+    soulItemId?: string;
+  }[];
+  pointsGained: number;
+  paidWith: "jade" | "bound_jade" | "ticket";
+}
+
+/** "followerGrowth": a mercenary levelled up and rolled its stats (green numbers, gold for a leap). */
+export interface FollowerGrowthMsg {
+  mercenaryId: string;
+  level: number;
+  gains: { str: number; agi: number; int: number; vit: number; spi: number; hp: number };
+  leaps: string[];
+}
+
+/** "followerEvent": toasts for things that happen to followers. */
+export type FollowerEventMsg =
+  | { kind: "injured"; followerKind: "mercenary" | "general"; id: string }
+  | { kind: "deserted"; names: number[] }
+  | { kind: "wages"; paid: number; unpaid: number }
+  | { kind: "disobeyed"; generalDefId: string }
+  | { kind: "promoted"; mercenaryId: string; classId: string }
+  | { kind: "merged"; generalId: string; stars: number; manuals: number }
+  | { kind: "levelUp"; followerKind: "general"; id: string; level: number };
+
+/** "followerNpc": the player talked to a recruiter or a drill master in range. */
+export interface FollowerNpcMsg {
+  npcId: string;
+  role: "recruiter" | "drill_master";
+}
+// ── end phase 5: followers ──

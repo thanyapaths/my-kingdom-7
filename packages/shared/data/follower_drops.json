@@ -1,0 +1,14 @@
+[
+  { "table": "bandit_scout", "itemId": "material_sword_steel", "chance": 0.03 },
+  { "table": "bandit_scout", "itemId": "material_bow_feather", "chance": 0.02 },
+  { "table": "bandit_scout", "itemId": "material_spear_shaft", "chance": 0.02 },
+  { "table": "grey_wolf", "itemId": "material_war_horn", "chance": 0.03 },
+  { "table": "grey_wolf", "itemId": "material_bridle", "chance": 0.02 },
+  { "table": "wild_boar", "itemId": "material_medicine_manual", "chance": 0.015 },
+  { "table": "bandit_chief", "itemId": "wound_salve", "chance": 0.2 },
+  { "table": "bandit_chief", "itemId": "promotion_token_copper", "chance": 0.1 },
+  { "table": "bandit_chief", "itemId": "line_change_manual", "chance": 0.02 },
+  { "table": "*", "minMonsterLevel": 20, "itemId": "promotion_token_copper", "chance": 0.01 },
+  { "table": "*", "minMonsterLevel": 35, "itemId": "promotion_token_silver", "chance": 0.004 },
+  { "table": "*", "minMonsterLevel": 60, "itemId": "promotion_token_gold", "chance": 0.001 }
+]

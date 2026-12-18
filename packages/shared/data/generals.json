@@ -1,0 +1,1200 @@
+[
+  {
+    "id": "bai_qi",
+    "name": {
+      "th": "ไป๋ฉี่",
+      "en": "Bai Qi"
+    },
+    "era": "qin",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_bai_qi_changping_encirclement", "gen_bai_qi_yique_victory"],
+    "commandBuff": {
+      "atk": 0.1
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#2b2b2b",
+    "bio": {
+      "th": "แม่ทัพแคว้นฉินยุคจั้นกั๋ว ผู้ชนะศึกอีเชวี่ยและศึกฉางผิง",
+      "en": "Qin general of the Warring States who won the battles of Yique and Changping"
+    }
+  },
+  {
+    "id": "meng_tian",
+    "name": {
+      "th": "เหมิงเถียน",
+      "en": "Meng Tian"
+    },
+    "era": "qin",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_meng_tian_drive_back_xiongnu", "gen_meng_tian_great_wall_garrison"],
+    "commandBuff": {
+      "def": 0.08
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#2b2b2b",
+    "bio": {
+      "th": "แม่ทัพฉินผู้ขับไล่ซยงหนูและคุมงานกำแพงทางเหนือ",
+      "en": "Qin general who drove back the Xiongnu and oversaw the northern walls"
+    }
+  },
+  {
+    "id": "li_si",
+    "name": {
+      "th": "หลี่ซือ",
+      "en": "Li Si"
+    },
+    "era": "qin",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_li_si_unified_script", "gen_li_si_petition_against_expulsion"],
+    "commandBuff": {
+      "morale": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#2b2b2b",
+    "bio": {
+      "th": "อัครมหาเสนาบดีแห่งฉิน ผู้รวมตัวอักษรและมาตราชั่งตวงวัด",
+      "en": "Qin chancellor who standardised the script and the measures"
+    }
+  },
+  {
+    "id": "zhang_han",
+    "name": {
+      "th": "จางหาน",
+      "en": "Zhang Han"
+    },
+    "era": "qin",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhang_han_lishan_army", "gen_zhang_han_strike_at_dingtao"],
+    "commandBuff": {
+      "troopCapacity": 0.05
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#2b2b2b",
+    "bio": {
+      "th": "แม่ทัพฉินผู้นำกองทัพนักโทษลี่ซานออกปราบกบฏ",
+      "en": "Qin general who led the Lishan convict army against the rebels"
+    }
+  },
+  {
+    "id": "xiang_yu",
+    "name": {
+      "th": "ฌ้อปาอ๋อง",
+      "en": "Xiang Yu"
+    },
+    "era": "han",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_xiang_yu_break_the_cauldrons", "gen_xiang_yu_uproot_mountains"],
+    "commandBuff": {
+      "atk": 0.12
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "ผู้นำแคว้นฉู่ตะวันตก ผู้ทุบหม้อจมเรือที่จวี้ลู่",
+      "en": "Hegemon-King of Western Chu who broke the cauldrons and sank the boats at Julu"
+    }
+  },
+  {
+    "id": "han_xin",
+    "name": {
+      "th": "หานซิ่น",
+      "en": "Han Xin"
+    },
+    "era": "han",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_han_xin_back_to_the_river", "gen_han_xin_the_more_the_better"],
+    "commandBuff": {
+      "troopCapacity": 0.25
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "แม่ทัพผู้วางแผนศึกหันหลังชนแม่น้ำให้ราชวงศ์ฮั่น",
+      "en": "Han general famed for fighting with his back to the river"
+    }
+  },
+  {
+    "id": "zhang_liang",
+    "name": {
+      "th": "จางเหลียง",
+      "en": "Zhang Liang"
+    },
+    "era": "han",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhang_liang_plans_within_tent", "gen_zhang_liang_chu_songs"],
+    "commandBuff": {
+      "atk": 0.05,
+      "def": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "ที่ปรึกษาของหลิวปัง ผู้วางแผนในกระโจมชนะศึกนอกพันลี้",
+      "en": "Liu Bang's strategist who won battles a thousand li away from within his tent"
+    }
+  },
+  {
+    "id": "liu_bang",
+    "name": {
+      "th": "หลิวปัง",
+      "en": "Liu Bang"
+    },
+    "era": "han",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_liu_bang_three_article_covenant", "gen_liu_bang_song_of_great_wind"],
+    "commandBuff": {
+      "morale": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "ปฐมจักรพรรดิราชวงศ์ฮั่น ผู้ประกาศสัญญาสามข้อแก่ชาวกวนจง",
+      "en": "Founding emperor of the Han who proclaimed the Three-Article Covenant"
+    }
+  },
+  {
+    "id": "xiao_he",
+    "name": {
+      "th": "เซียวเหอ",
+      "en": "Xiao He"
+    },
+    "era": "han",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_xiao_he_guanzhong_supply", "gen_xiao_he_moonlight_chase"],
+    "commandBuff": {
+      "troopCapacity": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "อัครมหาเสนาบดีฮั่น ผู้ไล่ตามหานซิ่นใต้แสงจันทร์และดูแลเสบียงกวนจง",
+      "en": "Han chancellor who chased Han Xin by moonlight and kept Guanzhong's supplies flowing"
+    }
+  },
+  {
+    "id": "huo_qubing",
+    "name": {
+      "th": "ฮั่วชวี่ปิ้ง",
+      "en": "Huo Qubing"
+    },
+    "era": "han",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_huo_qubing_hexi_raid", "gen_huo_qubing_rite_at_langjuxu"],
+    "commandBuff": {
+      "speed": 0.1
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "แม่ทัพหนุ่มของฮั่นอู่ตี้ ผู้ตีทะลวงเหอซีและขึ้นบูชาเขาหล่างจวีซีว์",
+      "en": "Young Han cavalry general who raided the Hexi Corridor and held the rite at Langjuxu"
+    }
+  },
+  {
+    "id": "fan_kuai",
+    "name": {
+      "th": "ฝานไคว่",
+      "en": "Fan Kuai"
+    },
+    "era": "han",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_fan_kuai_storm_hongmen", "gen_fan_kuai_shield_at_tent_gate"],
+    "commandBuff": {
+      "def": 0.03
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "ขุนพลของหลิวปัง ผู้บุกเข้างานเลี้ยงหงเหมิน",
+      "en": "Liu Bang's general who burst into the Hongmen feast"
+    }
+  },
+  {
+    "id": "zhou_bo",
+    "name": {
+      "th": "โจวปั๋ว",
+      "en": "Zhou Bo"
+    },
+    "era": "han",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhou_bo_northern_army_oath", "gen_zhou_bo_quell_the_lu"],
+    "commandBuff": {
+      "morale": 0.03
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#8a2e22",
+    "bio": {
+      "th": "ขุนพลฮั่นผู้ยึดกองทัพเหนือปราบตระกูลหลี่ว์",
+      "en": "Han general who took command of the Northern Army to put down the Lü clan"
+    }
+  },
+  {
+    "id": "zhuge_liang",
+    "name": {
+      "th": "ขงเบ้ง",
+      "en": "Zhuge Liang"
+    },
+    "era": "three_kingdoms",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhuge_liang_eight_formations", "gen_zhuge_liang_wooden_ox"],
+    "commandBuff": {
+      "atk": 0.08,
+      "def": 0.08
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "อัครมหาเสนาบดีจ๊กก๊ก ผู้คิดค้นแผนผังค่ายกลแปดทิศและวัวไม้ม้าเลื่อน",
+      "en": "Shu Han chancellor credited with the Eight Formations and the wooden ox"
+    }
+  },
+  {
+    "id": "guan_yu",
+    "name": {
+      "th": "กวนอู",
+      "en": "Guan Yu"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_guan_yu_slay_yan_liang", "gen_guan_yu_flood_seven_armies"],
+    "commandBuff": {
+      "atk": 0.06
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลของเล่าปี่ ผู้ฟันงันเหลียงที่แป๊ะเบ๊และทดน้ำท่วมเจ็ดทัพ",
+      "en": "Liu Bei's general who slew Yan Liang at Baima and flooded the seven armies"
+    }
+  },
+  {
+    "id": "zhao_yun",
+    "name": {
+      "th": "จูล่ง",
+      "en": "Zhao Yun"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhao_yun_changban_rescue", "gen_zhao_yun_empty_camp_ruse"],
+    "commandBuff": {
+      "def": 0.06
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลจ๊กก๊ก ผู้ฝ่าทัพที่เตียงปันและใช้แผนค่ายว่างริมแม่น้ำฮั่น",
+      "en": "Shu general of the Changban rescue and the empty-camp ruse by the Han River"
+    }
+  },
+  {
+    "id": "lu_bu",
+    "name": {
+      "th": "ลิโป้",
+      "en": "Lü Bu"
+    },
+    "era": "three_kingdoms",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_lu_bu_shoot_the_halberd", "gen_lu_bu_flying_general"],
+    "commandBuff": {
+      "atk": 0.15
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลผู้ได้สมญาขุนพลเหิน ผู้ยิงทวนกลางประตูค่าย",
+      "en": "The 'Flying General' who shot the halberd at the camp gate"
+    }
+  },
+  {
+    "id": "cao_cao",
+    "name": {
+      "th": "โจโฉ",
+      "en": "Cao Cao"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_cao_cao_burn_wuchao", "gen_cao_cao_tuntian_farms"],
+    "commandBuff": {
+      "troopCapacity": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ผู้ครองวุยก๊ก ผู้เผาเสบียงอูเจ๋าในศึกกัวต๋อและตั้งนาทหาร",
+      "en": "Lord of Wei who burned the Wuchao granaries at Guandu and set up military farms"
+    }
+  },
+  {
+    "id": "sun_quan",
+    "name": {
+      "th": "ซุนกวน",
+      "en": "Sun Quan"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_sun_quan_red_cliffs_alliance", "gen_sun_quan_jiangdong_legacy"],
+    "commandBuff": {
+      "morale": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ผู้ครองง่อก๊ก ผู้ร่วมพันธมิตรกับเล่าปี่ในศึกผาแดง",
+      "en": "Ruler of Wu who allied with Liu Bei at Red Cliffs"
+    }
+  },
+  {
+    "id": "zhou_yu",
+    "name": {
+      "th": "จิวยี่",
+      "en": "Zhou Yu"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhou_yu_fire_at_red_cliffs", "gen_zhou_yu_wrong_note"],
+    "commandBuff": {
+      "atk": 0.06
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "แม่ทัพง่อก๊กผู้นำทัพเผาศึกผาแดง",
+      "en": "Wu commander who led the fire attack at Red Cliffs"
+    }
+  },
+  {
+    "id": "liu_bei",
+    "name": {
+      "th": "เล่าปี่",
+      "en": "Liu Bei"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_liu_bei_benevolent_lord", "gen_liu_bei_founding_shu"],
+    "commandBuff": {
+      "morale": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ปฐมจักรพรรดิจ๊กก๊ก ผู้เลื่องลือเรื่องความเมตตาต่อราษฎร",
+      "en": "Founding emperor of Shu Han, remembered for his benevolence"
+    }
+  },
+  {
+    "id": "zhang_fei",
+    "name": {
+      "th": "เตียวหุย",
+      "en": "Zhang Fei"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhang_fei_roar_at_changban", "gen_zhang_fei_victory_at_dangqu"],
+    "commandBuff": {
+      "def": 0.05
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลจ๊กก๊ก ผู้ยืนขวางสะพานเตียงปันและชนะที่ต้างฉวี",
+      "en": "Shu general who held Changban Bridge and won at Dangqu"
+    }
+  },
+  {
+    "id": "xu_huang",
+    "name": {
+      "th": "ซิหลง",
+      "en": "Xu Huang"
+    },
+    "era": "three_kingdoms",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_xu_huang_relief_of_fancheng", "gen_xu_huang_discipline"],
+    "commandBuff": {
+      "def": 0.03
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลวุยผู้ตีฝ่าวงล้อมฝานเฉิง โจโฉยกย่องว่ามีวินัยแบบโจวย่าฟู",
+      "en": "Wei general who relieved Fancheng; Cao Cao likened his discipline to Zhou Yafu's"
+    }
+  },
+  {
+    "id": "gan_ning",
+    "name": {
+      "th": "กำเหลง",
+      "en": "Gan Ning"
+    },
+    "era": "three_kingdoms",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_gan_ning_hundred_riders", "gen_gan_ning_river_bells"],
+    "commandBuff": {
+      "speed": 0.05
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลง่อผู้นำทหารม้าร้อยนายบุกปล้นค่ายวุย",
+      "en": "Wu general who raided the Wei camp with a hundred riders"
+    }
+  },
+  {
+    "id": "wei_yan",
+    "name": {
+      "th": "อุยเอี๋ยน",
+      "en": "Wei Yan"
+    },
+    "era": "three_kingdoms",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_wei_yan_ziwu_plan", "gen_wei_yan_warden_of_hanzhong"],
+    "commandBuff": {
+      "def": 0.03
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#2e5a3a",
+    "bio": {
+      "th": "ขุนพลจ๊กผู้รักษาฮั่นจงและเสนอแผนหุบเขาจื่ออู่",
+      "en": "Shu general who held Hanzhong and proposed the Ziwu Valley plan"
+    }
+  },
+  {
+    "id": "li_jing",
+    "name": {
+      "th": "หลี่จิ้ง",
+      "en": "Li Jing"
+    },
+    "era": "tang",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_li_jing_night_raid_dingxiang", "gen_li_jing_li_weigong"],
+    "commandBuff": {
+      "atk": 0.05,
+      "speed": 0.05
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#a0742a",
+    "bio": {
+      "th": "แม่ทัพถังผู้บุกติ้งเซียงยามค่ำและตำราถามตอบหลี่เว่ยกง",
+      "en": "Tang general of the night raid on Dingxiang and the Questions of Li Weigong"
+    }
+  },
+  {
+    "id": "qin_qiong",
+    "name": {
+      "th": "ฉินฉยง",
+      "en": "Qin Qiong"
+    },
+    "era": "tang",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_qin_qiong_mace", "gen_qin_qiong_door_guardian"],
+    "commandBuff": {
+      "def": 0.05
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#a0742a",
+    "bio": {
+      "th": "ขุนพลถังผู้ภายหลังได้รับบูชาเป็นเทพทวารบาล",
+      "en": "Tang general later revered as a door guardian"
+    }
+  },
+  {
+    "id": "wu_zetian",
+    "name": {
+      "th": "บูเช็กเทียน",
+      "en": "Wu Zetian"
+    },
+    "era": "tang",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_wu_zetian_edict_of_zhou", "gen_wu_zetian_open_examinations"],
+    "commandBuff": {
+      "atk": 0.1,
+      "morale": 0.1,
+      "troopCapacity": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#a0742a",
+    "bio": {
+      "th": "จักรพรรดินีองค์เดียวของจีน ผู้ขยายการสอบคัดเลือกขุนนาง",
+      "en": "China's only empress regnant, who widened the imperial examinations"
+    }
+  },
+  {
+    "id": "cheng_zhijie",
+    "name": {
+      "th": "เฉิงจือเจี๋ย",
+      "en": "Cheng Zhijie"
+    },
+    "era": "tang",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_cheng_zhijie_axe_of_wagang", "gen_cheng_zhijie_xuanwu_loyalty"],
+    "commandBuff": {
+      "morale": 0.03
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#a0742a",
+    "bio": {
+      "th": "ขุนพลถังจากค่ายวากัง ผู้ร่วมเหตุการณ์ประตูเสวียนอู่",
+      "en": "Tang general from Wagang who stood with Li Shimin at Xuanwu Gate"
+    }
+  },
+  {
+    "id": "yue_fei",
+    "name": {
+      "th": "งักฮุย",
+      "en": "Yue Fei"
+    },
+    "era": "song",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_yue_fei_victory_at_yancheng", "gen_yue_fei_utmost_loyalty"],
+    "commandBuff": {
+      "atk": 0.1,
+      "def": 0.05
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#3a4f7a",
+    "bio": {
+      "th": "แม่ทัพซ่งใต้ผู้ชนะศึกเหยี่ยนเฉิง ผู้มีคติจงรักภักดีต่อแผ่นดิน",
+      "en": "Southern Song general who won at Yancheng and served the country with utmost loyalty"
+    }
+  },
+  {
+    "id": "yang_ye",
+    "name": {
+      "th": "หยางเย่",
+      "en": "Yang Ye"
+    },
+    "era": "song",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_yang_ye_golden_saber", "gen_yang_ye_stand_at_chenjiagu"],
+    "commandBuff": {
+      "def": 0.08
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#3a4f7a",
+    "bio": {
+      "th": "แม่ทัพซ่งเหนือผู้รักษาชายแดน สู้จนถึงที่สุดที่เฉินเจียกู่",
+      "en": "Northern Song frontier general who fought to the end at Chenjiagu"
+    }
+  },
+  {
+    "id": "yang_yanzhao",
+    "name": {
+      "th": "หยางเหยียนเจา",
+      "en": "Yang Yanzhao"
+    },
+    "era": "song",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_yang_yanzhao_ice_wall", "gen_yang_yanzhao_three_passes"],
+    "commandBuff": {
+      "def": 0.03
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#3a4f7a",
+    "bio": {
+      "th": "บุตรของหยางเย่ ผู้รักษาด่านชายแดนและสร้างกำแพงน้ำแข็งที่สุยเฉิง",
+      "en": "Yang Ye's son who guarded the frontier passes and raised the ice wall at Suicheng"
+    }
+  },
+  {
+    "id": "di_qing",
+    "name": {
+      "th": "ตี๋ชิง",
+      "en": "Di Qing"
+    },
+    "era": "song",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_di_qing_bronze_mask_charge", "gen_di_qing_kunlun_pass"],
+    "commandBuff": {
+      "speed": 0.05
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#3a4f7a",
+    "bio": {
+      "th": "แม่ทัพซ่งผู้สวมหน้ากากทองแดงออกศึกและยึดด่านคุนหลุนยามค่ำ",
+      "en": "Song general who fought in a bronze mask and took Kunlun Pass by night"
+    }
+  },
+  {
+    "id": "qi_jiguang",
+    "name": {
+      "th": "ชีจี้กวง",
+      "en": "Qi Jiguang"
+    },
+    "era": "ming",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_qi_jiguang_mandarin_duck", "gen_qi_jiguang_qi_family_army"],
+    "commandBuff": {
+      "def": 0.06,
+      "morale": 0.05
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#7a2e5a",
+    "bio": {
+      "th": "แม่ทัพหมิงผู้ปราบโจรสลัดด้วยค่ายกลเป็ดแมนดารินและทัพตระกูลชี",
+      "en": "Ming general who defeated the coastal pirates with the mandarin-duck formation"
+    }
+  },
+  {
+    "id": "zheng_he",
+    "name": {
+      "th": "เจิ้งเหอ",
+      "en": "Zheng He"
+    },
+    "era": "ming",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zheng_he_treasure_fleet", "gen_zheng_he_palembang"],
+    "commandBuff": {
+      "troopCapacity": 0.05,
+      "morale": 0.05
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#7a2e5a",
+    "bio": {
+      "th": "แม่ทัพเรือหมิงผู้นำกองเรือมหาสมบัติเดินทางเจ็ดครั้ง",
+      "en": "Ming admiral who led the treasure fleet on seven voyages"
+    }
+  },
+  {
+    "id": "yu_dayou",
+    "name": {
+      "th": "ยวี่ต้าโหยว",
+      "en": "Yu Dayou"
+    },
+    "era": "ming",
+    "rarity": "R",
+    "requiredRank": 9,
+    "baseStats": {
+      "atk": 18,
+      "def": 6,
+      "hp": 200
+    },
+    "growthPerLevel": {
+      "atk": 3,
+      "def": 1.5,
+      "hp": 22
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_yu_dayou_sword_classic", "gen_yu_dayou_coastal_defence"],
+    "commandBuff": {
+      "def": 0.03
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#7a2e5a",
+    "bio": {
+      "th": "แม่ทัพหมิงผู้ป้องกันชายฝั่งและเขียนตำรากระบี่",
+      "en": "Ming general of the coastal defence and author of the Sword Classic"
+    }
+  }
+]

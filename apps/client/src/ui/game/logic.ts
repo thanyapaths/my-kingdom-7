@@ -10,6 +10,7 @@ import {
   type RateEvent,
   type RateKey,
 } from "@mk7/shared";
+import { PHASE5_FOLLOWER_ERRORS } from "./followerErrors.ts"; // phase 5: followers
 
 // ───────────── server → client payloads (mirrors apps/game-server WorldRoom / store) ─────────────
 
@@ -287,6 +288,7 @@ const KNOWN_ERRORS = new Set<string>([
   ...PHASE3_ERRORS,
   ...PHASE4_ERRORS,
   ...PHASE5_EQUIPMENT_ERRORS,
+  ...PHASE5_FOLLOWER_ERRORS, // phase 5: followers
 ]);
 
 /** Translation key for a game-server error code; unknown codes map to a generic message. */

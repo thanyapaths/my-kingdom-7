@@ -1,0 +1,236 @@
+[
+  {
+    "id": "promotion_token_silver",
+    "name": {
+      "th": "ป้ายเลื่อนขั้นเงิน",
+      "en": "Silver Promotion Token"
+    },
+    "type": "material",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 80
+  },
+  {
+    "id": "promotion_token_gold",
+    "name": {
+      "th": "ป้ายเลื่อนขั้นทอง",
+      "en": "Gold Promotion Token"
+    },
+    "type": "material",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 200
+  },
+  {
+    "id": "material_sword_steel",
+    "name": {
+      "th": "เหล็กกล้าดาบ",
+      "en": "Sword Steel"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 6
+  },
+  {
+    "id": "material_bow_feather",
+    "name": {
+      "th": "ขนนกธนู",
+      "en": "Fletching Feathers"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 6
+  },
+  {
+    "id": "material_war_horn",
+    "name": {
+      "th": "เขาสัตว์ศึก",
+      "en": "War Beast Horn"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 6
+  },
+  {
+    "id": "material_spear_shaft",
+    "name": {
+      "th": "ด้ามทวนไม้แข็ง",
+      "en": "Hardwood Spear Shaft"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 6
+  },
+  {
+    "id": "material_bridle",
+    "name": {
+      "th": "บังเหียนม้า",
+      "en": "Warhorse Bridle"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 6
+  },
+  {
+    "id": "material_medicine_manual",
+    "name": {
+      "th": "ตำรายา",
+      "en": "Herbal Manual"
+    },
+    "type": "material",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 6
+  },
+  {
+    "id": "line_change_manual",
+    "name": {
+      "th": "ตำราเปลี่ยนสาย",
+      "en": "Line Change Manual"
+    },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 50
+  },
+  {
+    "id": "wound_salve",
+    "name": {
+      "th": "ยาสมานแผล",
+      "en": "Wound Salve"
+    },
+    "type": "special",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 15
+  },
+  {
+    "id": "growth_tonic",
+    "name": {
+      "th": "ยาบำรุงกำลัง",
+      "en": "Growth Tonic"
+    },
+    "type": "special",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 30
+  },
+  {
+    "id": "recruit_notice",
+    "name": {
+      "th": "ประกาศรับสมัครด่วน",
+      "en": "Urgent Recruitment Notice"
+    },
+    "type": "special",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "sellPrice": 0
+  },
+  {
+    "id": "summon_ticket",
+    "name": {
+      "th": "ตั๋วอัญเชิญขุนพล",
+      "en": "General Summon Ticket"
+    },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  },
+  {
+    "id": "general_exp_manual",
+    "name": {
+      "th": "ตำราประสบการณ์",
+      "en": "Experience Manual"
+    },
+    "type": "special",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 5
+  },
+  {
+    "id": "soul_r",
+    "name": {
+      "th": "วิญญาณแทนตัว (R)",
+      "en": "Stand-in Soul (R)"
+    },
+    "type": "special",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  },
+  {
+    "id": "soul_sr",
+    "name": {
+      "th": "วิญญาณแทนตัว (SR)",
+      "en": "Stand-in Soul (SR)"
+    },
+    "type": "special",
+    "grade": "blue",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  },
+  {
+    "id": "soul_ssr",
+    "name": {
+      "th": "วิญญาณแทนตัว (SSR)",
+      "en": "Stand-in Soul (SSR)"
+    },
+    "type": "special",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  },
+  {
+    "id": "soul_ur",
+    "name": {
+      "th": "วิญญาณแทนตัว (UR)",
+      "en": "Stand-in Soul (UR)"
+    },
+    "type": "special",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  }
+]

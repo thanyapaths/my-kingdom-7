@@ -233,6 +233,10 @@ describe("mountGameUi (jsdom)", () => {
       "enhanceAnnounce",
       "enhanceResult",
       "error",
+      "followerEvent",
+      "followerGrowth",
+      "followerNpc",
+      "followers",
       "fx",
       "gain",
       "inventory",
@@ -242,8 +246,10 @@ describe("mountGameUi (jsdom)", () => {
       "progress",
       "quests",
       "rateEvents",
+      "recruitCamp",
       "refineResult",
       "skills",
+      "summonResult",
     ]);
 
     emit("me", {

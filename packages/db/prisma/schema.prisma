@@ -125,6 +125,14 @@ model Character {
   // phase 5: equipment
   craftingSkills CraftingSkill[]
   knownRecipes   KnownRecipe[]
+  // ── phase 5: followers (GAME_SPEC 5) ──
+  mercenaries    Mercenary[]
+  generals       General[]
+  recruitPool    RecruitPool[]
+  gachaPity      GachaPity[]
+  gachaLog       GachaLog[]
+  followerAcct   FollowerAccount?
+  // ── end phase 5: followers ──
 
   @@unique([serverId, name])
   @@index([accountId, serverId])
@@ -148,6 +156,8 @@ enum Currency {
   bound_jade
   /// ป้ายราชโองการ bot time, in seconds (GAME_SPEC 3.2/3.3). The balance lives in Character.botTokensSeconds.
   bot_seconds
+  /// phase 5: followers — แต้มอัญเชิญ, the balance lives in FollowerAccount.summonPoints (GAME_SPEC 5.3.2).
+  summon_points
 }
 
 /// TODO(GAME_SPEC 10/13): jade may move to the account level when Item Mall arrives (phase 7). Per character for now.
@@ -304,3 +314,119 @@ model KnownRecipe {
   @@id([characterId, recipeId])
 }
 // ── end phase 5: equipment ──
+// ───────────────────────────── phase 5: followers (GAME_SPEC 5, 10) ─────────────────────────────
+
+/// Per-character follower bookkeeping: barracks size, summon points and the last wage day.
+model FollowerAccount {
+  characterId      String   @id @db.Uuid
+  /// ค่ายทหาร capacity (followers owned, mercenaries + generals), followers.json barracks.start..max.
+  barracksCapacity Int
+  /// แต้มอัญเชิญ (ledgered as currency summon_points).
+  summonPoints     Int      @default(0)
+  /// Server day (YYYY-MM-DD, recruit_config timezone) up to which daily wages are settled.
+  lastWageDay      String?
+  updatedAt        DateTime @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+}
+
+/// ทหารรับจ้าง (GAME_SPEC 5.2). Stats are stored as { spread, growth }; class base and promotion bonuses come from
+/// mercenary_classes.json, so a line change keeps every growth roll.
+model Mercenary {
+  id             String    @id @default(uuid()) @db.Uuid
+  characterId    String    @db.Uuid
+  /// English name for logs; the client renders the localised name from appearanceSeed.
+  name           String
+  appearanceSeed Int
+  classId        String
+  tier           Int       @default(1)
+  level          Int       @default(1)
+  exp            Int       @default(0)
+  /// ★1–★3
+  quality        Int
+  traits         Json
+  originRegionId String
+  morale         Int
+  /// Consecutive server days the daily wage could not be paid (deserts at recruit_config desertAfterDays).
+  unpaidDays     Int       @default(0)
+  stats          Json
+  /// TODO(phase 5 equipment): mercenary gear (weapon/armor/accessory) once the equipment system lands.
+  equipment      Json      @default("{}")
+  /// The next level-up's growth roll gets the growth-tonic bonus.
+  tonic          Boolean   @default(false)
+  injuredUntil   DateTime?
+  /// Deployed slot (null = resting in the barracks).
+  activeSlot     Int?
+  hiredAt        DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId])
+}
+
+/// ขุนพลประวัติศาสตร์ (GAME_SPEC 5.3). Duplicates are separate rows until merged.
+model General {
+  id           String    @id @default(uuid()) @db.Uuid
+  characterId  String    @db.Uuid
+  generalDefId String
+  level        Int       @default(1)
+  exp          Int       @default(0)
+  stars        Int       @default(1)
+  loyalty      Int
+  injuredUntil DateTime?
+  activeSlot   Int?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, generalDefId])
+}
+
+/// Applicants at a recruiting camp (GAME_SPEC 5.2.1), rolled on the server per character and camp.
+model RecruitPool {
+  characterId String   @db.Uuid
+  campId      String
+  slot        Int
+  /// Applicant (shared/formulas/followers.ts), or null once hired.
+  candidate   Json?
+  expiresAt   DateTime
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, campId, slot])
+}
+
+/// Pity counters per banner (GAME_SPEC 5.3.2 "นับแยกต่อตู้ เก็บฝั่ง server").
+model GachaPity {
+  characterId   String @db.Uuid
+  bannerId      String
+  pullsSinceSSR Int    @default(0)
+  pullsSinceUR  Int    @default(0)
+  totalPulls    Int    @default(0)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@id([characterId, bannerId])
+}
+
+/// Every summon result, for audits and rate checks (GAME_SPEC 10, 14).
+model GachaLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  characterId String   @db.Uuid
+  bannerId    String
+  resultDefId String
+  rarity      String
+  /// "ssr" / "ur" when the pull was forced by pity.
+  forced      String?
+  /// jade | bound_jade | ticket | shop
+  paidWith    String
+  createdAt   DateTime @default(now())
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@index([characterId, createdAt])
+}
+
+// ───────────────────────────── end phase 5: followers ─────────────────────────────

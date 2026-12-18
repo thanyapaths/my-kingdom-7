@@ -63,6 +63,11 @@ import type { RatesService } from "../rates.ts";
 import { AfkStore, type BotRecord } from "../afk.ts";
 import { Entity, WorldState } from "../state.ts";
 import { EquipmentStore } from "../equipment.ts"; // phase 5: equipment
+// ── phase 5: followers ──
+import { FollowerStore } from "../followers.ts";
+import { delegateFollowerHandlers, FollowerController } from "../followerRoom.ts";
+import type { FollowerEnt } from "../sim/followerAi.ts";
+// ── end phase 5: followers ──
 
 export interface WorldDeps {
   secret: string;
@@ -83,6 +88,12 @@ export interface WorldDeps {
   campRng?: Rng;
   /** Phase 5: equipment services (enhance, craft, refine, dismantle); built from `store` when omitted. */
   equipment?: EquipmentStore;
+  // ── phase 5: followers ──
+  /** Follower services; built from `store` when omitted. */
+  followers?: FollowerStore;
+  /** RNG for recruiting, growth rolls, summons and the follower AI. Defaults to Math.random. */
+  followerRng?: Rng;
+  // ── end phase 5: followers ──
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
 
@@ -174,8 +185,12 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   metrics!: TickMetrics;
   /** Time spent encoding and sending state patches (per-client AOI views included). */
   patchMetrics!: TickMetrics;
+  /** AOI bucket refreshed this tick (see tick). */
   private lastAoi = 0;
   private ratesVersion = 0;
+  // ── phase 5: followers ──
+  followers!: FollowerController;
+  // ── end phase 5: followers ──
 
   override maxClients = gameData().config.server.zoneSoftCap;
   override maxMessagesPerSecond = 40;
@@ -329,6 +344,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     npcTalk: (s, m) => {
       if (!this.npcInRange(s, m.npcId)) return;
       this.questEvent(s, { type: "talk", npcId: m.npcId });
+      if (this.followers.talk(s, m.npcId)) return; // phase 5: recruiter / drill master
       const msg: NpcMsg = { npcId: m.npcId, options: this.npcOptions(s, m.npcId) };
       s.client.send("npc", msg);
     },
@@ -583,6 +599,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     },
     crafting: (s) => this.sendCrafting(s),
     // ── end phase 5: equipment ──
+    // ── phase 5: followers (GAME_SPEC 5) — implemented in followerRoom.ts ──
+    ...delegateFollowerHandlers(() => this.followers),
   };
 
   override messages = Object.fromEntries([
@@ -642,6 +660,40 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       rate: (key, p) => this.deps.rates.multiplier(key, def.id, p.level),
       areas: this.zone.meta.areas,
     });
+    // ── phase 5: followers ──
+    this.followers = new FollowerController(
+      {
+        world: this.world,
+        data: this.data,
+        zoneId: def.id,
+        regionId: def.regionId,
+        inInstance: def.kind === "instance",
+        now: () => this.nowMs(),
+        rate: (key, level) => this.deps.rates.multiplier(key, def.id, level),
+        rng: this.deps.followerRng ?? Math.random,
+        npcInRange: (s, npcId) => this.npcInRange(s as Session, npcId),
+        sendInventory: (s) => this.sendInventory(s as Session),
+        log: this.deps.log,
+      },
+      this.deps.followers ?? new FollowerStore(this.deps.store, this.data),
+    );
+    for (const p of this.data.followers.config.placements) {
+      if (p.zoneId !== def.id) continue;
+      const npc = this.data.followers.config.npcs.find((n) => n.id === p.npcId)!;
+      const e = new Entity();
+      e.kind = "npc";
+      e.defId = p.npcId;
+      e.name = npc.name.en;
+      e.x = p.x;
+      e.z = p.z;
+      e.hp = e.maxHp = 1;
+      const id = `n:f:${p.npcId}`;
+      this.npcPos.set(p.npcId, { x: p.x, z: p.z });
+      this.state.entities.set(id, e);
+      this.entities.set(id, e);
+      this.npcIds.push(id);
+    }
+    // ── end phase 5: followers ──
     this.world.spawnMonsters(Date.now());
     for (const m of this.world.monsters.values()) this.syncEntity(m);
     for (const n of this.zone.meta.npcs) {
@@ -761,6 +813,13 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     await this.sendInventory(s);
     await this.sendCrafting(s); // phase 5: equipment
     client.send("rateEvents", this.deps.rates.activeEvents(this.zone.def.id, player.level));
+    // ── phase 5: followers ──
+    await this.followers
+      .join(s)
+      .catch((err) =>
+        this.deps.log?.("followers join failed", { characterId: character.id, err: String(err) }),
+      );
+    // ── end phase 5: followers ──
   }
 
   override async onLeave(client: GameClient) {
@@ -770,17 +829,19 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (accountId && this.byAccount.get(accountId) === client) this.byAccount.delete(accountId);
     if (!s) return;
     this.stopBot(s, "zone", false);
+    const followersSaved = this.followers.leave(s.player.id); // phase 5
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
     this.entities.delete(s.player.id);
     client.view?.dispose();
-    await this.save(s, true);
+    await Promise.all([this.save(s, true), followersSaved]);
   }
 
   override async onDispose() {
     liveRooms.delete(this);
     for (const s of this.sessions.values()) this.stopBot(s, "zone", false);
     await Promise.all([...this.sessions.values()].map((s) => this.save(s, true)));
+    await this.followers?.dispose(); // phase 5
   }
 
   /** Hook for subclasses / later phases (bot timers). */
@@ -905,6 +966,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     this.world.setBaseStats(s.player.id, snap.stats);
     this.sendSkills(s);
     this.sendProgress(s);
+    this.followers.ranksChanged(s.player.id); // phase 5: follower slots follow the military rank
   }
 
   sendSkills(s: Session) {
@@ -1079,6 +1141,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const spawn = target.meta.spawnPoints[0] ?? { x: 0, z: 0, facing: 0 };
     this.stopBot(s, "zone");
     s.transfer = { zoneId, x: spawn.x, z: spawn.z, facing: spawn.facing };
+    await this.followers.leave(s.player.id); // phase 5: followers are written before the new zone reads them
     this.world.removePlayer(s.player.id);
     this.state.entities.delete(s.player.id);
     this.entities.delete(s.player.id);
@@ -1198,15 +1261,25 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const start = performance.now();
     const now = Date.now();
     this.world.tick(dtMs, now);
+    // ── phase 5: followers act after the World, then kill EXP / injuries from this tick's events ──
+    this.followers.tick(dtMs, now);
+    this.followers.afterEvents(this.world.events, now);
+    // ── end phase 5: followers ──
     this.handleEvents(this.world.events);
     this.world.events = [];
     for (const p of this.world.players.values()) this.syncEntity(p);
     for (const m of this.world.monsters.values()) this.syncEntity(m);
+    this.syncFollowers(); // phase 5
 
-    if (now - this.lastAoi >= this.data.config.combat.aoiUpdateMs) {
-      this.lastAoi = now;
-      for (const s of this.sessions.values()) this.updateAoi(s);
-    }
+    // AOI refresh every aoiUpdateMs per client, staggered over the ticks in between (phase 5: with followers the
+    // entity count per view triples, and refreshing every client in the same tick made that tick a p99 spike).
+    const aoiBuckets = Math.max(
+      1,
+      Math.round(this.data.config.combat.aoiUpdateMs / (1000 / this.data.config.server.tickRateHz)),
+    );
+    this.lastAoi = (this.lastAoi + 1) % aoiBuckets;
+    let aoiIndex = 0;
+    for (const s of this.sessions.values()) if (aoiIndex++ % aoiBuckets === this.lastAoi) this.updateAoi(s);
     // Rate events edited while the room runs reach every client without a reconnect (GAME_SPEC 3.9).
     if (this.deps.rates.version !== this.ratesVersion) {
       this.ratesVersion = this.deps.rates.version;
@@ -1260,6 +1333,57 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (e.targetId !== targetId) e.targetId = targetId;
   }
 
+  // ── phase 5: followers ──
+  private syncFollowers() {
+    const sim = this.followers.sim;
+    for (const id of sim.removed) {
+      if (sim.followers.has(id)) continue; // despawned and spawned again in the same tick
+      const e = this.entities.get(id);
+      for (const s of this.sessions.values()) {
+        if (!s.visible.delete(id)) continue;
+        if (e) s.client.view?.remove(e);
+      }
+      this.state.entities.delete(id);
+      this.entities.delete(id);
+    }
+    sim.removed = [];
+    for (const f of sim.followers.values()) this.syncFollower(f);
+  }
+
+  private syncFollower(f: FollowerEnt) {
+    let e = this.entities.get(f.id);
+    if (!e) {
+      e = new Entity();
+      e.kind = "follower";
+      e.ownerId = f.ownerId;
+      this.entities.set(f.id, e);
+      this.state.entities.set(f.id, e);
+      // Visible at once to everyone who sees the owner (AOI shows followers with their owner).
+      for (const s of this.sessions.values()) if (s.visible.has(f.ownerId)) this.showFollower(s, f.id);
+    }
+    const x = Math.round(f.x * 100) / 100;
+    const z = Math.round(f.z * 100) / 100;
+    const facing = Math.round(f.facing * 100) / 100;
+    const hp = Math.ceil(f.hp);
+    const maxHp = this.followers.sim.maxHp(f);
+    const action = f.actionSeq & 0xffff;
+    const targetId = f.targetId ?? "";
+    if (e.defId !== f.defId) e.defId = f.defId;
+    if (e.name !== f.name) e.name = f.name;
+    if (e.x !== x) e.x = x;
+    if (e.z !== z) e.z = z;
+    if (e.facing !== facing) e.facing = facing;
+    if (e.moving !== f.moving) e.moving = f.moving;
+    if (e.level !== f.level) e.level = f.level;
+    if (e.hp !== hp) e.hp = hp;
+    if (e.maxHp !== maxHp) e.maxHp = maxHp;
+    if (e.dead !== f.dead) e.dead = f.dead;
+    if (e.weapon !== f.weaponModel) e.weapon = f.weaponModel;
+    if (e.action !== action) e.action = action;
+    if (e.targetId !== targetId) e.targetId = targetId;
+  }
+  // ── end phase 5: followers ──
+
   /** AOI: each client sees entities within aoiRadius (GAME_SPEC 2.6), via its own StateView. */
   private updateAoi(s: Session) {
     const view = s.client.view;
@@ -1271,21 +1395,35 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const n = this.entities.get(id)!;
       if (Math.hypot(n.x - s.player.x, n.z - s.player.z) <= r) near.add(id);
     }
+    const sim = this.followers.sim;
     for (const id of s.visible) {
-      if (!near.has(id)) {
-        const e = this.entities.get(id);
-        if (e) view.remove(e);
-        s.visible.delete(id);
-      }
+      if (near.has(id)) continue;
+      // phase 5: a follower stays in view while its owner does (followers keep within the leash).
+      const f = sim.get(id);
+      if (f && near.has(f.ownerId)) continue;
+      const e = this.entities.get(id);
+      if (e) view.remove(e);
+      s.visible.delete(id);
     }
     for (const id of near) {
       if (!s.visible.has(id)) {
         const e = this.entities.get(id);
         if (e) view.add(e);
         s.visible.add(id);
+        // phase 5: an owner coming into view brings its followers (later spawns: see syncFollower).
+        for (const f of sim.ownerFollowers(id)) this.showFollower(s, f.id);
       }
     }
   }
+
+  // ── phase 5: followers ──
+  private showFollower(s: Session, id: string) {
+    const e = this.entities.get(id);
+    if (!e || s.visible.has(id)) return;
+    s.client.view?.add(e);
+    s.visible.add(id);
+  }
+  // ── end phase 5: followers ──
 
   private handleEvents(events: WorldEvent[]) {
     if (events.length === 0) return;

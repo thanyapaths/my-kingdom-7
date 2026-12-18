@@ -44,6 +44,9 @@ import {
 // ── phase 5: equipment ──
 import { equipmentItems, loadEquipmentData, validateEquipment } from "./equipmentData.ts";
 // ── end phase 5: equipment ──
+// ── phase 5: followers (GAME_SPEC 5) ──
+import { followerItems, loadFollowerData, mergeFollowerDrops, validateFollowerData } from "./followerData.ts";
+// ── end phase 5: followers ──
 
 /**
  * Every data file is validated with its Zod schema when first loaded (GAME_SPEC 11), then cross-checked
@@ -67,7 +70,8 @@ export function loadGameData() {
       sellPrice: s.path ? 50 : 10,
     }));
   // ── phase 5: equipment ── (equipment_items.json: crafted gear, materials, stones, talismans, recipe scrolls)
-  const items = [...baseItems, ...equipmentItems(), ...scriptureItems];
+  // phase 5: followers — follower items (souls, tokens, manuals, line materials) live in follower_items.json.
+  const items = [...baseItems, ...equipmentItems(), ...scriptureItems, ...followerItems()];
   const equipment = loadEquipmentData();
   // ── end phase 5: equipment ──
 
@@ -99,7 +103,12 @@ export function loadGameData() {
     // ── phase 5: equipment ──
     ...equipment,
     // ── end phase 5: equipment ──
+    // ── phase 5: followers (GAME_SPEC 5) ──
+    followers: loadFollowerData(),
+    // ── end phase 5: followers ──
   };
+  // phase 5: followers — follower drops are merged into the monster drop tables (one roll per kill).
+  mergeFollowerDrops(data.dropTables, data.monsters);
   validateReferences(data);
   return data;
 }
@@ -210,6 +219,15 @@ function validateReferences(d: GameData) {
   need(new Set(d.items.map((i) => i.id)).size === d.items.length, "items: duplicate ids");
   errors.push(...validateEquipment(d));
   // ── end phase 5: equipment ──
+  // ── phase 5: followers ──
+  errors.push(
+    ...validateFollowerData(d.followers, {
+      itemIds: new Set(d.itemById.keys()),
+      zoneIds: new Set(d.maps.map((m) => m.id)),
+      npcIds: new Set(d.npcs.map((n) => n.id)),
+    }),
+  );
+  // ── end phase 5: followers ──
   if (errors.length) throw new Error(`game data is inconsistent:\n- ${errors.join("\n- ")}`);
 }
 

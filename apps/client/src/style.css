@@ -1938,3 +1938,72 @@ span.gui-cell.empty {
   color: #5a4630;
 }
 /* ── end phase 5: equipment ── */
+/* ── phase 5: followers ── */
+.gui-window.gui-fol {
+  width: min(560px, calc(100vw - 24px));
+}
+.gui-fol-list {
+  display: grid;
+  gap: 6px;
+}
+.gui-fol-card {
+  border: 1px solid #c9b48a;
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: #fbf5e7;
+}
+.gui-fol-card.deployed {
+  border-color: var(--jade);
+  box-shadow: inset 3px 0 0 var(--jade);
+}
+.gui-fol-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.gui-fol-line {
+  font-size: 0.8rem;
+}
+.gui-tag.q2,
+.gui-tag.rarity-SR {
+  background: #3b6fb0;
+  color: #fff7e8;
+}
+.gui-tag.q3,
+.gui-tag.rarity-SSR {
+  background: #7b4aa8;
+  color: #fff7e8;
+}
+.gui-tag.rarity-UR {
+  background: linear-gradient(90deg, #f0cd5e, var(--imperial));
+  color: #4a3200;
+  font-weight: bold;
+}
+.gui-fol-results li.rarity-SSR,
+.gui-fol-results li.rarity-UR {
+  font-weight: bold;
+  color: #7b4aa8;
+}
+.gui-fol-table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.gui-fol-table th,
+.gui-fol-table td {
+  padding: 2px 10px;
+  border-bottom: 1px solid #e2d3b0;
+  text-align: right;
+}
+.gui-fol-rate-list {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 0.78rem;
+}
+.gui-fol-merge {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-top: 1px dashed #c9b48a;
+}
+/* ── end phase 5: followers ── */

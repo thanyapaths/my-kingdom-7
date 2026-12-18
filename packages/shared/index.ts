@@ -22,3 +22,9 @@ export * from "./formulas/enhance.ts";
 export * from "./formulas/craft.ts";
 export * from "./equipmentData.ts";
 // ── end phase 5: equipment ──
+// ── phase 5: followers ──
+export * from "./schemas/followers.ts";
+export * from "./followerData.ts";
+export * from "./formulas/gacha.ts";
+export * from "./formulas/followers.ts";
+// ── end phase 5: followers ──

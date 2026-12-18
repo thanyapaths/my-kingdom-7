@@ -1,0 +1,1443 @@
+[
+  {
+    "id": "merc_drill_thrust",
+    "name": {
+      "th": "แทงตามแบบฝึก",
+      "en": "Drill Thrust"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 8000,
+    "multiplier": 1.4
+  },
+  {
+    "id": "merc_crosswind_slash",
+    "name": {
+      "th": "ฟันเฉียงสวนลม",
+      "en": "Crosswind Slash"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 7000,
+    "multiplier": 1.7
+  },
+  {
+    "id": "merc_shield_bash",
+    "name": {
+      "th": "กระแทกโล่",
+      "en": "Shield Bash"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 7000,
+    "multiplier": 1.6
+  },
+  {
+    "id": "merc_iron_shield_wall",
+    "name": {
+      "th": "กำแพงโล่เหล็ก",
+      "en": "Iron Shield Wall"
+    },
+    "target": "buff_allies",
+    "range": 8,
+    "radius": 8,
+    "cooldownMs": 20000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 8000
+    }
+  },
+  {
+    "id": "merc_walking_stone_fort",
+    "name": {
+      "th": "ป้อมศิลาเคลื่อนที่",
+      "en": "Walking Stone Fort"
+    },
+    "target": "buff_allies",
+    "range": 10,
+    "radius": 10,
+    "cooldownMs": 20000,
+    "buff": {
+      "stat": "def",
+      "value": 0.3,
+      "durationMs": 10000
+    }
+  },
+  {
+    "id": "merc_twin_blade_weave",
+    "name": {
+      "th": "ดาบคู่ประสาน",
+      "en": "Twin Blade Weave"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 6000,
+    "multiplier": 2
+  },
+  {
+    "id": "merc_blade_storm",
+    "name": {
+      "th": "พายุคมดาบ",
+      "en": "Blade Storm"
+    },
+    "target": "aoe_enemy",
+    "range": 2.5,
+    "radius": 3,
+    "cooldownMs": 9000,
+    "multiplier": 2
+  },
+  {
+    "id": "merc_thousand_shadow_cuts",
+    "name": {
+      "th": "เงาดาบพันสาย",
+      "en": "Thousand Shadow Cuts"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 4,
+    "cooldownMs": 10000,
+    "multiplier": 3
+  },
+  {
+    "id": "merc_heart_aimed_shot",
+    "name": {
+      "th": "ยิงเล็งหัวใจ",
+      "en": "Heart-Aimed Shot"
+    },
+    "target": "enemy",
+    "range": 13,
+    "cooldownMs": 7000,
+    "multiplier": 1.7
+  },
+  {
+    "id": "merc_far_flight_arrow",
+    "name": {
+      "th": "ศรพุ่งไกล",
+      "en": "Far-Flight Arrow"
+    },
+    "target": "enemy",
+    "range": 17,
+    "cooldownMs": 7000,
+    "multiplier": 2
+  },
+  {
+    "id": "merc_armor_splitting_arrow",
+    "name": {
+      "th": "ศรเจาะเกราะ",
+      "en": "Armor-Splitting Arrow"
+    },
+    "target": "enemy",
+    "range": 17,
+    "cooldownMs": 8000,
+    "multiplier": 2.4,
+    "ignoreDef": 0.3
+  },
+  {
+    "id": "merc_hawk_through_clouds",
+    "name": {
+      "th": "ศรเหยี่ยวทะลุเมฆ",
+      "en": "Hawk Through the Clouds"
+    },
+    "target": "enemy",
+    "range": 18,
+    "cooldownMs": 9000,
+    "multiplier": 3.4,
+    "ignoreDef": 0.4
+  },
+  {
+    "id": "merc_heavy_bolt",
+    "name": {
+      "th": "สลักหน้าไม้หนัก",
+      "en": "Heavy Bolt"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 8000,
+    "multiplier": 2.2,
+    "ignoreDef": 0.3
+  },
+  {
+    "id": "merc_armor_breaker_bolt",
+    "name": {
+      "th": "ลูกดอกทลายเกราะ",
+      "en": "Armor-Breaker Bolt"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 9000,
+    "multiplier": 2.8,
+    "ignoreDef": 0.5
+  },
+  {
+    "id": "merc_bolt_rain",
+    "name": {
+      "th": "ห่าฝนลูกดอก",
+      "en": "Bolt Rain"
+    },
+    "target": "aoe_enemy",
+    "range": 12,
+    "radius": 4,
+    "cooldownMs": 10000,
+    "multiplier": 2.4
+  },
+  {
+    "id": "merc_heavy_axe_chop",
+    "name": {
+      "th": "จามขวานหนัก",
+      "en": "Heavy Axe Chop"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "merc_whirling_axe_sweep",
+    "name": {
+      "th": "หมุนขวานกวาดลาน",
+      "en": "Whirling Axe Sweep"
+    },
+    "target": "aoe_enemy",
+    "range": 2.5,
+    "radius": 3,
+    "cooldownMs": 9000,
+    "multiplier": 1.6
+  },
+  {
+    "id": "merc_blood_axe_fury",
+    "name": {
+      "th": "โทสะขวานเลือด",
+      "en": "Blood Axe Fury"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 8000,
+    "multiplier": 2.8
+  },
+  {
+    "id": "merc_twin_axes_split_mountain",
+    "name": {
+      "th": "ขวานคู่ผ่าภูผา",
+      "en": "Twin Axes Split the Mountain"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 4,
+    "cooldownMs": 10000,
+    "multiplier": 3
+  },
+  {
+    "id": "merc_armor_crusher",
+    "name": {
+      "th": "ทุบเกราะแตก",
+      "en": "Armor Crusher"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 8000,
+    "multiplier": 2,
+    "ignoreDef": 0.3
+  },
+  {
+    "id": "merc_gate_ram_blow",
+    "name": {
+      "th": "ทลายประตูค่าย",
+      "en": "Gate Ram Blow"
+    },
+    "target": "enemy",
+    "range": 2.5,
+    "cooldownMs": 9000,
+    "multiplier": 2.6,
+    "ignoreDef": 0.4
+  },
+  {
+    "id": "merc_city_wall_cleaver",
+    "name": {
+      "th": "ขวานพังกำแพงเมือง",
+      "en": "City Wall Cleaver"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 3.5,
+    "cooldownMs": 10000,
+    "multiplier": 3,
+    "ignoreDef": 0.4
+  },
+  {
+    "id": "merc_line_piercing_thrust",
+    "name": {
+      "th": "แทงทวนทะลวงแนว",
+      "en": "Line-Piercing Thrust"
+    },
+    "target": "enemy",
+    "range": 3.5,
+    "cooldownMs": 7000,
+    "multiplier": 1.8
+  },
+  {
+    "id": "merc_brace_the_pike",
+    "name": {
+      "th": "หอกยาวรับศึก",
+      "en": "Brace the Pike"
+    },
+    "target": "enemy",
+    "range": 4,
+    "cooldownMs": 7000,
+    "multiplier": 1.9
+  },
+  {
+    "id": "merc_forest_of_pikes",
+    "name": {
+      "th": "ป่าหอกพันเล่ม",
+      "en": "Forest of Pikes"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 3.5,
+    "cooldownMs": 9000,
+    "multiplier": 2
+  },
+  {
+    "id": "merc_iron_pike_rampart",
+    "name": {
+      "th": "กำแพงหอกเหล็ก",
+      "en": "Iron Pike Rampart"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 10000,
+    "multiplier": 2.8
+  },
+  {
+    "id": "merc_half_moon_sweep",
+    "name": {
+      "th": "กวาดง้าวครึ่งจันทร์",
+      "en": "Half-Moon Sweep"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 3,
+    "cooldownMs": 9000,
+    "multiplier": 1.6
+  },
+  {
+    "id": "merc_battle_splitting_halberd",
+    "name": {
+      "th": "ง้าวผ่าศึก",
+      "en": "Battle-Splitting Halberd"
+    },
+    "target": "enemy",
+    "range": 3.5,
+    "cooldownMs": 8000,
+    "multiplier": 2.7
+  },
+  {
+    "id": "merc_halberd_thousand_armies",
+    "name": {
+      "th": "ง้าวพิฆาตพันทัพ",
+      "en": "Halberd of a Thousand Armies"
+    },
+    "target": "aoe_enemy",
+    "range": 3.5,
+    "radius": 4.5,
+    "cooldownMs": 10000,
+    "multiplier": 3
+  },
+  {
+    "id": "merc_galloping_strike",
+    "name": {
+      "th": "พุ่งควบม้าเร็ว",
+      "en": "Galloping Strike"
+    },
+    "target": "enemy",
+    "range": 6,
+    "cooldownMs": 8000,
+    "multiplier": 1.8
+  },
+  {
+    "id": "merc_parting_shot",
+    "name": {
+      "th": "ยิงหันหลังบนหลังม้า",
+      "en": "Parting Shot"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 7000,
+    "multiplier": 1.9
+  },
+  {
+    "id": "merc_steppe_wanderer_volley",
+    "name": {
+      "th": "ศรพเนจรทุ่งหญ้า",
+      "en": "Steppe Wanderer's Volley"
+    },
+    "target": "aoe_enemy",
+    "range": 12,
+    "radius": 3.5,
+    "cooldownMs": 9000,
+    "multiplier": 2
+  },
+  {
+    "id": "merc_whirlwind_charge",
+    "name": {
+      "th": "ทัพม้าลมกรดตะลุยศึก",
+      "en": "Whirlwind Charge"
+    },
+    "target": "aoe_enemy",
+    "range": 12,
+    "radius": 4.5,
+    "cooldownMs": 10000,
+    "multiplier": 2.8
+  },
+  {
+    "id": "merc_lance_charge",
+    "name": {
+      "th": "พุ่งหอกกระแทก",
+      "en": "Lance Charge"
+    },
+    "target": "enemy",
+    "range": 7,
+    "cooldownMs": 8000,
+    "multiplier": 2.1
+  },
+  {
+    "id": "merc_iron_horse_impact",
+    "name": {
+      "th": "ม้าเหล็กชนแนว",
+      "en": "Iron Horse Impact"
+    },
+    "target": "aoe_enemy",
+    "range": 7,
+    "radius": 3,
+    "cooldownMs": 9000,
+    "multiplier": 2.2
+  },
+  {
+    "id": "merc_iron_cavalry_trample",
+    "name": {
+      "th": "ทัพม้าเกราะเหล็กบดขยี้",
+      "en": "Iron Cavalry Trample"
+    },
+    "target": "aoe_enemy",
+    "range": 8,
+    "radius": 4,
+    "cooldownMs": 10000,
+    "multiplier": 3
+  },
+  {
+    "id": "merc_field_bandage",
+    "name": {
+      "th": "พันแผลสนาม",
+      "en": "Field Bandage"
+    },
+    "target": "heal_ally",
+    "range": 8,
+    "cooldownMs": 9000,
+    "healPercent": 0.25
+  },
+  {
+    "id": "merc_herbal_styptic",
+    "name": {
+      "th": "ยาสมุนไพรห้ามเลือด",
+      "en": "Herbal Styptic"
+    },
+    "target": "heal_ally",
+    "range": 9,
+    "cooldownMs": 8000,
+    "healPercent": 0.3
+  },
+  {
+    "id": "merc_reviving_needles",
+    "name": {
+      "th": "ฝังเข็มฟื้นกำลัง",
+      "en": "Reviving Needles"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 8000,
+    "healPercent": 0.4
+  },
+  {
+    "id": "merc_divine_hand_restoration",
+    "name": {
+      "th": "หัตถ์เทพคืนชีวา",
+      "en": "Divine Hand Restoration"
+    },
+    "target": "heal_ally",
+    "range": 12,
+    "cooldownMs": 8000,
+    "healPercent": 0.55
+  },
+  {
+    "id": "merc_rousing_war_drums",
+    "name": {
+      "th": "กลองศึกปลุกใจ",
+      "en": "Rousing War Drums"
+    },
+    "target": "buff_allies",
+    "range": 10,
+    "radius": 10,
+    "cooldownMs": 20000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.08,
+      "durationMs": 10000
+    }
+  },
+  {
+    "id": "merc_banner_of_vanguard",
+    "name": {
+      "th": "ธงศึกนำทัพ",
+      "en": "Banner of the Vanguard"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 20000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.12,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "merc_dragon_banner_roar",
+    "name": {
+      "th": "ธงมังกรสะท้านฟ้า",
+      "en": "Dragon Banner's Roar"
+    },
+    "target": "buff_allies",
+    "range": 14,
+    "radius": 14,
+    "cooldownMs": 20000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.18,
+      "durationMs": 14000
+    }
+  },
+  {
+    "id": "gen_bai_qi_changping_encirclement",
+    "name": {
+      "th": "ล้อมทัพฉางผิง",
+      "en": "Encirclement at Changping"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.36
+  },
+  {
+    "id": "gen_bai_qi_yique_victory",
+    "name": {
+      "th": "ชัยที่อีเชวี่ย",
+      "en": "Victory at Yique"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.64
+  },
+  {
+    "id": "gen_meng_tian_drive_back_xiongnu",
+    "name": {
+      "th": "ทัพขับไล่ซยงหนู",
+      "en": "Driving Back the Xiongnu"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_meng_tian_great_wall_garrison",
+    "name": {
+      "th": "กองรักษากำแพงเมือง",
+      "en": "Great Wall Garrison"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.188,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_li_si_unified_script",
+    "name": {
+      "th": "รวมอักษรแผ่นดิน",
+      "en": "Unified Script"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_li_si_petition_against_expulsion",
+    "name": {
+      "th": "ฎีกาคัดค้านการขับแขกเมือง",
+      "en": "Petition Against Expelling Guest Advisers"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.28
+  },
+  {
+    "id": "gen_zhang_han_lishan_army",
+    "name": {
+      "th": "กองทัพนักโทษลี่ซาน",
+      "en": "Lishan Convict Army"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 1.8
+  },
+  {
+    "id": "gen_zhang_han_strike_at_dingtao",
+    "name": {
+      "th": "ตีค่ายติ้งเถา",
+      "en": "Strike at Dingtao"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "gen_xiang_yu_break_the_cauldrons",
+    "name": {
+      "th": "ทุบหม้อจมเรือ",
+      "en": "Break the Cauldrons, Sink the Boats"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 4.2
+  },
+  {
+    "id": "gen_xiang_yu_uproot_mountains",
+    "name": {
+      "th": "พลังถอนภูผา",
+      "en": "Strength to Uproot Mountains"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.36
+  },
+  {
+    "id": "gen_han_xin_back_to_the_river",
+    "name": {
+      "th": "ศึกหันหลังชนแม่น้ำ",
+      "en": "Back to the River"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.5
+  },
+  {
+    "id": "gen_han_xin_the_more_the_better",
+    "name": {
+      "th": "ยิ่งมากยิ่งดี",
+      "en": "The More the Better"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.168,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhang_liang_plans_within_tent",
+    "name": {
+      "th": "วางแผนในกระโจม",
+      "en": "Plans Within the Tent"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhang_liang_chu_songs",
+    "name": {
+      "th": "เพลงฉู่สี่ด้าน",
+      "en": "Songs of Chu on Four Sides"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.25
+  },
+  {
+    "id": "gen_liu_bang_three_article_covenant",
+    "name": {
+      "th": "สัญญาสามข้อ",
+      "en": "Three-Article Covenant"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.38
+  },
+  {
+    "id": "gen_liu_bang_song_of_great_wind",
+    "name": {
+      "th": "เพลงลมใหญ่",
+      "en": "Song of the Great Wind"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.125,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_xiao_he_guanzhong_supply",
+    "name": {
+      "th": "เสบียงกวนจง",
+      "en": "Guanzhong Supply Lines"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.31
+  },
+  {
+    "id": "gen_xiao_he_moonlight_chase",
+    "name": {
+      "th": "ไล่ตามใต้แสงจันทร์",
+      "en": "Chase by Moonlight"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_huo_qubing_hexi_raid",
+    "name": {
+      "th": "ตีทะลวงเหอซี",
+      "en": "Hexi Raid"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_huo_qubing_rite_at_langjuxu",
+    "name": {
+      "th": "บวงสรวงเขาหล่างจวีซีว์",
+      "en": "Rite at Mount Langjuxu"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_fan_kuai_storm_hongmen",
+    "name": {
+      "th": "บุกงานเลี้ยงหงเหมิน",
+      "en": "Storming the Hongmen Feast"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "gen_fan_kuai_shield_at_tent_gate",
+    "name": {
+      "th": "โล่หน้าประตูกระโจม",
+      "en": "Shield at the Tent Gate"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.1,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhou_bo_northern_army_oath",
+    "name": {
+      "th": "สาบานกองทัพเหนือ",
+      "en": "Oath of the Northern Army"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.08,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhou_bo_quell_the_lu",
+    "name": {
+      "th": "ปราบตระกูลหลี่ว์",
+      "en": "Quelling the Lü Clan"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 1.7
+  },
+  {
+    "id": "gen_zhuge_liang_eight_formations",
+    "name": {
+      "th": "ค่ายกลแปดทิศ",
+      "en": "Eight Formations Diagram"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3.08
+  },
+  {
+    "id": "gen_zhuge_liang_wooden_ox",
+    "name": {
+      "th": "วัวไม้ม้าเลื่อน",
+      "en": "Wooden Ox and Gliding Horse"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.42
+  },
+  {
+    "id": "gen_guan_yu_slay_yan_liang",
+    "name": {
+      "th": "ฟันงันเหลียงที่แป๊ะเบ๊",
+      "en": "Slaying Yan Liang at Baima"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.25
+  },
+  {
+    "id": "gen_guan_yu_flood_seven_armies",
+    "name": {
+      "th": "น้ำท่วมเจ็ดทัพ",
+      "en": "Flooding the Seven Armies"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.5
+  },
+  {
+    "id": "gen_zhao_yun_changban_rescue",
+    "name": {
+      "th": "ฝ่าทัพเตียงปัน",
+      "en": "Rescue at Changban"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.13
+  },
+  {
+    "id": "gen_zhao_yun_empty_camp_ruse",
+    "name": {
+      "th": "ค่ายว่างหลอกข้าศึก",
+      "en": "Empty Camp Ruse"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.188,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_lu_bu_shoot_the_halberd",
+    "name": {
+      "th": "ยิงทวนกลางประตูค่าย",
+      "en": "Shooting the Halberd at the Camp Gate"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 4.2
+  },
+  {
+    "id": "gen_lu_bu_flying_general",
+    "name": {
+      "th": "ขุนพลเหิน",
+      "en": "The Flying General"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.36
+  },
+  {
+    "id": "gen_cao_cao_burn_wuchao",
+    "name": {
+      "th": "เผาเสบียงอูเจ๋า",
+      "en": "Burning the Wuchao Granaries"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.5
+  },
+  {
+    "id": "gen_cao_cao_tuntian_farms",
+    "name": {
+      "th": "นาทหารเลี้ยงทัพ",
+      "en": "Tuntian Military Farms"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.31
+  },
+  {
+    "id": "gen_sun_quan_red_cliffs_alliance",
+    "name": {
+      "th": "พันธมิตรผาแดง",
+      "en": "Red Cliffs Alliance"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_sun_quan_jiangdong_legacy",
+    "name": {
+      "th": "มรดกกังตั๋ง",
+      "en": "Legacy of Jiangdong"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhou_yu_fire_at_red_cliffs",
+    "name": {
+      "th": "เพลิงผาแดง",
+      "en": "Fire at Red Cliffs"
+    },
+    "target": "aoe_enemy",
+    "range": 12,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3
+  },
+  {
+    "id": "gen_zhou_yu_wrong_note",
+    "name": {
+      "th": "เพลงผิดโจวหลางหันมอง",
+      "en": "A Wrong Note and Zhou Turns"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.125,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_liu_bei_benevolent_lord",
+    "name": {
+      "th": "เจ้าผู้ทรงคุณธรรม",
+      "en": "Benevolent Lord"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.38
+  },
+  {
+    "id": "gen_liu_bei_founding_shu",
+    "name": {
+      "th": "สถาปนาจ๊กก๊ก",
+      "en": "Founding Shu Han"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.125,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhang_fei_roar_at_changban",
+    "name": {
+      "th": "ตะโกนหน้าสะพานเตียงปัน",
+      "en": "Roar at Changban Bridge"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.5
+  },
+  {
+    "id": "gen_zhang_fei_victory_at_dangqu",
+    "name": {
+      "th": "ชัยที่ต้างฉวี",
+      "en": "Victory at Dangqu"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.25
+  },
+  {
+    "id": "gen_xu_huang_relief_of_fancheng",
+    "name": {
+      "th": "ตีฝ่าวงล้อมฝานเฉิง",
+      "en": "Relief of Fancheng"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 1.8
+  },
+  {
+    "id": "gen_xu_huang_discipline",
+    "name": {
+      "th": "วินัยแบบโจวย่าฟู",
+      "en": "Discipline of Zhou Yafu"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.1,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_gan_ning_hundred_riders",
+    "name": {
+      "th": "ร้อยม้าปล้นค่าย",
+      "en": "Hundred Riders Raid the Camp"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 1.8
+  },
+  {
+    "id": "gen_gan_ning_river_bells",
+    "name": {
+      "th": "กระดิ่งโจรแม่น้ำ",
+      "en": "Bells of the River Raider"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.08,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_wei_yan_ziwu_plan",
+    "name": {
+      "th": "แผนหุบเขาจื่ออู่",
+      "en": "Ziwu Valley Plan"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "gen_wei_yan_warden_of_hanzhong",
+    "name": {
+      "th": "ผู้รักษาฮั่นจง",
+      "en": "Warden of Hanzhong"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.1,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_li_jing_night_raid_dingxiang",
+    "name": {
+      "th": "บุกติ้งเซียงยามค่ำ",
+      "en": "Night Raid on Dingxiang"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_li_jing_li_weigong",
+    "name": {
+      "th": "ตำราถามตอบหลี่เว่ยกง",
+      "en": "Questions of Li Weigong"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_qin_qiong_mace",
+    "name": {
+      "th": "คทาฉินซูเป่า",
+      "en": "Qin Shubao's Mace"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2.42
+  },
+  {
+    "id": "gen_qin_qiong_door_guardian",
+    "name": {
+      "th": "เทพทวารบาล",
+      "en": "Door Guardian"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.132,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_wu_zetian_edict_of_zhou",
+    "name": {
+      "th": "พระราชโองการแห่งโจว",
+      "en": "Edict of the Zhou"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.21,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_wu_zetian_open_examinations",
+    "name": {
+      "th": "เปิดสนามสอบขุนนาง",
+      "en": "Opening the Examinations"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.42
+  },
+  {
+    "id": "gen_cheng_zhijie_axe_of_wagang",
+    "name": {
+      "th": "ขวานแห่งวากัง",
+      "en": "Axe of Wagang"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "gen_cheng_zhijie_xuanwu_loyalty",
+    "name": {
+      "th": "ภักดีที่ประตูเสวียนอู่",
+      "en": "Loyalty at Xuanwu Gate"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.1,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yue_fei_victory_at_yancheng",
+    "name": {
+      "th": "ชัยที่เหยี่ยนเฉิง",
+      "en": "Victory at Yancheng"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.36
+  },
+  {
+    "id": "gen_yue_fei_utmost_loyalty",
+    "name": {
+      "th": "จงรักภักดีต่อแผ่นดิน",
+      "en": "Serve the Country with Utmost Loyalty"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.21,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yang_ye_golden_saber",
+    "name": {
+      "th": "ดาบทองตระกูลหยาง",
+      "en": "Golden Saber of the Yangs"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.13
+  },
+  {
+    "id": "gen_yang_ye_stand_at_chenjiagu",
+    "name": {
+      "th": "ยืนหยัดที่เฉินเจียกู่",
+      "en": "Last Stand at Chenjiagu"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.188,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yang_yanzhao_ice_wall",
+    "name": {
+      "th": "กำแพงน้ำแข็งสุยเฉิง",
+      "en": "Ice Wall of Suicheng"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 1.7
+  },
+  {
+    "id": "gen_yang_yanzhao_three_passes",
+    "name": {
+      "th": "รักษาด่านชายแดน",
+      "en": "Guarding the Frontier Passes"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.1,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_di_qing_bronze_mask_charge",
+    "name": {
+      "th": "บุกด้วยหน้ากากทองแดง",
+      "en": "Bronze Mask Charge"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "gen_di_qing_kunlun_pass",
+    "name": {
+      "th": "ยึดด่านคุนหลุนยามค่ำ",
+      "en": "Night Seizure of Kunlun Pass"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 1.7
+  },
+  {
+    "id": "gen_qi_jiguang_mandarin_duck",
+    "name": {
+      "th": "ค่ายกลเป็ดแมนดาริน",
+      "en": "Mandarin Duck Formation"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.63
+  },
+  {
+    "id": "gen_qi_jiguang_qi_family_army",
+    "name": {
+      "th": "ทัพตระกูลชี",
+      "en": "Qi Family Army"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zheng_he_treasure_fleet",
+    "name": {
+      "th": "กองเรือมหาสมบัติ",
+      "en": "Treasure Fleet"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.35
+  },
+  {
+    "id": "gen_zheng_he_palembang",
+    "name": {
+      "th": "ปราบโจรสลัดปาเล็มบัง",
+      "en": "Subduing the Palembang Pirates"
+    },
+    "target": "aoe_enemy",
+    "range": 12,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.5
+  },
+  {
+    "id": "gen_yu_dayou_sword_classic",
+    "name": {
+      "th": "ตำรากระบี่",
+      "en": "The Sword Classic"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 2
+  },
+  {
+    "id": "gen_yu_dayou_coastal_defence",
+    "name": {
+      "th": "ป้องกันชายฝั่ง",
+      "en": "Coastal Defence"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.1,
+      "durationMs": 12000
+    }
+  }
+]
