@@ -12,6 +12,7 @@ import { gameData, mercenaryName } from "@mk7/shared";
 import { getLocale, t } from "../i18n.ts";
 import { INTERP_DELAY_MS, lerpAngle, SnapshotBuffer } from "./interp.ts";
 import type { ModelInstance, ModelLibrary } from "./models.ts";
+import { OVERLAY_GROUP } from "./inkStyle.ts";
 
 /** Client view of the server's shared `Entity` schema (apps/game-server/src/state.ts). */
 export interface EntityState {
@@ -243,6 +244,7 @@ export class EntityView {
     this.label.billboardMode = TransformNode.BILLBOARDMODE_ALL;
     this.label.parent = this.anchor;
     this.label.isPickable = false;
+    this.label.renderingGroupId = OVERLAY_GROUP; // drawn after the ink pass: never outlined or inked over
     const lmat = new StandardMaterial(`labelMat_${id}`, scene);
     lmat.diffuseTexture = this.labelTex;
     lmat.emissiveColor = Color3.White();
@@ -260,11 +262,13 @@ export class EntityView {
       bg.material = bars.bg;
       bg.parent = this.barRoot;
       bg.isPickable = false;
+      bg.renderingGroupId = OVERLAY_GROUP;
       this.barFg = CreatePlane(`barFg_${id}`, { width: BAR_W, height: BAR_H }, scene);
       this.barFg.material = s.kind === "monster" ? bars.enemy : bars.friend;
       this.barFg.parent = this.barRoot;
       this.barFg.position.z = -0.01;
       this.barFg.isPickable = false;
+      this.barFg.renderingGroupId = OVERLAY_GROUP;
     }
     this.layoutOverhead();
     this.refreshLabel();
