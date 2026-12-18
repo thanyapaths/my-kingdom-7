@@ -138,10 +138,14 @@ describe("follower helpers", () => {
     expect(followerToasts({ kind: "wages", paid: 0, unpaid: 2 }, "en")[0]!.key).toBe("fol.toast.unpaid");
   });
 
-  it("renders followers with the humanoid placeholder, their tint, weapon and localised names", () => {
+  it("renders followers in the soldier outfit with their tint, weapon and localised names", () => {
     setLocale("en");
     const g = f.generalById.get("guan_yu")!;
-    expect(followerLook("gen:guan_yu")).toMatchObject({ tint: g.tint, weapon: g.weaponModel });
+    expect(followerLook("gen:guan_yu")).toMatchObject({
+      model: "characters/soldier.glb",
+      tint: g.tint,
+      weapon: g.weaponModel,
+    });
     expect(lookFor("follower", "merc:archer").weapon).toBe(f.classById.get("archer")!.weaponModel);
     expect(displayName("follower", "gen:guan_yu", "Guan Yu")).toBe(g.name.en);
     expect(displayName("follower", "merc:archer", "21")).toBe("Li Shan");

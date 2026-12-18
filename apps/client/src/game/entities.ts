@@ -49,6 +49,17 @@ export interface Look {
 }
 
 const HUMANOID = "characters/humanoid.glb";
+/** Outfits on the shared humanoid rig (tools/map-pipeline/blender/mk7_characters.py). */
+const SOLDIER = "characters/soldier.glb";
+const SCHOLAR = "characters/scholar.glb";
+const BANDIT = "characters/bandit.glb";
+/** Which outfit each NPC model id wears. */
+const NPC_OUTFITS: Record<string, string> = {
+  officer: SOLDIER,
+  merchant: SCHOLAR,
+  master: SCHOLAR,
+  smith: HUMANOID,
+};
 const NPC_TINTS: Record<string, string> = {
   officer: "#2e5c8a",
   merchant: "#c9a227",
@@ -87,12 +98,12 @@ export function lookFor(kind: string, defId: string): Look {
         };
       case "bandit_chief":
         return {
-          ...humanoid(scale),
+          ...humanoid(scale, SOLDIER),
           tint: "#5a1f1a",
           weapon: "weapons/spear.glb",
         };
       default: // bandit and anything without its own model yet
-        return { ...humanoid(scale), tint: "#3a3530", weapon: "weapons/sword.glb" };
+        return { ...humanoid(scale, BANDIT), tint: "#7a6248", weapon: "weapons/sword.glb" };
     }
   }
   if (kind === "npc") {
@@ -102,24 +113,31 @@ export function lookFor(kind: string, defId: string): Look {
       def?.model ??
       gameData().followers.config.npcs.find((n) => n.id === defId)?.model ??
       gameData().court.court.npcs.find((n) => n.id === defId)?.model; // phase 6: court envoy
-    return { ...humanoid(1), tint: NPC_TINTS[model ?? ""] ?? "#6b6b5a" };
+    return {
+      ...humanoid(1, NPC_OUTFITS[model ?? ""] ?? SCHOLAR),
+      tint: NPC_TINTS[model ?? ""] ?? "#6b6b5a",
+    };
   }
   if (kind === "follower") return followerLook(defId); // phase 5
   return humanoid(1);
 }
 
 // ── phase 5: followers ──
-/** Followers use the humanoid placeholder in their class / general tint with their weapon (defId merc:/gen:). */
+/** Followers wear the soldier outfit in their class / general tint with their weapon (defId merc:/gen:). */
 export function followerLook(defId: string): Look {
   const f = gameData().followers;
   const [prefix, id = ""] = defId.split(":");
   if (prefix === "gen") {
     const g = f.generalById.get(id);
     const scale = g?.rarity === "UR" ? 1.12 : g?.rarity === "SSR" ? 1.06 : 1;
-    return { ...humanoid(scale), tint: g?.tint ?? "#7a5c2e", weapon: g?.weaponModel || undefined };
+    return {
+      ...humanoid(scale, SOLDIER),
+      tint: g?.tint ?? "#7a5c2e",
+      weapon: g?.weaponModel || undefined,
+    };
   }
   const c = f.classById.get(id);
-  return { ...humanoid(0.95), tint: c?.tint ?? "#5c6b4a", weapon: c?.weaponModel || undefined };
+  return { ...humanoid(0.95, SOLDIER), tint: c?.tint ?? "#5c6b4a", weapon: c?.weaponModel || undefined };
 }
 
 /** Follower names: a general's historical name, or the mercenary name built from the seed (sent as name). */
@@ -133,8 +151,8 @@ export function followerName(defId: string, serverName: string): string {
 }
 // ── end phase 5: followers ──
 
-function humanoid(scale: number): Look {
-  return { model: HUMANOID, height: 2.0 * scale, radius: 0.45 * scale, scale, animated: true };
+function humanoid(scale: number, model = HUMANOID): Look {
+  return { model, height: 2.0 * scale, radius: 0.45 * scale, scale, animated: true };
 }
 
 /** Localised display name: monsters and NPCs come from the data files, players use their own name. */

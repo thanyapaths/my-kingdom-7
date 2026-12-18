@@ -336,7 +336,15 @@ export async function startOnline(
     },
   });
   // Warm the shared models while connecting.
-  for (const m of ["characters/humanoid.glb", "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
+  for (const m of [
+    "characters/humanoid.glb",
+    "characters/soldier.glb",
+    "characters/scholar.glb",
+    "characters/bandit.glb",
+    "monsters/boar.glb",
+    "monsters/wolf.glb",
+    "monsters/dummy.glb",
+  ])
     void s.game.models.load(m);
   const client = new Client(GAME_URL.replace(/^ws/, "http"));
 
@@ -764,7 +772,10 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     },
     onEscape: () => (goal = null),
   });
-  const zone = await loadZoneData("test_plain");
+  // `?sandbox&zone=changan_outskirts` previews another zone; the test cast stands around its spawn point.
+  const zoneParam = new URLSearchParams(location.search).get("zone");
+  const zoneId = zoneParam && gameData().maps.some((m) => m.id === zoneParam) ? zoneParam : "test_plain";
+  const zone = await loadZoneData(zoneId);
   await s.game.loadZone(zone.def.scene);
   Object.assign(self, zone.spawn);
   const world = new EntityWorld(s.game.scene, s.game.models, s.game.shadows);
@@ -807,12 +818,18 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     ["bandit", base({ defId: "bandit_scout", x: -6, z: 7, hp: 140, maxHp: 140 })],
     ["chief", base({ defId: "bandit_chief", x: -10, z: 9, hp: 1600, maxHp: 1600 })],
     ["npc", base({ kind: "npc", defId: "drill_instructor", x: 3, z: 3 })],
+    ["merchant", base({ kind: "npc", defId: "camp_merchant", x: -2, z: 3.5 })],
+    ["master", base({ kind: "npc", defId: "master_taoist", x: 0.5, z: 4.5 })],
     [
       "other",
       base({ kind: "player", name: "Wanderer", level: 3, x: -3, z: -4, weapon: "weapons/spear.glb" }),
     ],
   ]);
-  for (const st of states.values()) {
+  for (const [id, st] of states) {
+    if (id !== "self") {
+      st.x += zone.spawn.x;
+      st.z += zone.spawn.z;
+    }
     const def = gameData().monsters.find((m) => m.id === st.defId);
     if (def) Object.assign(st, { name: def.name.en, level: def.level });
   }
@@ -895,8 +912,8 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     const boar = states.get("boar")!;
     if (!boar.dead)
       Object.assign(boar, {
-        x: 8 + Math.cos(time * 0.6) * 4,
-        z: 6 + Math.sin(time * 0.6) * 4,
+        x: zone.spawn.x + 8 + Math.cos(time * 0.6) * 4,
+        z: zone.spawn.z + 6 + Math.sin(time * 0.6) * 4,
         facing: Math.atan2(-Math.sin(time * 0.6), Math.cos(time * 0.6)),
         moving: true,
       });

@@ -40,7 +40,7 @@ apps/api-server     Fastify — auth, บัญชี, ตัวละคร
 apps/game-server    Colyseus — room ต่อโซน, 20 tick/วินาที; sim/ (World, A*, spatial hash, AI มอน), store.ts (ไอเทม/เงิน + ledger), rates.ts (ตัวคูณ hot reload)
 packages/shared     data/ (JSON ค่าเกม), schemas/ (Zod), formulas/ (สูตร + navgrid), auth/ (JWT)
 packages/db         Prisma schema + migrations
-tools/map-pipeline  สคริปต์ Blender (ฉาก + โมเดล placeholder) + ตัวแปลง source.glb → client glb / navgrid / meta
+tools/map-pipeline  สคริปต์ Blender (ฉาก + โมเดลตัวละคร/มอน/อาวุธ/พร็อพ แบบ procedural) + ตัวแปลง source.glb → client glb / navgrid / meta
 tools/loadtest      บอท load test (Colyseus client)
 locales/            ข้อความในเกม th.json / en.json
 ```
@@ -66,7 +66,7 @@ locales/            ข้อความในเกม th.json / en.json
 **เฟส 2**
 
 - [x] โซนแรก ชานเมืองฉางอาน (ค่ายฝึก + ทุ่งหมูป่า ป่าโจร หุบหมาป่า แม่น้ำมีจุดข้าม) สร้างจาก Blender ผ่าน map pipeline
-- [x] โมเดล placeholder ใช้ rig มาตรฐาน 17 กระดูก + อนิเมชัน ยืน/เดิน/วิ่ง/โจมตี/ตาย, อาวุธ 4 แบบติดที่ `attach_hand_R`
+- [x] โมเดลใช้ rig มาตรฐาน 17 กระดูก + อนิเมชัน ยืน/เดิน/วิ่ง/โจมตี/ตาย, อาวุธ 4 แบบติดที่ `attach_hand_R` (ตอนนี้เป็นโมเดลจริงแล้ว ดูหัวข้อ "โมเดลตัวละครและฉาก")
 - [x] เดินด้วย WASD (ส่งแค่ทิศ) และคลิกพื้น (A* บน navgrid ฝั่ง server มีงบ node ต่อ tick)
 - [x] ส่งตำแหน่งปลอม / เดินทะลุกำแพงหรือลงน้ำ → server ไม่ยอม (ทดสอบใน `apps/game-server/test/room.test.ts`)
 - [x] มอน 3 ชนิด + บอส (AI ฝั่ง server: หลับ/เดินเล่น/ไล่/โจมตี/ดึงกลับ), โจมตีปกติ, EXP/เลเวล, ปราณ, ตายแล้วเกิดใหม่
@@ -143,6 +143,25 @@ locales/            ข้อความในเกม th.json / en.json
 | `PAYMENT_PROVIDER`                  | `none` (ปิดเติมเงิน, ค่าเริ่มต้น) หรือ `mock` (dev/test เท่านั้น — ถ้า `NODE_ENV=production` server ไม่ยอมเปิด) |
 | `MOCK_PAYMENT_WEBHOOK_SECRET`       | กุญแจ HMAC ที่ mock ใช้เซ็น webhook (≥ 32 ตัวอักษร สุ่มเอง ห้าม commit)                                     |
 | `PAYMENT_WEBHOOK_TOLERANCE_SECONDS` | webhook ที่ timestamp ห่างจากนาฬิกา server เกินนี้ถูกปฏิเสธ (กันส่งซ้ำ) ค่าเริ่มต้น 300                           |
+
+## โมเดลตัวละครและฉาก (ลายเส้นหมึก)
+
+โมเดลทั้งหมดสร้างด้วยสคริปต์ Python ใน Blender (ไม่มีไฟล์ `.blend` หรือ asset จากเกมอื่น) ให้เข้ากับเรนเดอร์ลายเส้นหมึก: รูปทรงเรียบ ใช้ผิวเหลี่ยม (flat shading) เฉพาะจุดที่อยากให้เกิดเส้น (แผ่นเกราะ จีบพัด แนวกระเบื้องหลังคา รอยแตกหิน) และสีแร่แบบภาพวาดจีน
+
+- **ตัวละคร** (`blender/mk7_characters.py`) 4 ชุดบน rig เดียวกัน: `humanoid.glb` จอมยุทธ์ (ผู้เล่น — เสื้อคลุมยาวเข่า สายคาด ปลอกแขน มวยผมผูกริบบิ้น), `soldier.glb` ทหารเกราะเกล็ด หมวกพู่แดง (ครูฝึก ขุนพล ทหารรับจ้าง หัวหน้าโจร), `scholar.glb` เสื้อคลุมยาวแขนกว้าง หมวกบัณฑิต หนวดเครา (อาจารย์สำนัก พ่อค้า), `bandit.glb` ผ้าโพกหัว ผ้าปิดหน้า แขนพันผ้า (โจร) — ชุดหลักใช้วัสดุชื่อ `cloth` ซึ่ง client ย้อมสีตาม NPC/สาย/ขุนพล; กระโปรงเสื้อคลุมถ่วงน้ำหนักไปที่ต้นขาเพื่อแกว่งตามขาเวลาเดิน
+- **มอนและอาวุธ** (`blender/make_models.py`): หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง), หมาป่า (หูตั้ง หางพวง), หุ่นฟาง, กระบี่ ทวนพู่แดง หน้าไม้ พัด
+- **ฉาก** (`blender/mk7_props.py`, `scenes.py`): บ้านโครงไม้เสาแดงบนฐานหิน หลังคาโค้งปลายงอน, เต็นท์ เต็นท์บัญชาการ, รั้วไม้แหลม หอสังเกตการณ์ ซุ้มประตูค่าย, เสาสำนัก, ชั้นวางอาวุธ, กระท่อมโจร, ต้นสนแบบภาพวาดจีน ต้นไม้ใบกว้าง หินรูปทรงแปลก กอหญ้า — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
+- ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
+
+สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`):
+
+```bash
+python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
+for z in test_plain changan_outskirts graduation_camp; do
+  python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb
+  pnpm map:build $z
+done
+```
 
 ## สิ่งที่ยังค้าง / ตัดสินใจภายหลัง
 
