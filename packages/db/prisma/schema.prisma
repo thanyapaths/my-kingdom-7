@@ -1,0 +1,108 @@
+// GAME_SPEC 10. Tables are added phase by phase; this file holds phases 0–1 (accounts, auth, characters).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountStatus {
+  active
+  banned
+  deletion_requested
+}
+
+model Account {
+  id                  String        @id @default(uuid()) @db.Uuid
+  email               String        @unique
+  passwordHash        String
+  emailVerified       Boolean       @default(false)
+  status              AccountStatus @default(active)
+  /// The single live login session. A newer login replaces it and kicks the old one (GAME_SPEC 3.1).
+  activeSessionId     String?       @db.Uuid
+  termsAcceptedAt     DateTime
+  deletionRequestedAt DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  characters          Character[]
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  accountId  String    @db.Uuid
+  sessionId  String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([sessionId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  accountId String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+}
+
+model Character {
+  id               String    @id @default(uuid()) @db.Uuid
+  accountId        String    @db.Uuid
+  serverId         String
+  name             String
+  level            Int       @default(1)
+  exp              BigInt    @default(0)
+  /// null while the character is still a recruit (ทหารฝึกหัด, schoolTier 0)
+  school           String?
+  schoolTier       Int       @default(0)
+  mainPath         String?
+  subPath          String?
+  stats            Json
+  zoneId           String
+  x                Float
+  z                Float
+  facing           Float     @default(0)
+  rankMilitary     Int       @default(0)
+  rankCivil        Int       @default(0)
+  favor            Int       @default(0)
+  qi               BigInt    @default(0)
+  lastLogoutAt     DateTime?
+  campTier         Int       @default(0)
+  botTokensSeconds Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([serverId, name])
+  @@index([accountId, serverId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String
+  payload   Json
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+}

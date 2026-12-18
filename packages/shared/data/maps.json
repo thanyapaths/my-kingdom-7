@@ -1,0 +1,10 @@
+[
+  {
+    "id": "test_plain",
+    "name": { "th": "ลานทดสอบ", "en": "Test Plain" },
+    "regionId": null,
+    "navgrid": "zones/test_plain.navgrid.json",
+    "meta": "zones/test_plain.meta.json",
+    "scene": "assets/zones/test_plain.glb"
+  }
+]

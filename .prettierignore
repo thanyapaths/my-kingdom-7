@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+GAME_SPEC.md
+**/generated/**
+apps/client/public/assets/**
+tools/map-pipeline/out/**
+packages/shared/data/zones/**

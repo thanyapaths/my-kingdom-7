@@ -1,0 +1,28 @@
+{
+  "character": {
+    "maxPerAccountPerServer": 3,
+    "nameMinLength": 2,
+    "nameMaxLength": 16,
+    "maxLevel": 120,
+    "statPointsPerLevel": 5,
+    "startingStats": { "str": 5, "agi": 5, "int": 5, "vit": 5, "spi": 5 },
+    "startingZoneId": "test_plain"
+  },
+  "exp": { "base": 100, "exponent": 1.8 },
+  "auth": {
+    "maxFailedLogins": 5,
+    "failedLoginWindowMinutes": 15,
+    "passwordMinLength": 8,
+    "passwordMaxLength": 128
+  },
+  "server": {
+    "tickRateHz": 20,
+    "zoneSoftCap": 150,
+    "tickBudgetMs": { "zone": 5, "siege": 20 },
+    "persistIntervalSeconds": 60
+  },
+  "movement": {
+    "walkSpeed": 4,
+    "speedTolerance": 1.1
+  }
+}

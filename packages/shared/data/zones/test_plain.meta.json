@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "zoneId": "test_plain",
+  "bounds": {
+    "minX": -30,
+    "minZ": -30,
+    "maxX": 30,
+    "maxZ": 30
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_main",
+      "x": 0,
+      "z": 0,
+      "facing": 0
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_drill_instructor",
+      "x": 3,
+      "z": 3,
+      "npcId": "drill_instructor"
+    }
+  ],
+  "portals": [
+    {
+      "id": "portal_changan",
+      "x": 0,
+      "z": -27,
+      "targetZoneId": "changan_outskirts",
+      "radius": 2.5
+    }
+  ]
+}
