@@ -174,6 +174,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   metrics!: TickMetrics;
   /** Time spent encoding and sending state patches (per-client AOI views included). */
   patchMetrics!: TickMetrics;
+  /** AOI bucket refreshed this tick (see tick). */
   private lastAoi = 0;
   private ratesVersion = 0;
   // ── phase 5: followers ──
@@ -1158,10 +1159,15 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     for (const m of this.world.monsters.values()) this.syncEntity(m);
     this.syncFollowers(); // phase 5
 
-    if (now - this.lastAoi >= this.data.config.combat.aoiUpdateMs) {
-      this.lastAoi = now;
-      for (const s of this.sessions.values()) this.updateAoi(s);
-    }
+    // AOI refresh every aoiUpdateMs per client, staggered over the ticks in between (phase 5: with followers the
+    // entity count per view triples, and refreshing every client in the same tick made that tick a p99 spike).
+    const aoiBuckets = Math.max(
+      1,
+      Math.round(this.data.config.combat.aoiUpdateMs / (1000 / this.data.config.server.tickRateHz)),
+    );
+    this.lastAoi = (this.lastAoi + 1) % aoiBuckets;
+    let aoiIndex = 0;
+    for (const s of this.sessions.values()) if (aoiIndex++ % aoiBuckets === this.lastAoi) this.updateAoi(s);
     // Rate events edited while the room runs reach every client without a reconnect (GAME_SPEC 3.9).
     if (this.deps.rates.version !== this.ratesVersion) {
       this.ratesVersion = this.deps.rates.version;
@@ -1218,6 +1224,11 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const sim = this.followers.sim;
     for (const id of sim.removed) {
       if (sim.followers.has(id)) continue; // despawned and spawned again in the same tick
+      const e = this.entities.get(id);
+      for (const s of this.sessions.values()) {
+        if (!s.visible.delete(id)) continue;
+        if (e) s.client.view?.remove(e);
+      }
       this.state.entities.delete(id);
       this.entities.delete(id);
     }
@@ -1233,6 +1244,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       e.ownerId = f.ownerId;
       this.entities.set(f.id, e);
       this.state.entities.set(f.id, e);
+      // Visible at once to everyone who sees the owner (AOI shows followers with their owner).
+      for (const s of this.sessions.values()) if (s.visible.has(f.ownerId)) this.showFollower(s, f.id);
     }
     const x = Math.round(f.x * 100) / 100;
     const z = Math.round(f.z * 100) / 100;
@@ -1264,26 +1277,39 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const r = this.data.config.combat.aoiRadius;
     const near = new Set<string>([s.player.id]);
     for (const e of this.world.hash.query(s.player.x, s.player.z, r)) near.add(e.id);
-    for (const f of this.followers.sim.near(s.player.x, s.player.z, r)) near.add(f.id); // phase 5
     for (const id of this.npcIds) {
       const n = this.entities.get(id)!;
       if (Math.hypot(n.x - s.player.x, n.z - s.player.z) <= r) near.add(id);
     }
+    const sim = this.followers.sim;
     for (const id of s.visible) {
-      if (!near.has(id)) {
-        const e = this.entities.get(id);
-        if (e) view.remove(e);
-        s.visible.delete(id);
-      }
+      if (near.has(id)) continue;
+      // phase 5: a follower stays in view while its owner does (followers keep within the leash).
+      const f = sim.get(id);
+      if (f && near.has(f.ownerId)) continue;
+      const e = this.entities.get(id);
+      if (e) view.remove(e);
+      s.visible.delete(id);
     }
     for (const id of near) {
       if (!s.visible.has(id)) {
         const e = this.entities.get(id);
         if (e) view.add(e);
         s.visible.add(id);
+        // phase 5: an owner coming into view brings its followers (later spawns: see syncFollower).
+        for (const f of sim.ownerFollowers(id)) this.showFollower(s, f.id);
       }
     }
   }
+
+  // ── phase 5: followers ──
+  private showFollower(s: Session, id: string) {
+    const e = this.entities.get(id);
+    if (!e || s.visible.has(id)) return;
+    s.client.view?.add(e);
+    s.visible.add(id);
+  }
+  // ── end phase 5: followers ──
 
   private handleEvents(events: WorldEvent[]) {
     if (events.length === 0) return;

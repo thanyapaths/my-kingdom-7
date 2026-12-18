@@ -21,6 +21,7 @@ export function metricsText(): string {
     lines.push(`mk7_patch_ms{${labels},quantile="0.99"} ${pm.p99.toFixed(3)}`);
     players.push(`mk7_room_players{${labels}} ${r.playerCount}`);
     players.push(`mk7_room_monsters{${labels}} ${r.world.monsters.size}`);
+    players.push(`mk7_room_followers{${labels}} ${r.followers?.sim.followers.size ?? 0}`); // phase 5
   }
   return [...lines, "# TYPE mk7_room_players gauge", ...players, ""].join("\n");
 }

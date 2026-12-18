@@ -15,8 +15,8 @@ import type { FollowerTargets, MonsterEnt, PlayerEnt, World } from "./world.ts";
 /**
  * GAME_SPEC 5.1 — server-side follower AI. Followers are allied NPCs owned by a player: they follow the owner, pick
  * targets, use their skills, retreat at low HP and obey the owner's command (follow / attack / defend). They live in
- * their own spatial hash (AOI adds them to each client's StateView) and fight the World's monsters through the
- * `FollowerTargets` hooks, so the World itself stays follower-agnostic.
+ * their own spatial hash (`near`, for later area effects on followers; the room's AOI shows them with their owner)
+ * and fight the World's monsters through the `FollowerTargets` hooks, so the World itself stays follower-agnostic.
  *
  * Cost per tick is kept flat for the load test (150 players × 3 followers): decisions (spatial queries, target
  * choice) run every `ai.thinkMs` per follower, staggered; movement is a straight step with wall sliding, and a
@@ -377,8 +377,9 @@ export class FollowerSim implements FollowerTargets {
     const mine = new Set<string>([owner.id, ...group.map((g) => g.id)]);
     let best: MonsterEnt | null = null;
     let bestD = Infinity;
-    const r = f.mode === "attack" ? this.ai.engageRadius : leash;
-    for (const e of this.world.hash.query(owner.x, owner.z, r, this.scratch.splice(0))) {
+    // Threats to the group are close to the owner; a small radius keeps this query cheap with 150 owners in a zone.
+    this.scratch.length = 0;
+    for (const e of this.world.hash.query(owner.x, owner.z, this.ai.engageRadius, this.scratch)) {
       if (e.kind !== "monster" || e.state === "dead") continue;
       const hostile = e.state === "chase" && e.targetId !== null && mine.has(e.targetId);
       // 3. attack mode: anything awake nearby (training dummies only when the owner picks them).
@@ -422,7 +423,8 @@ export class FollowerSim implements FollowerTargets {
       const mul = (s.def.multiplier ?? 1) * (s.tier2 ? s.def.tier2Multiplier : 1);
       this.world.events.push({ t: "skill", src: f.id, skillId: s.def.id, targetId: m.id, x: m.x, z: m.z });
       if (s.def.target === "aoe_enemy") {
-        for (const e of this.world.hash.query(m.x, m.z, s.def.radius ?? 0, this.scratch.splice(0)))
+        this.scratch.length = 0;
+        for (const e of this.world.hash.query(m.x, m.z, s.def.radius ?? 0, this.scratch))
           if (e.kind === "monster" && e.state !== "dead")
             this.hitMonster(f, owner, e, mul, s.def.ignoreDef ?? 0);
       } else this.hitMonster(f, owner, m, mul, s.def.ignoreDef ?? 0);
