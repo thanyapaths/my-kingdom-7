@@ -48,6 +48,14 @@ export interface Look {
   animated: boolean;
 }
 
+/**
+ * Schema fields the server never assigned (e.g. an NPC's facing) arrive as undefined; a NaN rotation would
+ * make the whole model vanish while its label stays.
+ */
+function finite(v: number | undefined, fallback = 0): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+}
+
 const HUMANOID = "characters/humanoid.glb";
 /** Outfits on the shared humanoid rig (tools/map-pipeline/blender/mk7_characters.py). */
 const SOLDIER = "characters/soldier.glb";
@@ -253,7 +261,7 @@ export class EntityView {
     this.body = new TransformNode(`body_${id}`, scene);
     this.body.parent = this.anchor;
     this.body.scaling.setAll(this.look.scale);
-    this.facing = s.facing;
+    this.facing = finite(s.facing);
     this.body.rotation.y = s.facing;
 
     this.labelTex = new DynamicTexture(`label_${id}`, { width: LABEL_W, height: LABEL_H }, scene, true);
@@ -486,7 +494,7 @@ export class EntityView {
     this.trackSpeed(x, z, dt);
     this.anchor.position.x = x;
     this.anchor.position.z = z;
-    this.facing = lerpAngle(this.facing, facing, 1 - Math.exp(-18 * dt));
+    this.facing = lerpAngle(this.facing, finite(facing, this.facing), 1 - Math.exp(-18 * dt));
   }
 
   private trackSpeed(x: number, z: number, dt: number) {
