@@ -236,6 +236,42 @@ button.small {
     0 0 0 4px var(--ink),
     0 6px 16px rgba(0, 0, 0, 0.3);
 }
+.minimap-canvas {
+  cursor: pointer;
+}
+/* Full zone map (click the minimap or press N). */
+.hud > .minimap-full {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  display: grid;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 4px var(--paper-2),
+    0 0 0 6px var(--ink),
+    0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.minimap-full[hidden] {
+  display: none;
+}
+.minimap-full .gui-window-head {
+  --indigo: #2c3e6b;
+  --imperial: #e0b12f;
+}
+.minimap-full-canvas {
+  display: block;
+  margin: 10px;
+  border: 1px solid var(--ink);
+}
+.minimap-full-hint {
+  margin: 0 10px 8px;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
 .minimap-name {
   padding: 1px 10px;
   font-size: 0.75rem;
@@ -606,6 +642,49 @@ button.small {
   background: var(--indigo);
   color: #fff7e8;
   border-bottom: 2px solid var(--imperial);
+}
+/* Right-click item menu (inventory). */
+.gui-ctx {
+  position: fixed;
+  z-index: 1000;
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+}
+.gui-ctx-title {
+  padding: 4px 8px 6px;
+  font-weight: bold;
+  border-bottom: 1px dashed #b9a77f;
+  margin-bottom: 4px;
+}
+.gui-ctx button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-radius: 3px;
+}
+.gui-ctx button:hover,
+.gui-ctx button:focus-visible {
+  background: var(--indigo);
+  color: #fff7e8;
+}
+.gui-ctx button.danger {
+  color: var(--cinnabar);
+}
+.gui-ctx button.danger:hover,
+.gui-ctx button.danger:focus-visible {
+  background: var(--cinnabar);
+  color: #fff7e8;
 }
 .gui-drag-handle {
   cursor: grab;
@@ -1159,6 +1238,67 @@ span.gui-cell.empty {
   background: rgba(239, 230, 210, 0.18);
   border-style: dashed;
   border-color: rgba(239, 230, 210, 0.5);
+}
+/* Skill icons (game-icons.net, tinted by what the skill hits). */
+.gui-skill-icon {
+  --tone: #7c1f19;
+  display: inline-block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tone) 65%, #fff), var(--tone));
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(42, 33, 27, 0.6);
+}
+.gui-skill-icon::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  background: #fff7e8;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.gui-skill-icon[data-tone="area"] {
+  --tone: #6a2f8f;
+}
+.gui-skill-icon[data-tone="self"] {
+  --tone: #2f6b4a;
+}
+.gui-skill-icon[hidden] {
+  display: none;
+}
+.gui-hb-slot .gui-hb-icon {
+  position: absolute;
+  z-index: 0;
+  inset: 3px;
+  width: auto;
+  height: auto;
+  border-radius: 3px;
+}
+.gui-hb-slot.has-icon .gui-hb-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  padding: 0 2px;
+  font-size: 0.55rem;
+  color: #fff7e8;
+  text-shadow: 0 1px 1px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+.gui-skill-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.gui-skill-name .gui-skill-icon {
+  width: 32px;
+  height: 32px;
 }
 .gui-hotbar.picking .gui-hb-slot {
   border-color: var(--imperial);

@@ -145,6 +145,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     equip: (itemId) => room.send("equip", { itemId }),
     unequip: (slot) => room.send("unequip", { slot }),
     use: (itemId) => room.send("useItem", { itemId }),
+    discard: (itemId) => room.send("discardItem", { itemId }),
     claimOverflow: () => room.send("claimOverflow", {}),
     setDropFilter: (convertGrades) => room.send("setDropFilter", { convertGrades }),
     error: (code) => toasts.error(gameErrorKey(code)),
@@ -609,7 +610,9 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     if (e.key === "Escape") {
       // Close a window (or cancel a hotbar pick) instead of reaching the session's Esc handler.
       if (hotbar.pickingSkill) hotbar.pick(null);
-      else if (!closeTop()) return;
+      else if (inventory.closeMenu()) {
+        // The item right-click menu goes first.
+      } else if (!closeTop()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       return;

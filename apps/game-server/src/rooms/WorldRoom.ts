@@ -298,6 +298,11 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       this.onItemUsed(s, r.value.id);
       await this.sendInventory(s);
     },
+    discardItem: async (s, m) => {
+      const r = await this.deps.store.discard(s.player.characterId, m.itemId);
+      if (!r.ok) return s.client.send("error", { code: r.reason });
+      await this.sendInventory(s);
+    },
     claimOverflow: async (s) => {
       await this.deps.store.claimOverflow(s.player.characterId);
       await this.sendInventory(s);

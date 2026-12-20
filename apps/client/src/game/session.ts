@@ -78,6 +78,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     topSlot,
     h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
     notice,
+    minimap.full,
     fps,
   );
   // The in-game UI (bars, inventory, toasts) mounts here; the world overlay (damage numbers) lives in the HUD.
@@ -101,7 +102,10 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     else if (key === "e") game.cam.rotate(1);
     else if (key === "+" || key === "=") game.cam.zoom(-1);
     else if (key === "-") game.cam.zoom(1);
-    else if (key === "escape") hooks.onEscape();
+    else if (key === "n") minimap.toggleFull();
+    else if (key === "escape") {
+      if (!minimap.closeFull()) hooks.onEscape();
+    }
   });
   const onWheel = (e: WheelEvent) => game.cam.zoom(e.deltaY > 0 ? 1 : -1);
   canvas.addEventListener("wheel", onWheel, { passive: true });

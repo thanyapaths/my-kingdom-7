@@ -436,6 +436,13 @@ describe("phase 3 windows (jsdom)", () => {
     const slots = root.querySelectorAll<HTMLButtonElement>(".gui-hb-slot");
     expect(slots).toHaveLength(10);
     expect(slots[0]!.textContent).toContain("Basic Slash");
+    // Each skill shows its icon, tinted by what it hits.
+    const icon = slots[0]!.querySelector<HTMLElement>(".gui-skill-icon")!;
+    expect(icon.hidden).toBe(false);
+    expect(icon.style.getPropertyValue("--icon")).toContain("assets/icons/skills/recruit_basic_slash.svg");
+    expect(icon.dataset.tone).toBe("enemy");
+    expect(slots[1]!.querySelector<HTMLElement>(".gui-skill-icon")!.dataset.tone).toBe("area");
+    expect(slots[3]!.querySelector<HTMLElement>(".gui-skill-icon")!.hidden).toBe(true);
     expect(slots[2]!.classList.contains("locked")).toBe(true);
 
     key("1");

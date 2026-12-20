@@ -1,4 +1,5 @@
 import { NAV_FLAGS, type NavGrid } from "@mk7/shared";
+import { t } from "../i18n.ts";
 import { h } from "../ui/dom.ts";
 
 /** Metres from the player to the edge of the minimap. */
@@ -44,27 +45,71 @@ export function toMinimap(dx: number, dz: number, alpha: number): { x: number; y
   return { x: right, y: -fwd };
 }
 
-/** Round minimap in the top-right HUD: zone terrain from the navgrid, you in the middle, nearby entities as dots. */
+/**
+ * Round minimap in the top-right HUD: zone terrain from the navgrid, you in the middle, nearby entities as dots.
+ * Click it (or press N) for the full zone map, north up; Esc, N or the × closes it.
+ */
 export class Minimap {
   readonly el: HTMLElement;
+  /** Full-zone map overlay (append it to the HUD). */
+  readonly full: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
+  private readonly fullCanvas: HTMLCanvasElement;
   private readonly label: HTMLElement;
+  private readonly fullTitle: HTMLElement;
   private terrain: HTMLCanvasElement | null = null;
   private grid: NavGrid | null = null;
   private wait = 0;
+  private last: { self: { x: number; z: number } | null; dots: MinimapDot[] } = { self: null, dots: [] };
 
   constructor() {
-    this.canvas = h("canvas", { class: "minimap-canvas", "aria-hidden": "true" }) as HTMLCanvasElement;
+    this.canvas = h("canvas", { class: "minimap-canvas" }) as HTMLCanvasElement;
+    this.canvas.title = t("map.open");
+    this.canvas.addEventListener("click", () => this.toggleFull());
     this.label = h("div", { class: "minimap-name" });
     this.el = h("div", { class: "minimap" }, this.canvas, this.label);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = SIZE * dpr;
     this.canvas.height = SIZE * dpr;
+    this.fullCanvas = h("canvas", { class: "minimap-full-canvas" }) as HTMLCanvasElement;
+    this.fullTitle = h("h2", {});
+    this.full = h(
+      "section",
+      { class: "minimap-full", role: "dialog", "aria-label": t("map.title"), hidden: true },
+      h(
+        "header",
+        { class: "gui-window-head" },
+        this.fullTitle,
+        h("button", { type: "button", class: "gui-close", onclick: () => this.closeFull() }, "×"),
+      ),
+      this.fullCanvas,
+      h("p", { class: "minimap-full-hint" }, t("map.hint")),
+    );
+  }
+
+  get fullOpen() {
+    return !this.full.hidden;
+  }
+
+  toggleFull() {
+    if (this.fullOpen) this.closeFull();
+    else {
+      this.full.hidden = false;
+      this.drawFull();
+    }
+  }
+
+  /** True when the full map was open. */
+  closeFull(): boolean {
+    if (!this.fullOpen) return false;
+    this.full.hidden = true;
+    return true;
   }
 
   setZone(grid: NavGrid, name: string) {
     this.grid = grid;
     this.label.textContent = name;
+    this.fullTitle.textContent = t("map.titleZone", { zone: name });
     // One pixel per navgrid cell; scaled up (unsmoothed) when drawn.
     const img = document.createElement("canvas");
     img.width = grid.width;
@@ -85,11 +130,57 @@ export class Minimap {
     this.wait = 0;
   }
 
+  /** The whole zone, north up (+x right, +z down), fitted to the overlay canvas. */
+  private drawFull() {
+    const cv = this.fullCanvas;
+    const css = Math.round(Math.min(window.innerWidth * 0.8, window.innerHeight * 0.8 - 80, 720));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== css * dpr) {
+      cv.width = css * dpr;
+      cv.height = css * dpr;
+      cv.style.width = cv.style.height = `${css}px`;
+    }
+    const ctx = cv.getContext("2d");
+    const g = this.grid;
+    if (!ctx) return;
+    const px = cv.width;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = COLORS.blocked;
+    ctx.fillRect(0, 0, px, px);
+    if (!g || !this.terrain) return;
+    const w = g.width * g.cellSize;
+    const hgt = g.height * g.cellSize;
+    const k = px / Math.max(w, hgt);
+    const ox = (px - w * k) / 2;
+    const oz = (px - hgt * k) / 2;
+    const at = (x: number, z: number) => ({ x: ox + (x - g.originX) * k, y: oz + (z - g.originZ) * k });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.terrain, ox, oz, w * k, hgt * k);
+    for (const d of this.last.dots) {
+      const p = at(d.x, d.z);
+      const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
+      dot(ctx, p.x, p.y, px * (d.kind === "npc" ? 0.011 : 0.008), color);
+    }
+    const me = this.last.self;
+    if (me) {
+      const p = at(me.x, me.z);
+      dot(ctx, p.x, p.y, px * 0.014, COLORS.self);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, px * 0.03, 0, Math.PI * 2);
+      ctx.strokeStyle = COLORS.monster;
+      ctx.lineWidth = px * 0.004;
+      ctx.stroke();
+    }
+  }
+
   /** Call every frame; redraws at RATE per second. */
   update(dt: number, self: { x: number; z: number } | null, dots: Iterable<MinimapDot>, alpha: number) {
     this.wait -= dt;
     if (this.wait > 0) return;
     this.wait = 1 / RATE;
+    const list = [...dots];
+    this.last = { self: self ? { x: self.x, z: self.z } : null, dots: list };
+    if (this.fullOpen) this.drawFull();
     const ctx = this.canvas.getContext("2d");
     if (!ctx) return;
     const px = this.canvas.width;
@@ -115,7 +206,7 @@ export class Minimap {
     }
     if (self) {
       const r = px / 2;
-      for (const d of dots) {
+      for (const d of list) {
         const m = toMinimap(d.x - self.x, d.z - self.z, alpha);
         if (m.x * m.x + m.y * m.y > VIEW_RADIUS * VIEW_RADIUS) continue;
         const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;

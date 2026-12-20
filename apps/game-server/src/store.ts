@@ -609,6 +609,16 @@ export class GameStore {
     );
   }
 
+  /** Throw away a whole bag stack (ledgered as "discard"). */
+  discard(characterId: string, itemInstanceId: string): Promise<StoreResult<ItemDef>> {
+    return this.tx(characterId, async (tx) => {
+      const it = await tx.itemInstance.findUnique({ where: { id: itemInstanceId } });
+      if (!it || it.ownerId !== characterId || it.location !== "bag")
+        return { ok: false, reason: "not_in_bag" };
+      return this.consumeIn(tx, characterId, it.id, it.qty, "discard");
+    });
+  }
+
   async consumeIn(
     tx: Tx,
     characterId: string,

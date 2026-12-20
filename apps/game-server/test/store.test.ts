@@ -37,6 +37,17 @@ describe("GameStore (GAME_SPEC 3.2 / 3.8)", () => {
     expect(await prisma.itemLedger.count({ where: { characterId } })).toBe(2);
   });
 
+  it("discard throws away a whole bag stack, ledgered, once", async () => {
+    await store.grant(characterId, { items: [{ itemId: "hp_potion_small", qty: 4 }] }, "test");
+    const [stack] = (await store.inventory(characterId)).items;
+    const r = await store.discard(characterId, stack!.id);
+    expect(r.ok).toBe(true);
+    expect((await store.inventory(characterId)).items).toHaveLength(0);
+    const ledger = await prisma.itemLedger.findMany({ where: { characterId, reason: "discard" } });
+    expect(ledger.map((l) => l.delta)).toEqual([-4]);
+    expect(await store.discard(characterId, stack!.id)).toEqual({ ok: false, reason: "not_in_bag" });
+  });
+
   it("silver changes are ledgered and can never go negative", async () => {
     await prisma.$transaction((tx) => store.addSilver(tx, characterId, 100, "test"));
     await expect(
