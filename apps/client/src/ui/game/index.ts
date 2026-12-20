@@ -308,9 +308,12 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.mall", "menu.mallHint", mall), // phase 7
     wallet.el, // phase 7
   );
-  const top = options.topBar ? h("div", { class: "gui-top" }, hud.frame, menu) : null;
+  const top = options.topBar ? h("div", { class: "gui-top" }, hud.frame) : null;
   if (top) {
+    // Top-left box: the bag button joins the menu row, and the whole menu sits inside the player box.
     menu.classList.add("gui-menu-top");
+    menu.prepend(hud.bagButton);
+    hud.frame.append(menu);
     options.topBar!.append(top);
   }
   const instanceBar = options.instance
