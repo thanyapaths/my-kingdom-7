@@ -2299,6 +2299,180 @@ span.gui-cell.empty {
   padding: 4px 6px;
   border-top: 1px dashed #c9b48a;
 }
+/* general profiles and codex: period portraits and history */
+.gui-window.gui-gen-profile {
+  width: min(620px, calc(100vw - 24px));
+}
+.gui-gen-card {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  column-gap: 8px;
+}
+.gui-gen-card > :not(.gui-gen-thumb) {
+  grid-column: 2;
+}
+.gui-gen-card > .gui-gen-thumb {
+  grid-row: 1 / span 6;
+}
+button.gui-gen-thumb {
+  padding: 0;
+  border: 1px solid #c9b48a;
+  border-radius: 4px;
+  background: #fffaf0;
+  cursor: pointer;
+  line-height: 0;
+  align-self: start;
+}
+button.gui-gen-thumb:hover,
+button.gui-gen-thumb:focus-visible {
+  border-color: var(--cinnabar);
+}
+.gui-gen-portrait {
+  display: block;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 3px;
+  background: #f3e9d2;
+}
+.gui-gen-portrait.thumb {
+  width: 54px;
+  height: 72px;
+}
+.gui-gen-portrait.full {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+}
+.gui-gen-portrait.seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  color: #fff7e8;
+  background: var(--cinnabar);
+  border: 3px double #fff7e8;
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-weight: bold;
+  line-height: 1.1;
+  box-sizing: border-box;
+}
+.gui-gen-portrait.thumb.seal {
+  font-size: 1.05rem;
+}
+.gui-gen-portrait.full.seal {
+  height: 220px;
+  font-size: 2.6rem;
+  letter-spacing: 0.1em;
+}
+.gui-fol-results li .gui-gen-thumb .gui-gen-portrait.thumb {
+  width: 36px;
+  height: 48px;
+}
+.gui-fol-results li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.gui-gen-head {
+  display: grid;
+  grid-template-columns: minmax(140px, 38%) 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.gui-gen-figure {
+  margin: 0;
+  padding: 6px;
+  background: #fffaf0;
+  border: 1px solid #c9b48a;
+  box-shadow: 0 1px 3px rgba(42, 33, 27, 0.25);
+}
+.gui-gen-figure figcaption {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  display: grid;
+  gap: 2px;
+  color: #5a4630;
+}
+.gui-gen-figure figcaption a {
+  color: var(--cinnabar);
+}
+.gui-gen-id h3 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.gui-gen-alt {
+  margin: 0 0 4px;
+  color: #5a4630;
+}
+.gui-gen-lived {
+  margin: 4px 0;
+  font-size: 0.85rem;
+}
+.gui-gen-bio {
+  font-style: italic;
+  border-left: 3px solid var(--cinnabar);
+  padding-left: 8px;
+}
+.gui-gen-para {
+  line-height: 1.6;
+  text-indent: 1.5em;
+  margin: 0 0 8px;
+}
+.gui-gen-source {
+  font-size: 0.8rem;
+}
+.gui-gen-source a {
+  color: var(--cinnabar);
+}
+.gui-gen-codex h4 {
+  margin: 10px 0 4px;
+  border-bottom: 1px solid #c9b48a;
+}
+.gui-gen-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+button.gui-gen-tile {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: #fbf5e7;
+  border: 1px solid #c9b48a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+button.gui-gen-tile:hover,
+button.gui-gen-tile:focus-visible {
+  border-color: var(--cinnabar);
+  background: #fff7e8;
+}
+button.gui-gen-tile.rarity-UR {
+  border-color: var(--imperial);
+  box-shadow: inset 0 0 0 1px var(--imperial);
+}
+button.gui-gen-tile .gui-gen-portrait.thumb {
+  width: 64px;
+  height: 84px;
+}
+.gui-gen-tile-name {
+  text-align: center;
+  line-height: 1.2;
+}
+@media (max-width: 520px) {
+  .gui-gen-head {
+    grid-template-columns: 1fr;
+  }
+}
 /* ── end phase 5: followers ── */
 /* ── phase 6: court ── */
 .gui-window.gui-court {

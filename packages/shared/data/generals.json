@@ -1,5 +1,74 @@
 [
   {
+    "id": "fu_hao",
+    "name": {
+      "th": "ฟู่ห่าว",
+      "en": "Fu Hao"
+    },
+    "era": "shang",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_fu_hao_thirteen_thousand", "gen_fu_hao_oracle_bone_rite"],
+    "commandBuff": {
+      "atk": 0.1,
+      "troopCapacity": 0.05
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#7a4a1c",
+    "bio": {
+      "th": "ราชินีและแม่ทัพหญิงแห่งราชวงศ์ซาง ผู้นำทัพหมื่นสามพันนายตามจารึกกระดูกเสี่ยงทาย",
+      "en": "Shang queen and general who led 13,000 troops, as the oracle bones record"
+    }
+  },
+  {
+    "id": "xi_shi",
+    "name": {
+      "th": "ไซซี",
+      "en": "Xi Shi"
+    },
+    "era": "spring_autumn",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_xi_shi_washing_silk", "gen_xi_shi_sinking_fish"],
+    "commandBuff": {
+      "morale": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#d97a8f",
+    "bio": {
+      "th": "หญิงงามคนแรกในสี่ยอดหญิงงาม \"มัจฉาจมวารี\" ผู้ถูกส่งไปยังแคว้นอู๋ในตำนาน",
+      "en": "First of the Four Beauties, \"fish forget to swim\", sent to the court of Wu in legend"
+    }
+  },
+  {
     "id": "bai_qi",
     "name": {
       "th": "ไป๋ฉี่",
@@ -406,6 +475,41 @@
     "bio": {
       "th": "ขุนพลฮั่นผู้ยึดกองทัพเหนือปราบตระกูลหลี่ว์",
       "en": "Han general who took command of the Northern Army to put down the Lü clan"
+    }
+  },
+  {
+    "id": "wang_zhaojun",
+    "name": {
+      "th": "หวังเจาจวิน",
+      "en": "Wang Zhaojun"
+    },
+    "era": "han",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_wang_zhaojun_falling_geese", "gen_wang_zhaojun_peace_beyond_the_pass"],
+    "commandBuff": {
+      "morale": 0.05,
+      "def": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#b8434a",
+    "bio": {
+      "th": "นางในราชสำนักฮั่นผู้ยอมแต่งงานกับชานอวีซ่งหนูเพื่อสันติภาพ \"ห่านป่าร่วงฟ้า\"",
+      "en": "Han palace lady who married the Xiongnu chanyu for peace, \"geese fall from the sky\""
     }
   },
   {
@@ -818,6 +922,75 @@
     }
   },
   {
+    "id": "diao_chan",
+    "name": {
+      "th": "เตียวเสี้ยน",
+      "en": "Diaochan"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_diao_chan_chain_stratagem", "gen_diao_chan_moon_hides"],
+    "commandBuff": {
+      "atk": 0.06,
+      "morale": 0.04
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#9b3d6e",
+    "bio": {
+      "th": "หญิงงามในสามก๊กผู้ใช้ \"กลห่วงโซ่\" ยุแยงตั๋งโต๊ะกับลิโป้ \"จันทร์หลบโฉม\"",
+      "en": "Three Kingdoms beauty of the \"chain stratagem\" that set Lü Bu against Dong Zhuo, \"the moon hides\""
+    }
+  },
+  {
+    "id": "sun_shangxiang",
+    "name": {
+      "th": "ซุนฮูหยิน (ซุนซ่างเซียง)",
+      "en": "Lady Sun (Sun Shangxiang)"
+    },
+    "era": "three_kingdoms",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_sun_shangxiang_bow_of_the_maiden", "gen_sun_shangxiang_hundred_maids"],
+    "commandBuff": {
+      "atk": 0.05
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#c0392b",
+    "bio": {
+      "th": "น้องสาวซุนกวน ภรรยาเล่าปี่ ผู้มีสาวใช้ถืออาวุธนับร้อยคอยอารักขา",
+      "en": "Sun Quan's sister and Liu Bei's wife, guarded by a hundred armed maids"
+    }
+  },
+  {
     "id": "li_jing",
     "name": {
       "th": "หลี่จิ้ง",
@@ -954,6 +1127,75 @@
     "bio": {
       "th": "ขุนพลถังจากค่ายวากัง ผู้ร่วมเหตุการณ์ประตูเสวียนอู่",
       "en": "Tang general from Wagang who stood with Li Shimin at Xuanwu Gate"
+    }
+  },
+  {
+    "id": "yang_guifei",
+    "name": {
+      "th": "หยางกุ้ยเฟย",
+      "en": "Yang Guifei"
+    },
+    "era": "tang",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_yang_guifei_rainbow_skirt", "gen_yang_guifei_lychee_post"],
+    "commandBuff": {
+      "morale": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#c9567a",
+    "bio": {
+      "th": "พระสนมเอกของถังเสวียนจง \"บุปผาละอาย\" ผู้จบชีวิตที่หม่าเหวยระหว่างกบฏอานลู่ซาน",
+      "en": "Prized consort of Tang Xuanzong, \"flowers shy away\", who died at Mawei in the An Lushan rebellion"
+    }
+  },
+  {
+    "id": "lady_pingyang",
+    "name": {
+      "th": "องค์หญิงผิงหยาง",
+      "en": "Princess Pingyang"
+    },
+    "era": "tang",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_lady_pingyang_army_of_the_lady", "gen_lady_pingyang_niangzi_pass"],
+    "commandBuff": {
+      "troopCapacity": 0.06,
+      "atk": 0.04
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#8e2a2a",
+    "bio": {
+      "th": "พระธิดาของถังเกาจู่ ผู้ตั้ง \"กองทัพนางพญา\" ช่วยสถาปนาราชวงศ์ถัง",
+      "en": "Daughter of Tang Gaozu whose \"Army of the Lady\" helped found the Tang"
     }
   },
   {
@@ -1094,6 +1336,41 @@
     }
   },
   {
+    "id": "liang_hongyu",
+    "name": {
+      "th": "เหลียงหงอวี้",
+      "en": "Liang Hongyu"
+    },
+    "era": "song",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_liang_hongyu_war_drums", "gen_liang_hongyu_river_blockade"],
+    "commandBuff": {
+      "morale": 0.08,
+      "atk": 0.04
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#a8322d",
+    "bio": {
+      "th": "แม่ทัพหญิงแห่งซ่งใต้ผู้ตีกลองศึกกลางสมรภูมิหวงเทียนตั้ง ต้านทัพจิน",
+      "en": "Southern Song general who beat the war drums at Huangtiandang against the Jin"
+    }
+  },
+  {
     "id": "qi_jiguang",
     "name": {
       "th": "ชีจี้กวง",
@@ -1195,6 +1472,40 @@
     "bio": {
       "th": "แม่ทัพหมิงผู้ป้องกันชายฝั่งและเขียนตำรากระบี่",
       "en": "Ming general of the coastal defence and author of the Sword Classic"
+    }
+  },
+  {
+    "id": "qin_liangyu",
+    "name": {
+      "th": "ฉินเหลียงอวี้",
+      "en": "Qin Liangyu"
+    },
+    "era": "ming",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_qin_liangyu_white_staff_army", "gen_qin_liangyu_loyal_heart"],
+    "commandBuff": {
+      "def": 0.08
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#4f5d2f",
+    "bio": {
+      "th": "แม่ทัพหญิงแห่งหมิงผู้นำ \"ทัพทวนด้ามขาว\" และเป็นแม่ทัพหญิงคนเดียวที่มีชีวประวัติในประวัติศาสตร์ทางการ",
+      "en": "Ming general of the White Staff Army, the only woman with her own biography as a general in the official history"
     }
   }
 ]

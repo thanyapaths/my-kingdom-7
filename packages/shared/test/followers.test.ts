@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { loadGameData } from "../gameData.ts";
 import {
@@ -341,5 +342,41 @@ describe("generals (GAME_SPEC 5.3)", () => {
       mercDefPercent: 0.15,
       loyaltyLossPerMinuteInCombat: 1,
     });
+  });
+});
+
+describe("general profiles (general_lore.json)", () => {
+  const f = loadGameData().followers;
+  const assets = new URL("../../../apps/client/public/assets/", import.meta.url);
+
+  it("every general has a profile with history in both languages and a Wikipedia link", () => {
+    expect(f.lore.map((l) => l.id).sort()).toEqual(f.generals.map((g) => g.id).sort());
+    for (const l of f.lore) {
+      expect(l.history.th.length, l.id).toBeGreaterThan(0);
+      expect(l.history.en.length, l.id).toBe(l.history.th.length);
+      expect(l.wiki.en, l.id).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\//);
+    }
+  });
+
+  it("every portrait file exists and is credited with its Commons page", () => {
+    for (const l of f.lore) {
+      if (!l.portrait) continue;
+      expect(existsSync(new URL(l.portrait.file, assets)), l.portrait.file).toBe(true);
+      expect(l.portrait.sourceUrl, l.id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    }
+  });
+
+  it("the Four Beauties and the women generals are summonable and share bonds", () => {
+    const women = ["xi_shi", "wang_zhaojun", "diao_chan", "yang_guifei", "fu_hao", "lady_pingyang"];
+    for (const id of [...women, "sun_shangxiang", "liang_hongyu", "qin_liangyu", "wu_zetian"])
+      expect(f.generalById.has(id), id).toBe(true);
+    expect(f.bonds.find((b) => b.id === "four_beauties")!.members).toEqual([
+      "xi_shi",
+      "wang_zhaojun",
+      "diao_chan",
+      "yang_guifei",
+    ]);
+    const banner = f.gacha.banners.find((b) => b.id === "beauties_and_heroines")!;
+    expect(banner.rateUp!.generals).toEqual(expect.arrayContaining(women));
   });
 });

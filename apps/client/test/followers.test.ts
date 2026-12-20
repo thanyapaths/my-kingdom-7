@@ -250,6 +250,31 @@ describe("follower windows (jsdom)", () => {
     ui.dispose();
   });
 
+  it("a general's portrait opens their profile, and the summon hall lists every general in the codex", () => {
+    const { room, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room);
+    emit("followers", roster({ generals: [general()] }));
+    key("f");
+    const win = root.querySelector<HTMLElement>(".gui-barracks")!;
+    button(win, "Generals").click();
+    win.querySelector<HTMLButtonElement>(".gui-gen-thumb")!.click();
+    const profile = root.querySelector<HTMLElement>(".gui-gen-profile")!;
+    expect(profile.hidden).toBe(false);
+    const lore = f.loreById.get(general().generalDefId)!;
+    expect(profile.textContent).toContain(lore.hanzi);
+    expect(profile.textContent).toContain(lore.history.en[0]);
+    expect(profile.querySelector<HTMLAnchorElement>(`a[href="${lore.wiki.en}"]`)).not.toBeNull();
+
+    const summon = root.querySelector<HTMLElement>(".gui-summon")!;
+    key("g");
+    button(summon, "Codex").click();
+    expect(summon.querySelectorAll(".gui-gen-tile")).toHaveLength(f.generals.length);
+    summon.querySelector<HTMLButtonElement>('[data-key="codex:diao_chan"]')!.click();
+    expect(profile.textContent).toContain("Literary character");
+    expect(profile.textContent).toContain("貂蟬");
+    ui.dispose();
+  });
+
   it("the recruiter opens the camp and hires; the drill master promotes", () => {
     const { room, sent, emit } = fakeRoom();
     const ui = mountGameUiOn(root, room);

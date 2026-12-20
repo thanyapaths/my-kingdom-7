@@ -1439,5 +1439,254 @@
       "value": 0.1,
       "durationMs": 12000
     }
+  },
+  {
+    "id": "gen_fu_hao_thirteen_thousand",
+    "name": {
+      "th": "ทัพหมื่นสามพัน",
+      "en": "The Thirteen Thousand"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.4
+  },
+  {
+    "id": "gen_fu_hao_oracle_bone_rite",
+    "name": {
+      "th": "พิธีกระดูกเสี่ยงทาย",
+      "en": "Oracle Bone Rite"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.18,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_xi_shi_washing_silk",
+    "name": {
+      "th": "ซักแพรริมธาร",
+      "en": "Washing Silk by the Stream"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.38
+  },
+  {
+    "id": "gen_xi_shi_sinking_fish",
+    "name": {
+      "th": "มัจฉาจมวารี",
+      "en": "Fish Forget to Swim"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.14,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_wang_zhaojun_falling_geese",
+    "name": {
+      "th": "ห่านป่าร่วงฟ้า",
+      "en": "Geese Fall from the Sky"
+    },
+    "target": "aoe_enemy",
+    "range": 9,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_wang_zhaojun_peace_beyond_the_pass",
+    "name": {
+      "th": "สันติภาพนอกด่าน",
+      "en": "Peace beyond the Pass"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.14,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_diao_chan_chain_stratagem",
+    "name": {
+      "th": "กลห่วงโซ่",
+      "en": "The Chain Stratagem"
+    },
+    "target": "aoe_enemy",
+    "range": 9,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_diao_chan_moon_hides",
+    "name": {
+      "th": "จันทร์หลบโฉม",
+      "en": "The Moon Hides Her Face"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.14,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yang_guifei_rainbow_skirt",
+    "name": {
+      "th": "ระบำนีชางอวี่อี",
+      "en": "Rainbow Skirt and Feather Dance"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.14,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yang_guifei_lychee_post",
+    "name": {
+      "th": "ลิ้นจี่ม้าเร็ว",
+      "en": "Lychees by Fast Horse"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.38
+  },
+  {
+    "id": "gen_lady_pingyang_army_of_the_lady",
+    "name": {
+      "th": "กองทัพนางพญา",
+      "en": "Army of the Lady"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.14,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_lady_pingyang_niangzi_pass",
+    "name": {
+      "th": "ด่านเหนียงจื่อ",
+      "en": "Niangzi Pass"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_sun_shangxiang_bow_of_the_maiden",
+    "name": {
+      "th": "เกาทัณฑ์กุลสตรี",
+      "en": "Bow of the Maiden"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 8000,
+    "multiplier": 2.6
+  },
+  {
+    "id": "gen_sun_shangxiang_hundred_maids",
+    "name": {
+      "th": "สาวใช้ร้อยนาง",
+      "en": "A Hundred Armed Maids"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_liang_hongyu_war_drums",
+    "name": {
+      "th": "กลองศึกหวงเทียนตั้ง",
+      "en": "War Drums of Huangtiandang"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.14,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_liang_hongyu_river_blockade",
+    "name": {
+      "th": "ปิดล้อมแม่น้ำ",
+      "en": "Blockade on the Yangtze"
+    },
+    "target": "aoe_enemy",
+    "range": 9,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_qin_liangyu_white_staff_army",
+    "name": {
+      "th": "ทัพทวนด้ามขาว",
+      "en": "The White Staff Army"
+    },
+    "target": "aoe_enemy",
+    "range": 3,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_qin_liangyu_loyal_heart",
+    "name": {
+      "th": "ใจภักดีไม่แปรเปลี่ยน",
+      "en": "Unwavering Loyalty"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.14,
+      "durationMs": 12000
+    }
   }
 ]

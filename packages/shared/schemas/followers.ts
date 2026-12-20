@@ -230,7 +230,16 @@ export type RecruitConfigFile = z.infer<typeof RecruitConfigFile>;
 
 // ───────────────────────────── generals (GAME_SPEC 5.3) ─────────────────────────────
 
-export const ERAS = ["qin", "han", "three_kingdoms", "tang", "song", "ming"] as const;
+export const ERAS = [
+  "shang",
+  "spring_autumn",
+  "qin",
+  "han",
+  "three_kingdoms",
+  "tang",
+  "song",
+  "ming",
+] as const;
 export const GeneralDef = z.object({
   id: z.string().min(1),
   name: LocalizedText,
@@ -257,6 +266,37 @@ export const GeneralDef = z.object({
 });
 export type GeneralDef = z.infer<typeof GeneralDef>;
 export const GeneralsFile = z.array(GeneralDef);
+
+/**
+ * How far a general's story is recorded history. Generals are real people (data review); the Four Beauties are the
+ * one exception the players asked for, so the profile says which parts come from legend or from the novel.
+ */
+export const HISTORICITY = ["historical", "semi_legendary", "literary"] as const;
+
+/** A general's profile page: a period portrait (public domain or open licence, see CREDITS.md) and history. */
+export const GeneralLoreDef = z.object({
+  id: z.string().min(1),
+  historicity: z.enum(HISTORICITY),
+  /** Chinese name as written in the sources. */
+  hanzi: z.string().min(1),
+  /** Life span or active years, as text ("229–257 BC", "fl. 1200 BC"). */
+  lived: LocalizedText,
+  portrait: z
+    .object({
+      /** Path under the client's public/assets, e.g. portraits/guan_yu.jpg. */
+      file: z.string().regex(/^portraits\/[a-z0-9_]+\.jpg$/),
+      caption: LocalizedText,
+      artist: z.string().min(1),
+      license: z.string().min(1),
+      sourceUrl: z.url(),
+    })
+    .nullable(),
+  /** A few short paragraphs, written from the Wikipedia articles below. */
+  history: z.object({ th: z.array(z.string().min(1)).min(1), en: z.array(z.string().min(1)).min(1) }),
+  wiki: z.object({ th: z.url().optional(), en: z.url() }),
+});
+export type GeneralLoreDef = z.infer<typeof GeneralLoreDef>;
+export const GeneralLoreFile = z.array(GeneralLoreDef);
 
 export const GeneralStarsFile = z.object({
   /** Total copies needed to reach ★1..★6 (GAME_SPEC 5.3.0). */

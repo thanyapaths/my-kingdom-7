@@ -3,6 +3,7 @@ import mercClassesJson from "./data/mercenary_classes.json" with { type: "json" 
 import mercTraitsJson from "./data/mercenary_traits.json" with { type: "json" };
 import recruitJson from "./data/recruit_config.json" with { type: "json" };
 import generalsJson from "./data/generals.json" with { type: "json" };
+import generalLoreJson from "./data/general_lore.json" with { type: "json" };
 import generalStarsJson from "./data/general_stars.json" with { type: "json" };
 import bondsJson from "./data/bonds.json" with { type: "json" };
 import bannersJson from "./data/gacha_banners.json" with { type: "json" };
@@ -16,6 +17,7 @@ import {
   FollowersFile,
   FollowerSkillsFile,
   GachaBannersFile,
+  GeneralLoreFile,
   GeneralsFile,
   GeneralStarsFile,
   MercClassesFile,
@@ -23,6 +25,7 @@ import {
   RARITIES,
   RecruitConfigFile,
   type GeneralDef,
+  type GeneralLoreDef,
   type MercClassDef,
 } from "./schemas/followers.ts";
 import type { DropTablesFile, ItemDef, MonsterDef } from "./schemas/game.ts";
@@ -58,6 +61,7 @@ export function loadFollowerData() {
   const generals = GeneralsFile.parse(generalsJson);
   const skills = FollowerSkillsFile.parse(followerSkillsJson);
   const banners = GachaBannersFile.parse(bannersJson);
+  const lore = GeneralLoreFile.parse(generalLoreJson);
   return {
     config: FollowersFile.parse(followersJson),
     merc,
@@ -66,6 +70,8 @@ export function loadFollowerData() {
     recruit: RecruitConfigFile.parse(recruitJson),
     generals,
     generalById: new Map<string, GeneralDef>(generals.map((g) => [g.id, g])),
+    lore,
+    loreById: new Map<string, GeneralLoreDef>(lore.map((l) => [l.id, l])),
     stars: GeneralStarsFile.parse(generalStarsJson),
     bonds: BondsFile.parse(bondsJson),
     gacha: banners,
@@ -127,6 +133,9 @@ export function validateFollowerData(
   // Generals: real people only (data review), unique ids, known skills; bonds/banners reference them.
   for (const g of f.generals)
     for (const s of g.skills) need(f.skillById.has(s), `general ${g.id}: unknown skill ${s}`);
+  for (const g of f.generals) need(f.loreById.has(g.id), `general ${g.id}: no entry in general_lore.json`);
+  for (const l of f.lore) need(f.generalById.has(l.id), `general_lore ${l.id}: unknown general`);
+  need(f.loreById.size === f.lore.length, "general_lore: duplicate id");
   for (const b of f.bonds) {
     need(b.min <= b.members.length, `bond ${b.id}: min above member count`);
     for (const m of b.members) need(f.generalById.has(m), `bond ${b.id}: unknown general ${m}`);

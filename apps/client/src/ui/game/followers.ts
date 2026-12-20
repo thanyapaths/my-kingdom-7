@@ -20,6 +20,7 @@ import {
 } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { generalCodex, generalPortrait } from "./generalProfile.ts";
 import { generalIcon, itemIcon } from "./itemIcons.ts";
 import { formatNumber, itemName, remainingParts, type InventoryMsg, type ToastSpec } from "./logic.ts";
 import { confirmButton, GameWindow } from "./store.ts";
@@ -218,6 +219,8 @@ export function growthToast(
 
 export interface FollowerActions {
   send(type: string, payload: unknown): void;
+  /** Open a general's profile (portrait and history); absent in tests. */
+  showGeneral?(generalId: string): void;
 }
 
 /** Latest follower snapshots, shared by the follower windows. */
@@ -281,6 +284,20 @@ abstract class FollowerWindow extends GameWindow {
   }
   protected btn(key: string, label: string, onclick: () => void, disabled = false, cls = "small") {
     return h("button", { type: "button", class: cls, "data-key": key, disabled, onclick }, label);
+  }
+  /** A general's portrait thumbnail that opens their profile. */
+  protected portraitButton(generalId: string, key: string) {
+    return h(
+      "button",
+      {
+        type: "button",
+        class: "gui-gen-thumb",
+        "data-key": key,
+        title: t("gen.profile.open"),
+        onclick: () => this.actions.showGeneral?.(generalId),
+      },
+      generalPortrait(generalId),
+    );
   }
   protected injuredTag(until: number | null) {
     if (!until || !this.st.roster) return null;
@@ -473,7 +490,8 @@ export class BarracksWindow extends FollowerWindow {
         const merging = this.mergeTarget === g.id;
         return h(
           "li",
-          { class: `gui-fol-card rarity-${def?.rarity ?? "R"}${g.deployed ? " deployed" : ""}` },
+          { class: `gui-fol-card gui-gen-card rarity-${def?.rarity ?? "R"}${g.deployed ? " deployed" : ""}` },
+          this.portraitButton(g.generalDefId, `portrait:${g.id}`),
           h(
             "div",
             { class: "gui-fol-title" },
@@ -864,7 +882,7 @@ export class DrillWindow extends FollowerWindow {
 
 export class SummonWindow extends FollowerWindow {
   private bannerId: string;
-  private tab: "summon" | "rates" | "shop" = "summon";
+  private tab: "summon" | "rates" | "shop" | "codex" = "summon";
   private pick = new Map<string, string>();
 
   constructor(st: FollowerUiState, actions: FollowerActions) {
@@ -896,12 +914,13 @@ export class SummonWindow extends FollowerWindow {
           this.render();
         },
       ),
-      this.seg<"summon" | "rates" | "shop">(
+      this.seg<"summon" | "rates" | "shop" | "codex">(
         this.tab,
         [
           ["summon", t("fol.summon.tabSummon")],
           ["rates", t("fol.summon.tabRates")],
           ["shop", t("fol.summon.tabShop")],
+          ["codex", t("fol.summon.tabCodex")],
         ],
         (v) => {
           this.tab = v;
@@ -911,6 +930,7 @@ export class SummonWindow extends FollowerWindow {
     ];
     if (this.tab === "rates") out.push(this.ratesPanel(banner, loc));
     else if (this.tab === "shop") out.push(this.shopPanel(loc));
+    else if (this.tab === "codex") out.push(generalCodex((id) => this.actions.showGeneral?.(id), loc));
     else {
       const tickets = this.st.bag(banner.ticketItemId);
       out.push(
@@ -989,11 +1009,11 @@ export class SummonWindow extends FollowerWindow {
           h(
             "ul",
             { class: "gui-fol-results" },
-            ...last.results.map((x) =>
+            ...last.results.map((x, i) =>
               h(
                 "li",
                 { class: `rarity-${x.rarity}` },
-                generalIcon(x.rarity),
+                this.portraitButton(x.generalId, `result-portrait:${i}`),
                 `${x.rarity} ${generalName(x.generalId, loc)}`,
                 x.isNew ? h("span", { class: "gui-tag enlightened" }, t("fol.summon.new")) : null,
                 x.forced
@@ -1044,7 +1064,17 @@ export class SummonWindow extends FollowerWindow {
           h(
             "li",
             {},
-            `${g.rarity} ${generalName(g.generalId, loc)} — ${percent(g.rate, 3)}`,
+            h(
+              "button",
+              {
+                type: "button",
+                class: "link",
+                "data-key": `rate:${g.generalId}`,
+                onclick: () => this.actions.showGeneral?.(g.generalId),
+              },
+              `${g.rarity} ${generalName(g.generalId, loc)}`,
+            ),
+            ` — ${percent(g.rate, 3)}`,
             g.featured ? h("span", { class: "gui-tag enlightened" }, t("fol.rates.featured")) : null,
           ),
         ),

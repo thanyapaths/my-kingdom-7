@@ -41,5 +41,21 @@
     "members": ["yang_ye", "yang_yanzhao"],
     "min": 2,
     "effects": { "hpPercent": 0.08 }
+  },
+  {
+    "id": "four_beauties",
+    "name": { "th": "สี่ยอดหญิงงาม", "en": "The Four Beauties" },
+    "desc": { "th": "HP และ ATK ทั้งทีม +8%", "en": "+8% HP and ATK for the whole team" },
+    "members": ["xi_shi", "wang_zhaojun", "diao_chan", "yang_guifei"],
+    "min": 2,
+    "effects": { "atkPercent": 0.08, "hpPercent": 0.08 }
+  },
+  {
+    "id": "women_who_led_armies",
+    "name": { "th": "วีรสตรีผู้นำทัพ", "en": "Women Who Led Armies" },
+    "desc": { "th": "ATK ทั้งทีม +10%", "en": "+10% ATK for the whole team" },
+    "members": ["fu_hao", "lady_pingyang", "liang_hongyu", "qin_liangyu", "wu_zetian"],
+    "min": 2,
+    "effects": { "atkPercent": 0.1 }
   }
 ]
