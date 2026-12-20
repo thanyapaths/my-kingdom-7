@@ -51,6 +51,20 @@ licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were ta
 `@iconify-json/game-icons` package unchanged and are named after the game-icons icon;
 `apps/client/src/ui/game/itemIcons.ts` lists which icon each item uses.
 
+## General portraits
+
+The portraits in `portraits/*.jpg` are period paintings and prints of the historical generals, taken from
+[Wikimedia Commons](https://commons.wikimedia.org) and resized to 360 px JPEGs. Most are in the public domain;
+the licence of each is listed below with a link to its Commons page. The general profiles (`general_lore.json`)
+are written from the linked Wikipedia articles.
+
+- `portraits/bai_qi.jpg` — Bai Qi: Bai Qi, painted in the Ming dynasty. Unknown Ming painter, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Bai_Qi.jpg)
+- `portraits/xiang_yu.jpg` — Xiang Yu: Xiang Yu, from the Sancai Tuhui encyclopedia (1609). Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Xiangyuxiang.png)
+- `portraits/han_xin.jpg` — Han Xin: Han Xin, Qing dynasty. Unknown Qing painter, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:%E6%B1%89%E6%B7%AE%E9%98%B4%E4%BE%AF%E9%9F%A9%E4%BF%A1.jpg)
+- `portraits/liu_bang.jpg` — Liu Bang: Emperor Gaozu of Han, from the Sancai Tuhui. Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:%E4%B8%89%E6%89%8D%E5%9C%96%E6%9C%83_%E6%BC%A2%E9%AB%98%E7%A5%96%E5%8A%89%E9%82%A6%E7%9B%B8.jpg)
+- `portraits/xiao_he.jpg` — Xiao He: Xiao He, from the Sancai Tuhui. Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Xiao_he2.png)
+- `portraits/huo_qubing.jpg` — Huo Qubing: Huo Qubing crossing the river to accept a surrender, by Ma Tai (1928). Ma Tai, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:%E6%B8%A1%E6%B2%B3%E5%8F%97%E6%AC%BE.jpg)
+
 ## UI icons
 
 The menu, buff, NPC-role and event icons in `icons/ui/*.svg` are from [game-icons.net](https://game-icons.net)

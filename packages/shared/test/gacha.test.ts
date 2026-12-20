@@ -153,5 +153,11 @@ describe("gacha pity (GAME_SPEC 5.3.2)", () => {
     // The legendary Hua Mulan from the spec's example list is left out: generals must be historical people.
     expect(ids.has("hua_mulan")).toBe(false);
     for (const g of generals) expect(g.skills).toHaveLength(2);
+    // The one exception is the Four Beauties, added on request; their profiles say which parts are legend.
+    const lore = data.followers.loreById;
+    const notHistorical = generals
+      .filter((g) => lore.get(g.id)!.historicity !== "historical")
+      .map((g) => g.id);
+    expect(notHistorical.sort()).toEqual(["diao_chan", "xi_shi"]);
   });
 });

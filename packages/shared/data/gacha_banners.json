@@ -23,6 +23,32 @@
       "costJade": 150,
       "costJadeTen": 1350,
       "ticketItemId": "summon_ticket"
+    },
+    {
+      "id": "beauties_and_heroines",
+      "name": { "th": "ตู้พิเศษ: หญิงงามและวีรสตรี", "en": "Special Banner: Beauties and Heroines" },
+      "kind": "rate_up",
+      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006 },
+      "pity": { "sr": 10, "ssr": 100, "ur": 180 },
+      "pool": [],
+      "rateUp": {
+        "generals": [
+          "wu_zetian",
+          "fu_hao",
+          "xi_shi",
+          "wang_zhaojun",
+          "diao_chan",
+          "yang_guifei",
+          "lady_pingyang",
+          "liang_hongyu",
+          "qin_liangyu",
+          "sun_shangxiang"
+        ],
+        "share": 0.5
+      },
+      "costJade": 150,
+      "costJadeTen": 1350,
+      "ticketItemId": "summon_ticket"
     }
   ],
   "pointsPerPull": 1,

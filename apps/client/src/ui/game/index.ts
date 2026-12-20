@@ -51,6 +51,7 @@ import {
   RecruitWindow,
   SummonWindow,
 } from "./followers.ts";
+import { GeneralProfileWindow } from "./generalProfile.ts";
 // ── end phase 5: followers ──
 import { courtToasts, CourtUiState, CourtWindow } from "./court.ts"; // phase 6: court
 // ── phase 7: Item Mall, top-up, wallet ──
@@ -275,12 +276,16 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
 
   // ── phase 5: followers ──
   const followerState = new FollowerUiState();
-  const followerActions = { send: (type: string, payload: unknown) => room.send(type, payload) };
+  const generalProfile = new GeneralProfileWindow();
+  const followerActions = {
+    send: (type: string, payload: unknown) => room.send(type, payload),
+    showGeneral: (id: string) => generalProfile.show(id),
+  };
   const barracks = new BarracksWindow(followerState, followerActions);
   const recruit = new RecruitWindow(followerState, followerActions);
   const drill = new DrillWindow(followerState, followerActions);
   const summon = new SummonWindow(followerState, followerActions);
-  const followerWindows = [barracks, recruit, drill, summon];
+  const followerWindows = [barracks, recruit, drill, summon, generalProfile];
   // ── end phase 5: followers ──
   // ── phase 6: court ──
   const courtState = new CourtUiState();
