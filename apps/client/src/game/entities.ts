@@ -115,11 +115,17 @@ export function lookFor(kind: string, defId: string): Look {
       case "bandit_chief":
         return {
           ...humanoid(scale, BARBARIAN),
-          tint: "#5a1f1a",
+          tint: def.tint ?? "#5a1f1a",
           weapon: "weapons/spear.glb",
         };
+      case "deserter": // a soldier who ran from the army: knight rig, spear, faded cape
+        return { ...humanoid(scale, KNIGHT), tint: def.tint ?? "#5a6470", weapon: "weapons/spear.glb" };
       default: // bandit and anything without its own model yet
-        return { ...humanoid(scale, ROGUE_HOODED), tint: "#7a6248", weapon: "weapons/sword.glb" };
+        return {
+          ...humanoid(scale, ROGUE_HOODED),
+          tint: def?.tint ?? "#7a6248",
+          weapon: "weapons/sword.glb",
+        };
     }
   }
   if (kind === "npc") {

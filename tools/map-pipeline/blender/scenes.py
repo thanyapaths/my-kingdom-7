@@ -149,6 +149,15 @@ def house_piece(dz, name, x, z, rot, w, d):
         dz.k(name, x, z, rot, w=w * 0.92, d=d * 0.98, sy=5.0)
 
 
+def warp_gate(dz, x, z, rot, colour="flag_yellow"):
+    """Visual-only warp gate around a portal marker: two stone posts with banners (not blockers, so the navgrid
+    is unchanged). rot turns the pair about the portal centre (0 = posts east and west of it)."""
+    for side in (-1, 1):
+        px, pz = x + side * 3.4 * math.cos(rot), z - side * 3.4 * math.sin(rot)
+        dz.k("resource_stone", px, pz, rot + 0.4 * side, w=1.1, d=1.0, sy=2.4)
+        flag(dz, colour, px, pz, math.pi / 2 + rot, 4.6, y=0.5)
+
+
 def test_plain():
     reset()
     c = _colls()
@@ -323,6 +332,7 @@ def changan_outskirts():
             or (4 < x < 36 and 19.5 < z < 24.5)
 
     dz.put(P.grass_tufts((-63, -63, 63, 63), 700, dz.rng, avoid=busy, m=dz.m), 0, 0)
+    warp_gate(dz, 58, 10, math.pi / 2)  # posts north and south of the gate, facing west into the zone
     dz.build(c["props"])
 
     marker("spawn_camp", c["markers"], 0, 46, mk7_marker="spawn")
@@ -332,6 +342,8 @@ def changan_outskirts():
     marker("npc_camp_blacksmith", c["markers"], -10, 44, mk7_marker="npc", mk7_npc_id="camp_blacksmith")
     for i, school in enumerate(["strategist", "mohist", "taoist", "confucian", "legalist", "assassin"]):
         marker(f"npc_master_{school}", c["markers"], 33 + i * 3, 18, mk7_marker="npc", mk7_npc_id=f"master_{school}")
+    # Warp gate east to the Qinling foothills (Lv 10–20).
+    marker("portal_qinling", c["markers"], 58, 10, mk7_marker="portal", mk7_target_zone="qinling_foothills", mk7_radius=2.5)
 
 
 def graduation_camp():
@@ -368,4 +380,136 @@ def graduation_camp():
     marker("spawn_entry", c["markers"], 0, 16, mk7_marker="spawn")
 
 
-SCENES = {"test_plain": test_plain, "changan_outskirts": changan_outskirts, "graduation_camp": graduation_camp}
+def qinling_foothills():
+    """Lv 10–20 field zone south-east of Chang'an: the foothills of the Qinling range (GAME_SPEC 8.2, Yongzhou).
+
+    A waystation with the warp gate back to Chang'an in the south, a mountain stream with two fords, and five
+    hunting grounds: tusked boars (SW meadow), mountain bandits (NW hideout), deserters (E camp), black wolves
+    (NE ridge) and the bandit captains' stockade at the end of the road (N).
+    """
+    reset()
+    rnd = random.Random(19)
+    c = _colls()
+    m = standard_materials()
+    dz = Dresser(23)
+    half = 60
+    plane("ground", c["terrain"], 2 * half, 2 * half, (0, 0), m["grass"], mk7_nav="walkable")
+    plane("meadow_sw", c["terrain"], 30, 24, (-32, 30), m["meadow"], y=0.01)
+    plane("road", c["terrain"], 5, 80, (0, 6), m["dirt"], y=0.015)
+    plane("camp_yard_e", c["terrain"], 22, 18, (34, 30), m["dirt"], y=0.012)
+    # Mountain stream west→east with fords at the road (x -4..4) and by the deserters (x 36..42).
+    spans = [(-half, -4), (4, 36), (42, half)]
+    for i, (x0, x1) in enumerate(spans):
+        plane(f"stream_{i}", c["terrain"], x1 - x0, 5, ((x0 + x1) / 2, 8), m["water"], y=0.03, mk7_area="water")
+    river(dz, spans, 8, 5, 0.03)
+    border(dz, c["terrain"], half)
+
+    # Waystation (south): arrival point, warp gate back to Chang'an, two tents and a watchtower.
+    plane("safe_zone_waystation", c["nav"], 24, 16, (0, 50), None, y=0.01, mk7_area="safe_zone", mk7_helper=True)
+    for i, x in enumerate((-8, 8)):
+        hide(box(f"way_tent_{i}", c["buildings"], (4, 2.2, 3), (x, 51), m["canvas"], mk7_nav="block"))
+        dz.k("tent", x, 51, 0.0, w=4.0, d=3.0, sy=2.7 / 0.516)
+        dz.clutter(x, 48.5, 3, 1.0)
+    hide(box("way_tower", c["buildings"], (2, 5, 2), (11, 44), m["wood"], mk7_nav="block"))
+    dz.k("building_tower_A_yellow", 11, 44, 0.0, h=6.0, w=2.2, d=2.4)
+    dz.k("building_well_yellow", -10, 44.5, 0.3, h=2.6)
+    flag(dz, "flag_yellow", -3, 44, math.pi / 2, 4.6)
+    flag(dz, "flag_yellow", 3, 44, math.pi / 2, 4.6)
+    warp_gate(dz, 0, 56, 0.0, "flag_red")
+
+    # Tusked boar meadow (south-west): open grass with a few bushes and stones.
+    for _ in range(10):
+        x, z = -32 + dz.rng.uniform(-13, 13), 30 + dz.rng.uniform(-10, 10)
+        size = dz.rng.uniform(0.25, 0.5)
+        dz.k(dz.rng.choice(ROCKS), x, z, dz.rng.uniform(0, math.tau), w=2 * size, d=1.8 * size)
+
+    # Mountain bandit hideout (north-west): huts in a pine wood.
+    for i in range(24):
+        ang, r = rnd.uniform(0, math.tau), rnd.uniform(9, 22)
+        x, z = -30 + math.cos(ang) * r, -22 + math.sin(ang) * r
+        if z > 3:
+            continue  # not in the stream
+        nav_tree(f"hideout_tree_{i}", c["props"], x, z, dz, dz.rng, rnd.uniform(1.0, 1.35), kind="pine")
+    for i, (x, z, rot) in enumerate([(-36, -26, 0.0), (-28, -30, 0.3), (-22, -22, math.pi / 2)]):
+        hide(box(f"hideout_hut_{i}", c["buildings"], (4, 2.4, 3), (x, z), m["wood"], rot_y=rot, mk7_nav="block"))
+        name = "building_destroyed" if i == 1 else "building_home_B_green"
+        if name == "building_destroyed":
+            dz.k(name, x, z, rot, w=4.4, d=3.4, sy=3.4)
+        else:
+            dz.k(name, x, z, rot, w=3.8, d=3.0, sy=4.4)
+        dz.clutter(x + 2.8, z + 2.2, 3, 1.0)
+    flag(dz, "flag_green", -30, -17, math.pi / 2, 4.0)
+    dz.k("resource_lumber", -33, -19, 0.4, h=0.9)
+
+    # Deserters' camp (east, across the stream): tents behind a broken palisade.
+    nav_palisade("deserter_wall_e", c["buildings"], 45, 22, 45, 38, dz)
+    nav_palisade("deserter_wall_s", c["buildings"], 26, 40, 40, 40, dz)
+    for i, (x, z) in enumerate([(30, 26), (38, 26), (30, 34), (39, 34)]):
+        hide(box(f"deserter_tent_{i}", c["buildings"], (4, 2.2, 3), (x, z), m["canvas"], mk7_nav="block"))
+        dz.k("tent", x, z, 0.0, w=4.0, d=3.0, sy=2.7 / 0.516)
+    dz.k("weaponrack", 34, 30, 0.0, w=1.5, d=0.6, sy=1.7 / 0.24)
+    flag(dz, "flag_blue", 34, 22.5, math.pi / 2, 4.4)
+    for x, z, n in ((43, 24, 4), (27.5, 38, 3), (35, 37.5, 3)):
+        dz.clutter(x, z, n, 1.2)
+
+    # Black wolf ridge (north-east): a ring of boulders around a stony hollow.
+    plane("ridge_floor", c["terrain"], 30, 26, (32, -28), m["dirt"], y=0.012)
+    for i in range(18):
+        ang, r = rnd.uniform(0, math.tau), rnd.uniform(12, 19)
+        nav_rock(f"ridge_rock_{i}", c["props"], 32 + math.cos(ang) * r, -28 + math.sin(ang) * r, dz, dz.rng,
+                 rnd.uniform(1.1, 2.0))
+    for _ in range(16):
+        ang, r = dz.rng.uniform(0, math.tau), dz.rng.uniform(3, 18)
+        size = dz.rng.uniform(0.25, 0.6)
+        dz.k(dz.rng.choice(ROCKS), 32 + math.cos(ang) * r, -28 + math.sin(ang) * r, dz.rng.uniform(0, math.tau),
+             w=2 * size, d=1.8 * size)
+    for x, z in ((24, -20), (40, -36), (26, -38)):
+        dz.k(dz.rng.choice(("tree_single_A_cut", "tree_single_B_cut")), x, z, dz.rng.uniform(0, math.tau), h=0.9)
+
+    # Bandit captains' stockade (north, end of the road): palisade with a gate in the south wall.
+    plane("stockade_floor", c["terrain"], 24, 18, (0, -45), m["dirt"], y=0.012)
+    nav_palisade("stockade_s_w", c["buildings"], -12, -36, -3.5, -36, dz, height=3.0)
+    nav_palisade("stockade_s_e", c["buildings"], 3.5, -36, 12, -36, dz, height=3.0)
+    nav_palisade("stockade_n", c["buildings"], -12, -54, 12, -54, dz, height=3.0)
+    nav_palisade("stockade_w", c["buildings"], -12, -54, -12, -36, dz, height=3.0)
+    nav_palisade("stockade_e", c["buildings"], 12, -54, 12, -36, dz, height=3.0)
+    for i, x in enumerate((-4.2, 4.2)):
+        hide(box(f"stockade_gate_{i}", c["buildings"], (1.6, 5, 1.6), (x, -36), m["wood"], mk7_nav="block"))
+        dz.k("building_tower_A_green", x, -36, 0.0, h=6.0, w=2.0, d=2.2)
+    hide(box("captain_hall", c["buildings"], (7, 3, 4.5), (0, -50), m["wood"], mk7_nav="block"))
+    dz.k("building_barracks_green", 0, -50, 0.0, fit=(7.0, 5.0))
+    for x in (-8, 8):
+        hide(box(f"stockade_tent_{x}", c["buildings"], (4, 2.2, 3), (x, -48), m["canvas"], mk7_nav="block"))
+        dz.k("tent", x, -48, 0.0, w=4.0, d=3.0, sy=2.7 / 0.516)
+    flag(dz, "flag_green", 0, -44, math.pi / 2, 6.0)
+    for x, z, n in ((-10, -38.5, 4), (10, -38.5, 4), (-5, -52, 3), (5, -52, 3)):
+        dz.clutter(x, z, n, 1.1)
+
+    # Scattered pines and boulders across the rest of the foothills.
+    def clear(x, z, pad=0.0):
+        return ((abs(x) < 15 + pad and 40 - pad < z < 60) or (abs(x) < 4.5 + pad and z > -36)  # waystation, road
+                or (-47 - pad < x < -17 + pad and 18 - pad < z < 42 + pad)  # boar meadow
+                or (23 - pad < x < 47 + pad and 19 - pad < z < 42 + pad)  # deserters
+                or (abs(x) < 14 + pad and -56 - pad < z < -34 + pad)  # stockade
+                or (11 - pad < x < 53 + pad and -49 - pad < z < -7 + pad)  # wolf ridge
+                or (-54 - pad < x < -6 + pad and -46 - pad < z < 2 + pad)  # hideout
+                or 4.5 - pad < z < 11.5 + pad)  # stream
+    for i in range(40):
+        x, z = rnd.uniform(-57, 57), rnd.uniform(-57, 57)
+        if clear(x, z, 1.5):
+            continue
+        if rnd.random() < 0.7:
+            nav_tree(f"tree_{i}", c["props"], x, z, dz, dz.rng, rnd.uniform(0.9, 1.3), kind="pine")
+        else:
+            nav_rock(f"rock_{i}", c["props"], x, z, dz, dz.rng, rnd.uniform(0.9, 1.6))
+
+    dz.put(P.grass_tufts((-58, -58, 58, 58), 650, dz.rng, avoid=lambda x, y: clear(x, -y) and not (-47 < x < -17 and 18 < -y < 42), m=dz.m), 0, 0)
+    dz.build(c["props"])
+
+    marker("spawn_waystation", c["markers"], 0, 49, mk7_marker="spawn")
+    marker("portal_changan", c["markers"], 0, 56, mk7_marker="portal", mk7_target_zone="changan_outskirts", mk7_radius=2.5)
+    marker("area_captain_stockade", c["markers"], 0, -45, mk7_marker="area", mk7_radius=12)
+
+
+SCENES = {"test_plain": test_plain, "changan_outskirts": changan_outskirts, "graduation_camp": graduation_camp,
+          "qinling_foothills": qinling_foothills}

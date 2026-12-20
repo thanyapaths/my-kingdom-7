@@ -255,3 +255,41 @@ describe("graduation battle (tutorial lesson 10)", () => {
     await home.room.leave();
   }, 40_000);
 });
+
+describe("warp gates", () => {
+  it("walking into the gate moves the character to the gate's zone, next to the gate leading back", async () => {
+    const a = await makePlayer("Gate", "changan_outskirts", 0, 46, { level: 12 });
+    const far = await join(a, "changan_outskirts");
+    far.room.send("usePortal", { portalId: "portal_qinling" });
+    far.room.send("usePortal", { portalId: "portal_nowhere" });
+    await until(() => far.got.errors.length >= 2);
+    expect(far.got.errors).toEqual(["portal_too_far", "unknown_portal"]);
+    expect(far.got.zoneChange).toBeNull();
+    await far.room.leave();
+    await wait(100);
+
+    // Standing in the east gate of Chang'an (58, 10).
+    await prisma.character.update({ where: { id: a.character.id }, data: { x: 57.5, z: 10 } });
+    const atGate = await join(a, "changan_outskirts");
+    atGate.room.send("usePortal", { portalId: "portal_qinling" });
+    await until(() => atGate.got.zoneChange !== null);
+    expect(atGate.got.zoneChange).toEqual({ zoneId: "qinling_foothills" });
+    await atGate.room.leave();
+    await wait(100);
+    // Arrives 5 m inside the Qinling gate back to Chang'an (0, 56), toward the zone centre.
+    const moved = await prisma.character.findUniqueOrThrow({ where: { id: a.character.id } });
+    expect(moved).toMatchObject({ zoneId: "qinling_foothills", x: 0, z: 51 });
+
+    const qin = await join(a, "qinling_foothills");
+    await wait(300);
+    // Only monsters near the waystation are in view (AOI); all of them are Lv 10–20.
+    const monsters = [...entities(qin.room).values()].filter((e) => data.monsterById.has(e.defId));
+    expect(monsters.length).toBeGreaterThan(0);
+    for (const m of monsters) expect(data.monsterById.get(m.defId)!.level).toBeGreaterThanOrEqual(10);
+    // The arrival spot is outside the gate: going straight back is refused until the character steps in.
+    qin.room.send("usePortal", { portalId: "portal_changan" });
+    await until(() => qin.got.errors.length > 0);
+    expect(qin.got.errors).toEqual(["portal_too_far"]);
+    await qin.room.leave();
+  }, 30_000);
+});

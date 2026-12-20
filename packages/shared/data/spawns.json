@@ -17,5 +17,13 @@
     { "id": "chief", "monsterId": "bandit_chief", "x": 0, "z": -10, "radius": 1, "count": 1, "fixed": true },
     { "id": "guards", "monsterId": "bandit_scout", "x": 0, "z": -6, "radius": 5, "count": 4 }
   ],
+  "qinling_foothills": [
+    { "id": "tusk_meadow", "monsterId": "tusked_boar", "x": -32, "z": 30, "radius": 11, "count": 10 },
+    { "id": "bandit_hideout", "monsterId": "mountain_bandit", "x": -30, "z": -22, "radius": 10, "count": 9 },
+    { "id": "deserter_camp", "monsterId": "deserter_spearman", "x": 34, "z": 30, "radius": 9, "count": 8 },
+    { "id": "wolf_ridge", "monsterId": "black_wolf", "x": 32, "z": -28, "radius": 10, "count": 8 },
+    { "id": "stockade_guards", "monsterId": "mountain_bandit", "x": 0, "z": -42, "radius": 5, "count": 4 },
+    { "id": "stockade_captain", "monsterId": "bandit_captain", "x": 0, "z": -46, "radius": 2, "count": 1 }
+  ],
   "test_plain": [{ "id": "test_boars", "monsterId": "wild_boar", "x": 12, "z": 12, "radius": 6, "count": 4 }]
 }
