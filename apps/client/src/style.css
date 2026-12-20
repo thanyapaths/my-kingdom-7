@@ -208,10 +208,46 @@ button.small {
 .hud > * {
   pointer-events: auto;
 }
-.hud-top {
+/* Top-right column: name + settings bar, minimap under it. */
+.hud > .hud-right {
   position: absolute;
   top: 10px;
   right: 10px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  pointer-events: none;
+}
+.hud-right > * {
+  pointer-events: auto;
+}
+.minimap {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.minimap-canvas {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  box-shadow:
+    0 0 0 3px var(--paper-2),
+    0 0 0 4px var(--ink),
+    0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.minimap-name {
+  padding: 1px 10px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  background: rgba(239, 230, 210, 0.9);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+}
+.minimap-name:empty {
+  display: none;
+}
+.hud-top {
   display: flex;
   gap: 10px;
   align-items: center;

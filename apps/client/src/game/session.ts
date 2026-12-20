@@ -28,6 +28,7 @@ import { skillDef, skillName } from "../ui/game/progression.ts";
 import { INTERP_DELAY_MS } from "./interp.ts";
 import { Predictor } from "./prediction.ts";
 import { loadZoneData, type ZoneClientData } from "./zones.ts";
+import { Minimap } from "./minimap.ts";
 
 const GAME_URL = import.meta.env.VITE_GAME_URL ?? "ws://localhost:2567";
 /** Own player in follow mode (click-to-move / auto-attack) is rendered only slightly in the past. */
@@ -57,16 +58,22 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
   const ink = h("input", { type: "checkbox" }) as HTMLInputElement;
   ink.checked = game.ink.current > 0;
   ink.addEventListener("change", () => game.setInkQuality(ink.checked ? 2 : 0));
+  const minimap = new Minimap();
   const hud = h(
     "div",
     { class: "hud" },
     h(
       "div",
-      { class: "hud-top" },
-      h("strong", {}, title),
-      h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
-      h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
-      h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
+      { class: "hud-right" },
+      h(
+        "div",
+        { class: "hud-top" },
+        h("strong", {}, title),
+        h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
+        h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
+        h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
+      ),
+      minimap.el,
     ),
     topSlot,
     h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
@@ -78,7 +85,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
   mount(ui, hud, uiRoot);
   // Panels below the top HUD start at --hud-top (under the player box + menu) or --hud-right-top (under the
   // settings bar, right column), so a taller or wrapped HUD pushes them down.
-  const topBar = hud.querySelector<HTMLElement>(".hud-top")!;
+  const topBar = hud.querySelector<HTMLElement>(".hud-right")!;
   const syncTop = () => {
     const css = document.documentElement.style;
     css.setProperty("--hud-top", `${Math.ceil(topSlot.getBoundingClientRect().bottom) + 8}px`);
@@ -105,8 +112,17 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     notice,
     uiRoot,
     topSlot,
+    minimap,
     fx,
     markers,
+    /** Minimap: you, and every other living entity in view, turned to match the camera. */
+    tickMinimap(dt: number, world: EntityWorld) {
+      const me = world.self?.anchor.position ?? null;
+      const dots = [...world.views.values()]
+        .filter((v) => v !== world.self && v.alive)
+        .map((v) => ({ kind: v.state.kind, x: v.anchor.position.x, z: v.anchor.position.z }));
+      minimap.update(dt, me, dots, game.cam.camera.alpha);
+    },
     tickHud(dt: number) {
       fpsTimer += dt;
       if (fpsTimer > 0.5) {
@@ -357,6 +373,7 @@ export async function startOnline(
     }
     await s.game.loadZone(zone.def.scene);
     if (leaving) return;
+    s.minimap.setZone(zone.grid, zone.def.name[getLocale()]);
     if (!api.token) await api.refresh();
     let r: Room;
     try {
@@ -684,6 +701,7 @@ export async function startOnline(
         pointer.update();
         updateTargetRing(s, world);
         if (self) s.game.cam.update(dt, self.anchor.position);
+        s.tickMinimap(realDt, world);
       },
       manual: manualOverride,
       dispose() {
@@ -773,6 +791,7 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
   const zoneId = zoneParam && gameData().maps.some((m) => m.id === zoneParam) ? zoneParam : "test_plain";
   const zone = await loadZoneData(zoneId);
   await s.game.loadZone(zone.def.scene);
+  s.minimap.setZone(zone.grid, zone.def.name[getLocale()]);
   Object.assign(self, zone.spawn);
   const world = new EntityWorld(s.game.scene, s.game.models, s.game.shadows);
   world.selfId = "self";
@@ -922,6 +941,7 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     s.markers.update(now, dt);
     if (world.self) s.game.cam.update(dt, world.self.anchor.position);
     s.fx.update(now, s.game.cam.camera);
+    s.tickMinimap(dt, world);
     s.tickHud(dt);
   });
 }
