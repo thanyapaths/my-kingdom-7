@@ -29,7 +29,7 @@ You are the lead game designer and UX/UI designer for **My Kingdom 7**, a browse
 ## Design system
 
 Use the CSS variables in `apps/client/src/style.css`; never hard-code a new colour. Meanings: paper (window
-background), ink (text), vermilion (primary action, danger), jade (positive, heal), gold (rare, reward), indigo (MP,
+background), ink (text), cinnabar `--cinnabar` (primary action, danger), jade (positive, heal), gold (rare, reward), indigo (MP,
 info). Item grade colours are the same everywhere (bag, tooltip, drop beam, chat). If a token you need is missing,
 add it to the shared set and say so in the PR.
 
