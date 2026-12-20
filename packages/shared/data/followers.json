@@ -1,8 +1,8 @@
 {
   "slots": [
-    { "ranks": [0, 9, 8, 7], "openWorld": 2, "dungeon": 3, "maxGenerals": 1 },
-    { "ranks": [6, 5, 4], "openWorld": 3, "dungeon": 4, "maxGenerals": 2 },
-    { "ranks": [3, 2, 1], "openWorld": 3, "dungeon": 5, "maxGenerals": 3 }
+    { "ranks": [0, 9, 8, 7], "openWorld": 2, "dungeon": 3, "maxGenerals": 2 },
+    { "ranks": [6, 5, 4], "openWorld": 3, "dungeon": 4, "maxGenerals": 4 },
+    { "ranks": [3, 2, 1], "openWorld": 3, "dungeon": 5, "maxGenerals": 6 }
   ],
   "barracks": {
     "start": 10,
