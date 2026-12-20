@@ -449,7 +449,7 @@ describe("mountGameUi (jsdom)", () => {
     const before = toasts();
 
     // Resumed on login: badge, no toast.
-    emit("expBoost", { until: Date.now() + 14 * 60_000 + 1, multiplier: 10, resumed: true });
+    emit("expBoost", { until: Date.now() + 14 * 60_000 + 30_000, multiplier: 10, resumed: true });
     expect(badge.hidden).toBe(false);
     expect(badge.textContent).toContain("Kill EXP ×10");
     expect(badge.querySelector(".gui-boost-left")?.textContent).toBe("15m left");
