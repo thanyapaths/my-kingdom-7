@@ -25,7 +25,7 @@ export interface InventoryItem {
   qty: number;
   grade: string;
   enhance: number;
-  location: "bag" | "equip" | "overflow" | "bank" | "market";
+  location: "bag" | "equip" | "overflow" | "bank" | "market" | "buyback";
   slot: number | null;
   equipSlot: string | null;
   expiresAt: string | null;

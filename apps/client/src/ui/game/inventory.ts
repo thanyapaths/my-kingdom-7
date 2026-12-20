@@ -3,6 +3,7 @@ import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
 import { makeDraggable } from "./drag.ts";
 import { equipmentTipTexts } from "./forge.ts"; // phase 5: equipment
+import { isValuableSale } from "./progression.ts"; // NPC shop
 import {
   bagAction,
   bagLayout,
@@ -26,6 +27,10 @@ export interface InventoryActions {
   use(itemId: string): void;
   /** Throw away a whole bag stack (asked from the right-click menu, confirmed with a second click). */
   discard(itemId: string): void;
+  /** NPC shop: true while talking to a merchant, when the right-click menu offers "Sell". */
+  canSell?(): boolean;
+  /** Sell a whole bag stack to the merchant being talked to. */
+  sell?(itemId: string, qty: number): void;
   claimOverflow(): void;
   setDropFilter(grades: ("white" | "green")[]): void;
   /** Local feedback without a server round-trip (e.g. claim with a full bag). */
@@ -330,7 +335,7 @@ export class InventoryWindow {
   /** Entries of the right-click menu for an item where it is. */
   private menuEntries(it: InvItem, where: "bag" | "equip" | "overflow") {
     const d = def(it.itemDefId);
-    const out: { key: string; label: string; run: () => void; danger?: boolean }[] = [];
+    const out: { key: string; label: string; run: () => void; danger?: boolean; confirm?: string }[] = [];
     if (where === "equip") {
       const slot = it.equipSlot as EquipSlot | null;
       if (slot) out.push({ key: "unequip", label: t("ctx.unequip"), run: () => this.actions.unequip(slot) });
@@ -339,11 +344,22 @@ export class InventoryWindow {
       if (action === "equip")
         out.push({ key: "equip", label: t("ctx.equip"), run: () => this.actions.equip(it.id) });
       if (action === "use") out.push({ key: "use", label: t("ctx.use"), run: () => this.actions.use(it.id) });
+      // NPC shop open: sell the whole stack (valuable gear asks once more).
+      if (d && d.sellPrice > 0 && this.actions.canSell?.() && this.actions.sell) {
+        const sell = this.actions.sell;
+        out.push({
+          key: "sell",
+          label: t("ctx.sell", { n: formatNumber(d.sellPrice * it.qty, getLocale()) }),
+          run: () => sell(it.id, it.qty),
+          confirm: isValuableSale(it, d) ? t("npc.sellConfirm") : undefined,
+        });
+      }
       out.push({
         key: "discard",
         label: t("ctx.discard"),
         run: () => this.actions.discard(it.id),
         danger: true,
+        confirm: t("ctx.discardConfirm"),
       });
     }
     return out;
@@ -364,10 +380,10 @@ export class InventoryWindow {
           e.label,
         ) as HTMLButtonElement;
         btn.addEventListener("click", () => {
-          // Discarding asks once more on the same button.
-          if (e.danger && btn.dataset.confirm !== "1") {
+          // Discarding (and selling valuable gear) asks once more on the same button.
+          if (e.confirm && btn.dataset.confirm !== "1") {
             btn.dataset.confirm = "1";
-            btn.textContent = t("ctx.discardConfirm");
+            btn.textContent = e.confirm;
             return;
           }
           this.closeMenu();

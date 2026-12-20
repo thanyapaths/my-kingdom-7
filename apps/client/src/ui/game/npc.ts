@@ -3,12 +3,16 @@ import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
 import { formatNumber, toGrade } from "./logic.ts";
 import {
+  buybackItems,
   buyTotal,
   clampQty,
+  isValuableSale,
+  junkSelection,
   npcOptionViews,
   questDef,
   schoolDef,
   sellableItems,
+  sellSelectionTotal,
   skillDef,
   skillName,
   type NpcOptionView,
@@ -22,6 +26,10 @@ export interface NpcActions {
   turnIn(questId: string): void;
   buy(npcId: string, itemId: string, qty: number): void;
   sell(itemId: string, qty: number): void;
+  /** Sell whole stacks of several bag items in one go. */
+  sellMany(items: { itemId: string; qty: number }[]): void;
+  /** Buy back an item sold earlier (inventory location "buyback"). */
+  buyback(itemId: string): void;
   joinSchool(schoolId: string): void;
   advanceTier(): void;
   trySchoolSkill(schoolId: string): void;
@@ -31,13 +39,25 @@ export interface NpcActions {
   openForge?(): void;
 }
 
-type Tab = "talk" | "buy" | "sell";
+type Tab = "talk" | "buy" | "sell" | "buyback";
+
+/** How many sold items the merchant keeps for buy-back (BUYBACK_KEEP on the game server). */
+const BUYBACK_KEEP = 10;
+
+/** Name of the quest that opens a still-locked NPC shop, or null when it is open or has no lock. */
+function shopLockQuest(shopId: string | undefined): string | null {
+  const questId = shopId ? gameData().shops[shopId]?.unlockQuestId : undefined;
+  if (!questId) return null;
+  return questDef(questId)?.name[getLocale()] ?? questId;
+}
 
 /** NPC dialog opened by an "npc" reply: quests, school actions, trial ground and the shop. */
 export class NpcDialog extends GameWindow {
   private msg: NpcMsg | null = null;
   private tab: Tab = "talk";
   private qty = new Map<string, number>();
+  /** Bag items ticked on the sell tab. */
+  private selected = new Set<string>();
   private readonly unsubs: (() => void)[];
 
   constructor(
@@ -59,12 +79,18 @@ export class NpcDialog extends GameWindow {
     return this.msg?.npcId ?? null;
   }
 
+  /** True while talking to an NPC that buys from you (the bag's right-click menu then offers "Sell"). */
+  get shopOpen(): boolean {
+    return this.isOpen && !!this.msg?.options.some((o) => o.kind === "shop");
+  }
+
   show(msg: NpcMsg) {
     const same = this.msg?.npcId === msg.npcId;
     this.msg = msg;
     if (!same) {
       this.tab = "talk";
       this.qty.clear();
+      this.selected.clear();
     }
     if (this.isOpen) this.render();
     else this.open();
@@ -102,6 +128,7 @@ export class NpcDialog extends GameWindow {
         ["talk", t("npc.tabTalk")],
         ["buy", t("npc.tabBuy")],
         ["sell", t("npc.tabSell")],
+        ["buyback", t("npc.tabBuyback")],
       ];
       out.push(
         h(
@@ -130,9 +157,15 @@ export class NpcDialog extends GameWindow {
     if (shop && this.tab === "buy" && shop.option.kind === "shop")
       out.push(this.buyPanel(msg.npcId, shop.option.items));
     else if (shop && this.tab === "sell") out.push(this.sellPanel());
+    else if (shop && this.tab === "buyback") out.push(this.buybackPanel());
     else {
       const talk = views.filter((v) => v.option.kind !== "shop");
-      if (talk.length === 0) out.push(h("p", { class: "gui-muted" }, t("npc.nothing")));
+      const locked = !shop && def?.role === "shop" ? shopLockQuest(def.shopId) : null;
+      if (locked)
+        out.push(
+          h("p", { class: "gui-req", "data-key": "shopLocked" }, t("npc.shopLocked", { quest: locked })),
+        );
+      else if (talk.length === 0) out.push(h("p", { class: "gui-muted" }, t("npc.nothing")));
       for (const v of talk) out.push(this.optionBlock(v));
     }
     return out;
@@ -341,6 +374,9 @@ export class NpcDialog extends GameWindow {
     const inv = this.store.inventory;
     if (!inv) return h("p", { class: "gui-muted" }, t("inv.loading"));
     const list = sellableItems(inv.items);
+    // Forget ticks on items that are gone (sold, used, moved).
+    for (const id of [...this.selected])
+      if (!list.some(({ item }) => item.id === id)) this.selected.delete(id);
     const rows = list.map(({ item, def }) => {
       const key = `sell:${item.id}`;
       const total = h("span", { class: "gui-total" });
@@ -350,26 +386,100 @@ export class NpcDialog extends GameWindow {
         }));
       const input = this.qtyInput(key, item.qty, update);
       update();
+      const valuable = isValuableSale(item, def);
+      const tick = h("input", {
+        type: "checkbox",
+        class: "gui-sell-pick",
+        "data-key": `pick:${item.id}`,
+        "aria-label": t("npc.pick", { item: def.name[loc] }),
+      }) as HTMLInputElement;
+      tick.checked = this.selected.has(item.id);
+      tick.addEventListener("change", () => {
+        if (tick.checked) this.selected.add(item.id);
+        else this.selected.delete(item.id);
+        this.render();
+      });
+      const sell = () => this.actions.sell(item.id, Math.min(item.qty, this.qty.get(key) ?? 1));
       return h(
         "li",
         { class: `grade-${toGrade(item.grade || def.grade)}` },
+        tick,
         h("span", { class: "gui-item-name" }, def.name[loc] + (item.enhance > 0 ? ` +${item.enhance}` : "")),
         h("span", { class: "gui-muted" }, `×${item.qty}`),
         h("span", { class: "gui-price" }, t("npc.price", { n: formatNumber(def.sellPrice, loc) })),
         item.qty > 1 ? input : null,
         total,
-        h(
+        valuable
+          ? confirmButton(
+              { class: "small", key, label: t("npc.sellBtn"), confirmLabel: t("npc.sellConfirm") },
+              sell,
+            )
+          : h("button", { type: "button", class: "small", "data-key": key, onclick: sell }, t("npc.sellBtn")),
+      );
+    });
+    const sum = sellSelectionTotal(inv.items, this.selected);
+    const picked = list.filter(({ item }) => this.selected.has(item.id));
+    const anyValuable = picked.some(({ item, def }) => isValuableSale(item, def));
+    const sellPicked = () =>
+      this.actions.sellMany(picked.map(({ item }) => ({ itemId: item.id, qty: item.qty })));
+    const bulkLabel = t("npc.sellSelected", { count: sum.count, n: formatNumber(sum.total, loc) });
+    const bulk = anyValuable
+      ? confirmButton(
+          {
+            class: "gui-primary",
+            key: "sellSelected",
+            label: bulkLabel,
+            confirmLabel: t("npc.sellSelectedConfirm"),
+            disabled: sum.count === 0,
+          },
+          sellPicked,
+        )
+      : h(
           "button",
           {
             type: "button",
-            class: "small",
-            "data-key": key,
-            onclick: () => this.actions.sell(item.id, Math.min(item.qty, this.qty.get(key) ?? 1)),
+            class: "gui-primary",
+            "data-key": "sellSelected",
+            disabled: sum.count === 0,
+            onclick: sellPicked,
           },
-          t("npc.sellBtn"),
-        ),
-      );
-    });
+          bulkLabel,
+        );
+    const junk = junkSelection(inv.items);
+    const tools = h(
+      "div",
+      { class: "gui-sell-tools" },
+      h(
+        "button",
+        {
+          type: "button",
+          class: "small",
+          "data-key": "pickJunk",
+          disabled: junk.length === 0,
+          title: t("npc.pickJunkHint"),
+          onclick: () => {
+            for (const id of junk) this.selected.add(id);
+            this.render();
+          },
+        },
+        t("npc.pickJunk"),
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          class: "small",
+          "data-key": "pickNone",
+          disabled: this.selected.size === 0,
+          onclick: () => {
+            this.selected.clear();
+            this.render();
+          },
+        },
+        t("npc.pickNone"),
+      ),
+      bulk,
+    );
     return h(
       "section",
       { class: "gui-shop" },
@@ -379,9 +489,55 @@ export class NpcDialog extends GameWindow {
         h("h3", {}, t("npc.tabSell")),
         h("span", { class: "gui-silver" }, t("hud.silver", { n: formatNumber(inv.silver, loc) })),
       ),
+      rows.length ? tools : null,
       rows.length
         ? h("ul", { class: "gui-shop-list" }, ...rows)
         : h("p", { class: "gui-muted" }, t("npc.nothingToSell")),
+      h("p", { class: "gui-hint" }, t("npc.buybackHint", { n: BUYBACK_KEEP })),
+    );
+  }
+
+  private buybackPanel() {
+    const loc = getLocale();
+    const inv = this.store.inventory;
+    if (!inv) return h("p", { class: "gui-muted" }, t("inv.loading"));
+    const rows = buybackItems(inv.items).map(({ item, def, price }) =>
+      h(
+        "li",
+        { class: `grade-${toGrade(item.grade || def.grade)}` },
+        h("span", { class: "gui-item-name" }, def.name[loc] + (item.enhance > 0 ? ` +${item.enhance}` : "")),
+        h("span", { class: "gui-muted" }, `×${item.qty}`),
+        h(
+          "span",
+          { class: `gui-price${inv.silver < price ? " bad" : ""}` },
+          t("npc.price", { n: formatNumber(price, loc) }),
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "small",
+            "data-key": `buyback:${item.id}`,
+            disabled: inv.silver < price,
+            onclick: () => this.actions.buyback(item.id),
+          },
+          t("npc.buybackBtn"),
+        ),
+      ),
+    );
+    return h(
+      "section",
+      { class: "gui-shop" },
+      h(
+        "div",
+        { class: "gui-bag-head" },
+        h("h3", {}, t("npc.tabBuyback")),
+        h("span", { class: "gui-silver" }, t("hud.silver", { n: formatNumber(inv.silver, loc) })),
+      ),
+      rows.length
+        ? h("ul", { class: "gui-shop-list" }, ...rows)
+        : h("p", { class: "gui-muted" }, t("npc.buybackEmpty")),
+      h("p", { class: "gui-hint" }, t("npc.buybackHint", { n: BUYBACK_KEEP })),
     );
   }
 

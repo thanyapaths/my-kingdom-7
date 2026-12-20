@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import th from "../../../locales/th.json";
 import en from "../../../locales/en.json";
-import type { NpcMsg, ProgressMsg, QuestsMsg, SkillsMsg } from "@mk7/shared";
+import type { NpcMsg, ProgressMsg, QuestsMsg, ShopDoneMsg, SkillsMsg } from "@mk7/shared";
 import { gameData } from "@mk7/shared";
 import { setLocale, t } from "../src/i18n.ts";
 import { mountGameUiOn, type UiRoom } from "../src/ui/game/index.ts";
@@ -602,6 +602,123 @@ describe("phase 3 windows (jsdom)", () => {
     expect(sent.some(([type]) => type === "choosePath")).toBe(false);
     choose.click();
     expect(sent).toContainEqual(["choosePath", { slot: "main", pathId: "garuda" }]);
+    ui.dispose();
+  });
+
+  it("npc shop: sell several at once, confirm valuables, buy back, right-click sell and toasts", () => {
+    const { room, sent, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room);
+    emit("me", me({ level: 5 }));
+    const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    emit(
+      "inventory",
+      inv(
+        [
+          item({ id: A, itemDefId: "wooden_sword", slot: 0 }),
+          item({ id: B, itemDefId: "boar_hide", qty: 4, slot: 1 }),
+          item({ id: C, itemDefId: "bronze_jian", grade: "blue", enhance: 3, slot: 2 }),
+          item({ id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", itemDefId: "padded_vest", location: "buyback" }),
+        ],
+        3,
+      ),
+    );
+    emit("npc", {
+      npcId: "camp_merchant",
+      options: [{ kind: "shop", items: [{ itemId: "hp_potion_small", price: 10 }] }],
+    } satisfies NpcMsg);
+    const npc = q<HTMLElement>(root, ".gui-npc");
+    q(npc, "[data-key='tab:sell']").click();
+    // Nothing ticked yet: the bulk button is off. "Select junk" ticks only plain white/green gear.
+    expect(q(npc, "[data-key='sellSelected']").disabled).toBe(true);
+    q(npc, "[data-key='pickJunk']").click();
+    expect(q<HTMLInputElement>(npc, `[data-key='pick:${A}']`).checked).toBe(true);
+    expect(q<HTMLInputElement>(npc, `[data-key='pick:${C}']`).checked).toBe(false);
+    const pickB = q<HTMLInputElement>(npc, `[data-key='pick:${B}']`);
+    pickB.checked = true;
+    pickB.dispatchEvent(new Event("change"));
+    const bulk = q(npc, "[data-key='sellSelected']");
+    expect(bulk.textContent).toBe(`Sell selected (2 · ${5 + 4 * 3} silver)`);
+    bulk.click();
+    expect(sent).toContainEqual([
+      "sellMany",
+      {
+        items: [
+          { itemId: A, qty: 1 },
+          { itemId: B, qty: 4 },
+        ],
+      },
+    ]);
+    // Enhanced blue gear asks once more, alone or in a selection.
+    const sellC = q(npc, `[data-key='sell:${C}']`);
+    sellC.click();
+    expect(sent.some(([type, m]) => type === "sell" && (m as { itemId: string }).itemId === C)).toBe(false);
+    sellC.click();
+    expect(sent).toContainEqual(["sell", { itemId: C, qty: 1 }]);
+    q(npc, "[data-key='pickNone']").click();
+    const pickC = q<HTMLInputElement>(npc, `[data-key='pick:${C}']`);
+    pickC.checked = true;
+    pickC.dispatchEvent(new Event("change"));
+    const before = sent.length;
+    q(npc, "[data-key='sellSelected']").click();
+    expect(sent.length).toBe(before);
+    q(npc, "[data-key='sellSelected']").click();
+    expect(sent.at(-1)).toEqual(["sellMany", { items: [{ itemId: C, qty: 1 }] }]);
+
+    // Buy back: priced at what it sold for, greyed out without the silver.
+    q(npc, "[data-key='tab:buyback']").click();
+    const bb = q(npc, "[data-key='buyback:dddddddd-dddd-4ddd-8ddd-dddddddddddd']");
+    expect(npc.textContent).toContain("Padded Vest");
+    expect(bb.disabled).toBe(true); // costs 5, we have 3
+    emit(
+      "inventory",
+      inv(
+        [
+          item({ id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", itemDefId: "padded_vest", location: "buyback" }),
+          item({ id: A, itemDefId: "wooden_sword", slot: 0 }),
+        ],
+        50,
+      ),
+    );
+    q(npc, "[data-key='buyback:dddddddd-dddd-4ddd-8ddd-dddddddddddd']").click();
+    expect(sent.at(-1)).toEqual(["buyback", { itemId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd" }]);
+
+    // Right-click in the bag offers Sell while the merchant is open.
+    key("i");
+    const cell = root.querySelector(`.gui-inv button.gui-cell`)!;
+    cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    const menu = q<HTMLElement>(root, ".gui-ctx");
+    const sell = q(menu, "[data-key='ctx:sell']");
+    expect(sell.textContent).toBe("Sell (+5 silver)");
+    sell.click();
+    expect(sent.at(-1)).toEqual(["sell", { itemId: A, qty: 1 }]);
+    key("Escape");
+    key("Escape");
+
+    // Toasts for finished trades.
+    emit("shopDone", { kind: "sell", silver: 13, count: 2 } satisfies ShopDoneMsg);
+    emit("shopDone", {
+      kind: "buy",
+      silver: -20,
+      count: 2,
+      itemDefId: "hp_potion_small",
+    } satisfies ShopDoneMsg);
+    const toasts = q<HTMLElement>(root, ".gui-toasts").textContent;
+    expect(toasts).toContain("Sold 2 item(s) for +13 silver");
+    expect(toasts).toContain("Bought Small Wound Salve ×2 (−20 silver)");
+    ui.dispose();
+  });
+
+  it("a merchant whose shop is still locked says which lesson opens it", () => {
+    const { room, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room);
+    emit("npc", { npcId: "camp_merchant", options: [] } satisfies NpcMsg);
+    const npc = q<HTMLElement>(root, ".gui-npc");
+    expect(npc.querySelector("[data-key='tab:sell']")).toBeNull();
+    expect(q<HTMLElement>(npc, "[data-key='shopLocked']").textContent).toContain(
+      gameData().quests.find((x) => x.id === "tut_03")!.name.en,
+    );
     ui.dispose();
   });
 

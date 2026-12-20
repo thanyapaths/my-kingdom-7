@@ -297,6 +297,7 @@ describe("mountGameUi (jsdom)", () => {
       "rateEvents",
       "recruitCamp",
       "refineResult",
+      "shopDone", // NPC shop
       "skills",
       "summonResult",
     ]);

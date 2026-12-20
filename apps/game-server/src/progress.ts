@@ -74,6 +74,12 @@ const STANCES = new Set<StanceId>(["balanced", "offense", "defense", "void"]);
 const fail = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
 const ok = <T>(value: T): { ok: true; value: T } => ({ ok: true, value });
 
+/** How many sold items an NPC shop keeps for buy-back, per character. */
+export const BUYBACK_KEEP = 10;
+
+/** Thrown inside a shop transaction to roll back everything already done in it. */
+class ShopRefusal extends Error {}
+
 /**
  * Progression services: skills, meridians, stat points, NPC shop, schools, paths and quests.
  * Every call is one transaction holding the character row lock (GameStore.tx); silver and items go through the
@@ -377,16 +383,125 @@ export class ProgressStore {
   }
 
   /** Sell bag items to an NPC for their sellPrice. */
-  sell(characterId: string, itemInstanceId: string, qty: number): Promise<StoreResult<{ earned: number }>> {
-    return this.store.tx(characterId, async (tx) => {
-      const used = await this.store.consumeIn(tx, characterId, itemInstanceId, qty, "shop_sell", (def) =>
-        def.sellPrice > 0 ? null : "not_sellable",
-      );
-      if (!used.ok) return used;
-      const earned = used.value.sellPrice * qty;
-      await this.store.addSilver(tx, characterId, earned, "shop_sell", itemInstanceId);
-      return ok({ earned });
+  async sell(
+    characterId: string,
+    itemInstanceId: string,
+    qty: number,
+  ): Promise<StoreResult<{ earned: number }>> {
+    const r = await this.sellMany(characterId, [{ itemId: itemInstanceId, qty }]);
+    return r.ok ? ok({ earned: r.value.earned }) : r;
+  }
+
+  /**
+   * Sell several bag stacks in one transaction: all of them or none. Sold items are not destroyed but kept in
+   * the character's buy-back list (location "buyback", newest BUYBACK_KEEP), so a mistake can be undone.
+   */
+  async sellMany(
+    characterId: string,
+    entries: readonly { itemId: string; qty: number }[],
+  ): Promise<StoreResult<{ earned: number; sold: number }>> {
+    if (entries.length === 0) return fail("nothing_to_sell");
+    if (new Set(entries.map((e) => e.itemId)).size !== entries.length) return fail("bad_request");
+    try {
+      return await this.store.tx(characterId, async (tx) => {
+        let earned = 0;
+        for (const { itemId, qty } of entries) {
+          const it = await tx.itemInstance.findUnique({ where: { id: itemId } });
+          if (!it || it.ownerId !== characterId || it.location !== "bag") throw new ShopRefusal("not_in_bag");
+          if (it.qty < qty) throw new ShopRefusal("not_enough");
+          const def = this.data.itemById.get(it.itemDefId);
+          if (!def || def.sellPrice <= 0) throw new ShopRefusal("not_sellable");
+          if (it.qty === qty) {
+            await tx.itemInstance.update({
+              where: { id: it.id },
+              data: { location: "buyback", slot: null, equipSlot: null, expiresAt: null },
+            });
+          } else {
+            await tx.itemInstance.update({ where: { id: it.id }, data: { qty: { decrement: qty } } });
+            await tx.itemInstance.create({
+              data: {
+                ownerId: characterId,
+                itemDefId: it.itemDefId,
+                qty,
+                grade: it.grade,
+                enhance: it.enhance,
+                enhanceFailStack: it.enhanceFailStack,
+                bound: it.bound,
+                options: it.options ?? undefined,
+                craftedBy: it.craftedBy,
+                location: "buyback",
+              },
+            });
+          }
+          await tx.itemLedger.create({
+            data: {
+              characterId,
+              itemDefId: it.itemDefId,
+              itemInstanceId: it.id,
+              delta: -qty,
+              reason: "shop_sell",
+            },
+          });
+          earned += def.sellPrice * qty;
+        }
+        const refId = entries.length === 1 ? entries[0]!.itemId : `bulk:${entries.length}`;
+        await this.store.addSilver(tx, characterId, earned, "shop_sell", refId);
+        await this.trimBuyback(tx, characterId);
+        return ok({ earned, sold: entries.length });
+      });
+    } catch (err) {
+      if (err instanceof ShopRefusal) return fail(err.message);
+      throw err;
+    }
+  }
+
+  /** Buy back an item sold earlier, for exactly what it sold for. */
+  async buyback(characterId: string, itemInstanceId: string): Promise<StoreResult<{ spent: number }>> {
+    try {
+      return await this.store.tx(characterId, async (tx) => {
+        const it = await tx.itemInstance.findUnique({ where: { id: itemInstanceId } });
+        if (!it || it.ownerId !== characterId || it.location !== "buyback") return fail("not_in_buyback");
+        const def = this.data.itemById.get(it.itemDefId);
+        if (!def) return fail("not_in_buyback");
+        const cost = def.sellPrice * it.qty;
+        await this.store.addSilver(tx, characterId, -cost, "shop_buyback", it.id);
+        if (def.stackable && it.options === null && !it.bound) {
+          // Plain stacks merge back into the bag like any other gain (bag full → overflow box).
+          await tx.itemInstance.delete({ where: { id: it.id } });
+          await this.store.addItem(tx, characterId, it.itemDefId, it.qty, "shop_buyback", it.id);
+        } else {
+          // Equipment keeps its instance: grade, +N, options and maker signature come back untouched.
+          const slot = await this.store.freeBagSlot(tx, characterId);
+          if (slot === null) throw new ShopRefusal("bag_full");
+          await tx.itemInstance.update({ where: { id: it.id }, data: { location: "bag", slot } });
+          await tx.itemLedger.create({
+            data: {
+              characterId,
+              itemDefId: it.itemDefId,
+              itemInstanceId: it.id,
+              delta: it.qty,
+              reason: "shop_buyback",
+            },
+          });
+        }
+        return ok({ spent: cost });
+      });
+    } catch (err) {
+      if (err instanceof InsufficientFunds) return fail("not_enough_silver");
+      if (err instanceof ShopRefusal) return fail(err.message);
+      throw err;
+    }
+  }
+
+  /** Keep only the newest BUYBACK_KEEP sold items; older ones are gone for good (already ledgered as sold). */
+  private async trimBuyback(tx: Tx, characterId: string) {
+    const old = await tx.itemInstance.findMany({
+      where: { ownerId: characterId, location: "buyback" },
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+      skip: BUYBACK_KEEP,
+      select: { id: true },
     });
+    if (old.length) await tx.itemInstance.deleteMany({ where: { id: { in: old.map((o) => o.id) } } });
   }
 
   // ───────────────────────────── schools (GAME_SPEC 4.3) ─────────────────────────────

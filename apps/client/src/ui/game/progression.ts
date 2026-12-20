@@ -12,6 +12,7 @@ import {
   type QuestState,
   type QuestsMsg,
   type SkillDef,
+  type ShopDoneMsg,
   type SkillsMsg,
   type StatBlock,
 } from "@mk7/shared";
@@ -629,6 +630,58 @@ export function sellableItems<T extends { itemDefId: string; location: string }>
   });
 }
 
+/** Items sold to an NPC that can still be bought back, with what each costs (what it sold for). */
+export function buybackItems<T extends { itemDefId: string; location: string; qty: number }>(
+  items: readonly T[],
+) {
+  return items.flatMap((it) => {
+    if (it.location !== "buyback") return [];
+    const def = gameData().itemById.get(it.itemDefId);
+    return def ? [{ item: it, def, price: def.sellPrice * it.qty }] : [];
+  });
+}
+
+/** Worth a second click before selling: blue grade or better, enhanced, or carrying rolled options. */
+export function isValuableSale(
+  item: { grade: string; enhance: number; options?: { lines: unknown[] } | null },
+  def: { grade?: string },
+): boolean {
+  const order = ["white", "green", "blue", "purple", "gold"];
+  const grade = order.indexOf(item.grade || def.grade || "white");
+  return grade >= 2 || item.enhance > 0 || (item.options?.lines.length ?? 0) > 0;
+}
+
+/** White/green gear in the bag that was never enhanced: what the shop's "select junk" picks. */
+export function junkSelection<
+  T extends {
+    id: string;
+    itemDefId: string;
+    location: string;
+    grade: string;
+    enhance: number;
+    options?: { lines: unknown[] } | null;
+  },
+>(items: readonly T[]): string[] {
+  return sellableItems(items)
+    .filter(({ def }) => def.type === "weapon" || def.type === "armor")
+    .filter(({ item, def }) => !isValuableSale(item, def))
+    .map(({ item }) => item.id);
+}
+
+/** Silver for selling whole stacks of the selected bag items. */
+export function sellSelectionTotal<
+  T extends { id: string; itemDefId: string; location: string; qty: number },
+>(items: readonly T[], selected: ReadonlySet<string>): { total: number; count: number } {
+  let total = 0;
+  let count = 0;
+  for (const { item, def } of sellableItems(items)) {
+    if (!selected.has(item.id)) continue;
+    total += def.sellPrice * item.qty;
+    count++;
+  }
+  return { total, count };
+}
+
 // ───────────── toasts from state changes ─────────────
 
 /** New skills and skill level-ups between two "skills" messages. */
@@ -739,4 +792,21 @@ export function autoFillHotbar(prev: SkillsMsg | null, next: SkillsMsg): (string
     changed = true;
   }
   return changed ? bar : null;
+}
+
+// ───────────── NPC shop ─────────────
+
+/** Toast for a finished NPC shop trade: what changed hands and the silver it cost or earned. */
+export function shopDoneToasts(m: ShopDoneMsg, locale: Locale): ToastSpec[] {
+  const n = formatNumber(Math.abs(m.silver), locale);
+  if (m.kind === "sell") return [{ kind: "silver", key: "npc.toast.sold", vars: { count: m.count, n } }];
+  if (m.kind === "buyback") return [{ kind: "item", key: "npc.toast.boughtBack", vars: { n } }];
+  const item = m.itemDefId ? gameData().itemById.get(m.itemDefId) : undefined;
+  return [
+    {
+      kind: "item",
+      key: "npc.toast.bought",
+      vars: { item: item?.name[locale] ?? m.itemDefId ?? "", count: m.count, n },
+    },
+  ];
 }

@@ -437,14 +437,30 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       if (!this.npcInRange(s, m.npcId)) return;
       const r = await this.progress.buy(s.player.characterId, npc.shopId, m.itemId, m.qty);
       if (!r.ok) return this.fail(s, r.reason);
+      s.client.send("shopDone", { kind: "buy", silver: -r.value.spent, count: m.qty, itemDefId: m.itemId });
       await this.sendInventory(s);
     },
     sell: async (s, m) => {
-      const shops = this.data.npcs.filter((n) => n.shopId && this.npcPos.has(n.id));
-      if (!shops.some((n) => this.npcDistance(s, n.id) <= this.data.config.skills.npcTalkRange))
-        return this.fail(s, "too_far");
-      const r = await this.progress.sell(s.player.characterId, m.itemId, m.qty);
+      if (!this.nearShop(s)) return;
+      const r = await this.progress.sellMany(s.player.characterId, [{ itemId: m.itemId, qty: m.qty }]);
       if (!r.ok) return this.fail(s, r.reason);
+      s.client.send("shopDone", { kind: "sell", silver: r.value.earned, count: r.value.sold });
+      await this.sendInventory(s);
+    },
+    // Several bag stacks at once (the shop's "sell selected"); all or nothing.
+    sellMany: async (s, m) => {
+      if (!this.nearShop(s)) return;
+      const r = await this.progress.sellMany(s.player.characterId, m.items);
+      if (!r.ok) return this.fail(s, r.reason);
+      s.client.send("shopDone", { kind: "sell", silver: r.value.earned, count: r.value.sold });
+      await this.sendInventory(s);
+    },
+    // Undo a sale: the item comes back for what it sold for.
+    buyback: async (s, m) => {
+      if (!this.nearShop(s)) return;
+      const r = await this.progress.buyback(s.player.characterId, m.itemId);
+      if (!r.ok) return this.fail(s, r.reason);
+      s.client.send("shopDone", { kind: "buyback", silver: -r.value.spent, count: 1 });
       await this.sendInventory(s);
     },
     joinSchool: async (s, m) => {
@@ -1208,6 +1224,20 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
   }
 
   /** NPC interactions need the NPC in this zone and within npcTalkRange; sends the error itself. */
+  /** Selling and buy-back work at any shop NPC (merchant or blacksmith) within talk range. */
+  private nearShop(s: Session): boolean {
+    if (s.player.dead) {
+      this.fail(s, "dead");
+      return false;
+    }
+    const range = this.data.config.skills.npcTalkRange;
+    const near = this.data.npcs.some(
+      (n) => n.shopId && this.npcPos.has(n.id) && this.npcDistance(s, n.id) <= range,
+    );
+    if (!near) this.fail(s, "too_far");
+    return near;
+  }
+
   private npcInRange(s: Session, npcId: string): boolean {
     if (!this.npcPos.has(npcId)) {
       this.fail(s, "unknown_npc");

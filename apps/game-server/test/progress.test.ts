@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { resetDb, testPrisma } from "@mk7/db/test-helpers";
 import { gameData, rollEnlightenment, seededRng, SCRIPTURE_PREFIX, type QuestDef } from "@mk7/shared";
 import { GameStore } from "../src/store.ts";
-import { ProgressStore, skillStates, type QiWallet } from "../src/progress.ts";
+import { BUYBACK_KEEP, ProgressStore, skillStates, type QiWallet } from "../src/progress.ts";
 import { AfkStore } from "../src/afk.ts";
 import {
   applyQuestEvent,
@@ -420,6 +420,98 @@ describe("NPC shop", () => {
     await store.grant(characterId, { items: [{ itemId: "school_resignation_letter", qty: 1 }] }, "test");
     const letter = (await bagItem("school_resignation_letter"))!;
     expect(await progress.sell(characterId, letter.id, 1)).toMatchObject({ reason: "not_sellable" });
+  });
+
+  it("sold items wait in the buy-back list and come back for what they sold for", async () => {
+    await store.grant(characterId, { items: [{ itemId: "hp_potion_small", qty: 5 }] }, "test");
+    const potions = (await bagItem("hp_potion_small"))!;
+    expect(await progress.sell(characterId, potions.id, 2)).toEqual({ ok: true, value: { earned: 4 } });
+    const back = (await prisma.itemInstance.findFirstOrThrow({
+      where: { ownerId: characterId, location: "buyback" },
+    }))!;
+    expect(back).toMatchObject({ itemDefId: "hp_potion_small", qty: 2, slot: null });
+    expect((await bagItem("hp_potion_small"))!.qty).toBe(3);
+    // Spent the silver meanwhile: refused, nothing moves.
+    await store.grant(characterId, { silver: -4 }, "test");
+    expect(await progress.buyback(characterId, back.id)).toEqual({ ok: false, reason: "not_enough_silver" });
+    await store.grant(characterId, { silver: 10 }, "test");
+    expect(await progress.buyback(characterId, back.id)).toEqual({ ok: true, value: { spent: 4 } });
+    expect(await silver()).toBe(6);
+    // Plain stacks merge back into the bag stack.
+    expect((await bagItem("hp_potion_small"))!.qty).toBe(5);
+    expect(await prisma.itemInstance.count({ where: { ownerId: characterId, location: "buyback" } })).toBe(0);
+    expect(await progress.buyback(characterId, back.id)).toEqual({ ok: false, reason: "not_in_buyback" });
+    const ledger = await prisma.currencyLedger.findMany({
+      where: { characterId },
+      orderBy: { createdAt: "asc" },
+    });
+    expect(ledger.map((l) => l.reason)).toContain("shop_buyback");
+  });
+
+  it("equipment comes back with its grade, +N and options; another character cannot buy it", async () => {
+    await store.grant(characterId, { items: [{ itemId: "bronze_jian", qty: 1 }] }, "test");
+    const sword = (await bagItem("bronze_jian"))!;
+    const options = { lines: [{ id: "atk_flat", value: 3 }] };
+    await prisma.itemInstance.update({
+      where: { id: sword.id },
+      data: { enhance: 4, grade: "blue", options },
+    });
+    expect(await progress.sell(characterId, sword.id, 1)).toEqual({ ok: true, value: { earned: 40 } });
+    expect(await bagItem("bronze_jian")).toBeNull();
+    const other = await makeCharacter("Other");
+    await store.grant(other, { silver: 1000 }, "test");
+    expect(await progress.buyback(other, sword.id)).toEqual({ ok: false, reason: "not_in_buyback" });
+    expect(await progress.buyback(characterId, sword.id)).toEqual({ ok: true, value: { spent: 40 } });
+    const again = (await bagItem("bronze_jian"))!;
+    expect(again).toMatchObject({ id: sword.id, enhance: 4, grade: "blue", options });
+    expect(again.slot).not.toBeNull();
+  });
+
+  it("sells several stacks at once, all or nothing, and keeps only the newest 10 for buy-back", async () => {
+    await store.grant(
+      characterId,
+      {
+        items: [
+          { itemId: "hp_potion_small", qty: 3 },
+          { itemId: "wooden_sword", qty: 12 },
+          { itemId: "school_resignation_letter", qty: 1 },
+        ],
+      },
+      "test",
+    );
+    const potions = (await bagItem("hp_potion_small"))!;
+    const letter = (await bagItem("school_resignation_letter"))!;
+    // One unsellable entry refuses the whole sale.
+    expect(
+      await progress.sellMany(characterId, [
+        { itemId: potions.id, qty: 3 },
+        { itemId: letter.id, qty: 1 },
+      ]),
+    ).toEqual({ ok: false, reason: "not_sellable" });
+    expect((await bagItem("hp_potion_small"))!.qty).toBe(3);
+    expect(await silver()).toBe(0);
+    expect(
+      await progress.sellMany(characterId, [
+        { itemId: potions.id, qty: 1 },
+        { itemId: potions.id, qty: 1 },
+      ]),
+    ).toEqual({ ok: false, reason: "bad_request" });
+    const swords = await prisma.itemInstance.findMany({
+      where: { ownerId: characterId, itemDefId: "wooden_sword", location: "bag" },
+    });
+    expect(swords).toHaveLength(12);
+    const r = await progress.sellMany(characterId, [
+      { itemId: potions.id, qty: 3 },
+      ...swords.map((sw) => ({ itemId: sw.id, qty: 1 })),
+    ]);
+    expect(r).toEqual({ ok: true, value: { earned: 3 * 2 + 12 * 5, sold: 13 } });
+    expect(await silver()).toBe(66);
+    // One silver ledger row for the whole sale.
+    expect(await prisma.currencyLedger.count({ where: { characterId, reason: "shop_sell" } })).toBe(1);
+    expect(await prisma.itemLedger.count({ where: { characterId, reason: "shop_sell" } })).toBe(13);
+    expect(await prisma.itemInstance.count({ where: { ownerId: characterId, location: "buyback" } })).toBe(
+      BUYBACK_KEEP,
+    );
   });
 });
 
