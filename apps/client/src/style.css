@@ -2579,7 +2579,7 @@ button.gui-gen-tile .gui-gen-portrait.thumb {
 /* ── end phase 7 ── */
 
 /* ── Ancient Chinese theme for the in-game HUD ──────────────────────────────────────────────────────────────
-   Red lacquer panels with gilt double borders and a key-fret (回纹) strip, a seal-stamp level badge, bronze
+   Red lacquer panels with gilt double borders and a key-fret strip, a seal-stamp level badge, bronze
    minimap ring and jade/cinnabar/gold bars. Window bodies stay on paper so long text keeps reading well. */
 :root {
   --lacquer: #5b1410;
@@ -2961,8 +2961,8 @@ button.gui-gen-tile .gui-gen-portrait.thumb {
   --ring: #ff5a45;
 }
 .gui-buff-glyph {
-  font-family: "Noto Serif SC", serif;
-  font-size: 15px;
+  display: grid;
+  font-size: 16px;
   line-height: 1;
 }
 .gui-buff-arrow {
@@ -3028,8 +3028,7 @@ button.gui-gen-tile .gui-gen-portrait.thumb {
   color: #fff2d6;
   border: 1px solid var(--gilt);
   border-radius: 3px;
-  font-family: "Noto Serif SC", serif;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1;
   box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.3);
 }
@@ -3191,8 +3190,7 @@ button.gui-gen-tile .gui-gen-portrait.thumb {
   color: #f3d27a;
   border: 1px solid #d4a63a;
   border-radius: 3px;
-  font-family: "Noto Serif SC", serif;
-  font-size: 13px;
+  font-size: 14px;
 }
 @keyframes npc-mark-bob {
   50% {
@@ -3652,4 +3650,15 @@ button.gui-fol-figure.portrait:hover {
   .gui-fol-roster {
     max-height: 180px;
   }
+}
+
+/* UI glyphs (game-icons.net): an icon in the container's text colour. */
+.ui-glyph {
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
 }

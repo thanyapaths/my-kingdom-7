@@ -161,7 +161,6 @@
   "death.respawn": "Respawn",
   "death.respawnIn": "Respawn ({s})",
   "event.label": "Active events",
-  "event.seal": "倍",
   "event.mult": "{rate} ×{x}",
   "event.left": "{time} left",
   "event.until": "Until {time}",
