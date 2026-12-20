@@ -59,6 +59,16 @@ describe("rate multipliers reload without a restart (GAME_SPEC 3.9)", () => {
     expect(svc.activeEvents("changan_outskirts", 5).map((e) => e.id)).toEqual(["double_exp"]);
   });
 
+  it("an Insight Pill stacks with events but stays inside the EXP cap", async () => {
+    const { svc, eventsPath } = await setup();
+    expect(svc.multiplier("exp", "changan_outskirts", 5, new Date(), 10)).toBe(10);
+    await writeFile(eventsPath, JSON.stringify([{ ...event, multipliers: { exp: 3 } }]));
+    await until(() => svc.version > 0);
+    expect(svc.multiplier("exp", "changan_outskirts", 5, new Date(), 5)).toBe(15);
+    // ×3 event × ×10 pill = ×30, clamped to rates.json caps.exp (20).
+    expect(svc.multiplier("exp", "changan_outskirts", 5, new Date(), 10)).toBe(20);
+  });
+
   it("keeps the old values when the edited file is invalid", async () => {
     const { svc, eventsPath } = await setup();
     await writeFile(eventsPath, JSON.stringify([event]));

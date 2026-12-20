@@ -13,4 +13,5 @@ export const PHASE7_MALL_ERRORS = [
   "no_monthly",
   "monthly_expired",
   "monthly_claimed",
+  "boost_stronger_active",
 ] as const;

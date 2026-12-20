@@ -364,6 +364,48 @@ describe("effects", () => {
     });
     expect(await mall.isElixir(characterId, potion.id)).toBe(false);
   });
+
+  it("Insight Pills ×2 / ×5 / ×10: the same kind extends, a stronger one replaces, a weaker one is refused", async () => {
+    await jade(0, 10_000);
+    for (const id of ["exp_boost_x2", "exp_boost_x5", "exp_boost_x10"])
+      expect((await mall.buy(characterId, buyMsg(id, { quantity: 1, pay: "bound_jade" }), T0)).ok).toBe(true);
+    await mall.buy(characterId, buyMsg("exp_boost_x2", { quantity: 1, pay: "bound_jade" }), T0);
+    const pill = async (id: string) =>
+      (await prisma.itemInstance.findFirstOrThrow({ where: { ownerId: characterId, itemDefId: id } })).id;
+    const count = (id: string) =>
+      prisma.itemInstance
+        .aggregate({ where: { ownerId: characterId, itemDefId: id }, _sum: { qty: true } })
+        .then((a) => a._sum.qty ?? 0);
+    const M = 60_000;
+
+    expect(await mall.useExpElixir(characterId, await pill("exp_boost_x2"), T0)).toEqual({
+      ok: true,
+      value: { until: T0 + 60 * M, multiplier: 2 },
+    });
+    // Same kind: +60 min on top of the running one.
+    expect(await mall.useExpElixir(characterId, await pill("exp_boost_x2"), T0 + 10 * M)).toEqual({
+      ok: true,
+      value: { until: T0 + 120 * M, multiplier: 2 },
+    });
+    // Stronger: replaces, its own 15 minutes from now (not stretched over the ×2's time).
+    expect(await mall.useExpElixir(characterId, await pill("exp_boost_x10"), T0 + 20 * M)).toEqual({
+      ok: true,
+      value: { until: T0 + 35 * M, multiplier: 10 },
+    });
+    // Weaker while ×10 runs: refused and the pill stays in the bag.
+    expect(await mall.useExpElixir(characterId, await pill("exp_boost_x5"), T0 + 21 * M)).toEqual({
+      ok: false,
+      reason: "boost_stronger_active",
+    });
+    expect(await count("exp_boost_x5")).toBe(1);
+    expect(await mall.expBoost(characterId)).toEqual({ until: T0 + 35 * M, multiplier: 10 });
+    // Once the ×10 has run out the ×5 works: 30 minutes from now.
+    expect(await mall.useExpElixir(characterId, await pill("exp_boost_x5"), T0 + 40 * M)).toEqual({
+      ok: true,
+      value: { until: T0 + 70 * M, multiplier: 5 },
+    });
+    expect(await count("exp_boost_x5")).toBe(0);
+  });
 });
 
 describe("monthly package (เบี้ยหวัดขุนนาง)", () => {

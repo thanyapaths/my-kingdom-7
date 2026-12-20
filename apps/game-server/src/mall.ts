@@ -369,18 +369,26 @@ export class MallStore {
     });
   }
 
-  /** The EXP elixir: one from the bag, and the boost runs (or extends) by the server clock. */
+  /**
+   * An EXP elixir / Insight Pill: one from the bag, and the boost runs by the server clock. One boost at a time: the
+   * same multiplier adds its minutes to the running one, a stronger one replaces it (its own minutes from now), and a
+   * weaker one is refused while a stronger one runs, so a cheap pill can never stretch a ×10.
+   */
   useExpElixir(characterId: string, itemInstanceId: string, now: number): Promise<StoreResult<ExpBoost>> {
     return this.store.tx(characterId, async (tx) => {
-      const used = await this.store.consumeIn(tx, characterId, itemInstanceId, 1, "use_item", (def) =>
-        def.use?.expBoost ? null : "not_usable",
-      );
+      const perks = await tx.characterPerks.findUnique({ where: { characterId } });
+      const running = perks?.expBoostUntil && perks.expBoostUntil.getTime() > now ? perks : null;
+      // A weaker pill is refused before it is taken from the bag.
+      const used = await this.store.consumeIn(tx, characterId, itemInstanceId, 1, "use_item", (def) => {
+        const b = def.use?.expBoost;
+        if (!b) return "not_usable";
+        return running && running.expBoostMultiplier > b.multiplier ? "boost_stronger_active" : null;
+      });
       if (!used.ok) return used;
       const boost = used.value.use!.expBoost!;
-      const perks = await tx.characterPerks.findUnique({ where: { characterId } });
-      const running = perks?.expBoostUntil && perks.expBoostUntil.getTime() > now;
-      const until = (running ? perks.expBoostUntil!.getTime() : now) + boost.minutes * 60_000;
-      const multiplier = Math.max(boost.multiplier, running ? perks.expBoostMultiplier : 1);
+      const extend = running && running.expBoostMultiplier === boost.multiplier;
+      const until = (extend ? running.expBoostUntil!.getTime() : now) + boost.minutes * 60_000;
+      const multiplier = boost.multiplier;
       await tx.characterPerks.upsert({
         where: { characterId },
         create: { characterId, expBoostUntil: new Date(until), expBoostMultiplier: multiplier },

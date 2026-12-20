@@ -376,4 +376,45 @@ describe("mountGameUi (jsdom)", () => {
     expect(root.children).toHaveLength(0);
     setLocale("th");
   });
+  it("shows a running EXP boost on the HUD with a toast only when it is used", () => {
+    setLocale("en");
+    const root = document.createElement("div");
+    document.body.append(root);
+    const { room, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room);
+    const badge = root.querySelector(".gui-boost") as HTMLElement;
+    expect(badge.hidden).toBe(true);
+    const toasts = () => root.querySelectorAll(".gui-toast").length;
+    const before = toasts();
+
+    // Resumed on login: badge, no toast.
+    emit("expBoost", { until: Date.now() + 14 * 60_000 + 1, multiplier: 10, resumed: true });
+    expect(badge.hidden).toBe(false);
+    expect(badge.textContent).toContain("Kill EXP ×10");
+    expect(badge.querySelector(".gui-boost-left")?.textContent).toBe("15m left");
+    expect(toasts()).toBe(before);
+
+    // Used from the bag: badge updates and a toast appears.
+    emit("expBoost", { until: Date.now() + 60 * 60_000, multiplier: 2 });
+    expect(badge.textContent).toContain("Kill EXP ×2");
+    expect(toasts()).toBe(before + 1);
+
+    // An expired boost hides the badge.
+    emit("expBoost", { until: Date.now() - 1, multiplier: 2, resumed: true });
+    expect(badge.hidden).toBe(true);
+    ui.dispose();
+    setLocale("th");
+  });
+
+  it("describes Insight Pills in the item tooltip data", () => {
+    for (const [id, x, m] of [
+      ["exp_boost_x2", 2, 60],
+      ["exp_boost_x5", 5, 30],
+      ["exp_boost_x10", 10, 15],
+    ] as const)
+      expect(lookup(id)?.use?.expBoost).toEqual({ multiplier: x, minutes: m });
+    setLocale("en");
+    expect(t("tip.expBoost", { x: 10, m: 15 })).toContain("×10 for 15 min");
+    setLocale("th");
+  });
 });
