@@ -100,7 +100,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เหมิง_เถียน",
       "en": "https://en.wikipedia.org/wiki/Meng_Tian"
-    }
+    },
+    "art": "portraits/art/meng_tian.webp"
   },
   {
     "id": "li_si",
@@ -123,7 +124,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/หลี่_ซือ",
       "en": "https://en.wikipedia.org/wiki/Li_Si"
-    }
+    },
+    "art": "portraits/art/li_si.webp"
   },
   {
     "id": "zhang_han",
@@ -145,7 +147,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Zhang_Han_(Qin_dynasty)"
-    }
+    },
+    "art": "portraits/art/zhang_han.webp"
   },
   {
     "id": "xiang_yu",
@@ -234,7 +237,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/จาง_เหลียง",
       "en": "https://en.wikipedia.org/wiki/Zhang_Liang_(Western_Han)"
-    }
+    },
+    "art": "portraits/art/zhang_liang.webp"
   },
   {
     "id": "liu_bang",
@@ -266,7 +270,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/จักรพรรดิฮั่นเกาจู่",
       "en": "https://en.wikipedia.org/wiki/Emperor_Gaozu_of_Han"
-    }
+    },
+    "art": "portraits/art/liu_bang.webp"
   },
   {
     "id": "xiao_he",
@@ -298,7 +303,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เซียว_เหอ",
       "en": "https://en.wikipedia.org/wiki/Xiao_He"
-    }
+    },
+    "art": "portraits/art/xiao_he.webp"
   },
   {
     "id": "huo_qubing",
@@ -330,7 +336,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ฮั่ว_ชฺวี่ปิ้ง",
       "en": "https://en.wikipedia.org/wiki/Huo_Qubing"
-    }
+    },
+    "art": "portraits/art/huo_qubing.webp"
   },
   {
     "id": "fan_kuai",
@@ -361,7 +368,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Fan_Kuai"
-    }
+    },
+    "art": "portraits/art/fan_kuai.webp"
   },
   {
     "id": "zhou_bo",
@@ -384,7 +392,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/โจว_ปั๋ว",
       "en": "https://en.wikipedia.org/wiki/Zhou_Bo"
-    }
+    },
+    "art": "portraits/art/zhou_bo.webp"
   },
   {
     "id": "wang_zhaojun",
@@ -563,7 +572,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/โจโฉ",
       "en": "https://en.wikipedia.org/wiki/Cao_Cao"
-    }
+    },
+    "art": "portraits/art/cao_cao.webp"
   },
   {
     "id": "sun_quan",
@@ -661,7 +671,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เล่าปี่",
       "en": "https://en.wikipedia.org/wiki/Liu_Bei"
-    }
+    },
+    "art": "portraits/art/liu_bei.webp"
   },
   {
     "id": "zhang_fei",
@@ -708,7 +719,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ซิหลง",
       "en": "https://en.wikipedia.org/wiki/Xu_Huang"
-    }
+    },
+    "art": "portraits/art/xu_huang.webp"
   },
   {
     "id": "gan_ning",
@@ -731,7 +743,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/กำเหลง",
       "en": "https://en.wikipedia.org/wiki/Gan_Ning"
-    }
+    },
+    "art": "portraits/art/gan_ning.webp"
   },
   {
     "id": "wei_yan",
@@ -754,7 +767,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/อุยเอี๋ยน",
       "en": "https://en.wikipedia.org/wiki/Wei_Yan"
-    }
+    },
+    "art": "portraits/art/wei_yan.webp"
   },
   {
     "id": "diao_chan",
@@ -825,7 +839,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/หลี่จิ้ง_(ขุนศึก)",
       "en": "https://en.wikipedia.org/wiki/Li_Jing_(Tang_dynasty)"
-    }
+    },
+    "art": "portraits/art/li_jing.webp"
   },
   {
     "id": "qin_qiong",
@@ -847,7 +862,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Qin_Shubao"
-    }
+    },
+    "art": "portraits/art/qin_qiong.webp"
   },
   {
     "id": "wu_zetian",
@@ -893,7 +909,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Cheng_Yaojin"
-    }
+    },
+    "art": "portraits/art/cheng_zhijie.webp"
   },
   {
     "id": "yang_guifei",
@@ -987,7 +1004,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/หยาง_เย่",
       "en": "https://en.wikipedia.org/wiki/Yang_Ye"
-    }
+    },
+    "art": "portraits/art/yang_ye.webp"
   },
   {
     "id": "yang_yanzhao",
@@ -1009,7 +1027,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Yang_Yanzhao"
-    }
+    },
+    "art": "portraits/art/yang_yanzhao.webp"
   },
   {
     "id": "di_qing",
