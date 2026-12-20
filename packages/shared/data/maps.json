@@ -79,6 +79,84 @@
     "scene": "assets/zones/songpan_highlands.glb"
   },
   {
+    "id": "luoyang_city",
+    "name": { "th": "เมืองลั่วหยาง", "en": "Luoyang" },
+    "regionId": "yuzhou",
+    "kind": "zone",
+    "navgrid": "zones/luoyang_city.navgrid.json",
+    "meta": "zones/luoyang_city.meta.json",
+    "scene": "assets/zones/luoyang_city.glb"
+  },
+  {
+    "id": "mangshan_tombs",
+    "name": { "th": "สุสานเขาหมางซาน", "en": "Mangshan Tombs" },
+    "regionId": "yuzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 10, "max": 22 },
+    "navgrid": "zones/mangshan_tombs.navgrid.json",
+    "meta": "zones/mangshan_tombs.meta.json",
+    "scene": "assets/zones/mangshan_tombs.glb"
+  },
+  {
+    "id": "yique_gorge",
+    "name": { "th": "หุบผาอีเชวี่ย (หลงเหมิน)", "en": "Yique Gorge (Longmen)" },
+    "regionId": "yuzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 22, "max": 36 },
+    "navgrid": "zones/yique_gorge.navgrid.json",
+    "meta": "zones/yique_gorge.meta.json",
+    "scene": "assets/zones/yique_gorge.glb"
+  },
+  {
+    "id": "hulao_pass",
+    "name": { "th": "ด่านหู่เหลา", "en": "Hulao Pass" },
+    "regionId": "yuzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 36, "max": 50 },
+    "navgrid": "zones/hulao_pass.navgrid.json",
+    "meta": "zones/hulao_pass.meta.json",
+    "scene": "assets/zones/hulao_pass.glb"
+  },
+  {
+    "id": "chengdu_city",
+    "name": { "th": "เมืองเฉิงตู", "en": "Chengdu" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "navgrid": "zones/chengdu_city.navgrid.json",
+    "meta": "zones/chengdu_city.meta.json",
+    "scene": "assets/zones/chengdu_city.glb"
+  },
+  {
+    "id": "dujiang_weir",
+    "name": { "th": "เขื่อนตูเจียงเยี่ยน", "en": "Dujiang Weir" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 10, "max": 22 },
+    "navgrid": "zones/dujiang_weir.navgrid.json",
+    "meta": "zones/dujiang_weir.meta.json",
+    "scene": "assets/zones/dujiang_weir.glb"
+  },
+  {
+    "id": "qingcheng_mountain",
+    "name": { "th": "ภูเขาชิงเฉิง", "en": "Mount Qingcheng" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 22, "max": 36 },
+    "navgrid": "zones/qingcheng_mountain.navgrid.json",
+    "meta": "zones/qingcheng_mountain.meta.json",
+    "scene": "assets/zones/qingcheng_mountain.glb"
+  },
+  {
+    "id": "emei_foothills",
+    "name": { "th": "เชิงเขาง้อไบ๊", "en": "Emei Foothills" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 36, "max": 50 },
+    "navgrid": "zones/emei_foothills.navgrid.json",
+    "meta": "zones/emei_foothills.meta.json",
+    "scene": "assets/zones/emei_foothills.glb"
+  },
+  {
     "id": "graduation_camp",
     "name": { "th": "ค่ายโจรป่า (ศึกจบการฝึก)", "en": "Bandit Camp (Graduation Battle)" },
     "regionId": "yongzhou",

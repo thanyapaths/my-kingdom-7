@@ -333,6 +333,7 @@ def changan_outskirts():
 
     dz.put(P.grass_tufts((-63, -63, 63, 63), 700, dz.rng, avoid=busy, m=dz.m), 0, 0)
     warp_gate(dz, 58, 10, math.pi / 2)  # posts north and south of the gate, facing west into the zone
+    warp_gate(dz, 0, -59, 0.0, "flag_red")  # north, to Luoyang
     dz.build(c["props"])
 
     marker("spawn_camp", c["markers"], 0, 46, mk7_marker="spawn")
@@ -344,6 +345,8 @@ def changan_outskirts():
         marker(f"npc_master_{school}", c["markers"], 33 + i * 3, 18, mk7_marker="npc", mk7_npc_id=f"master_{school}")
     # Warp gate east to the Qinling foothills (Lv 10–20).
     marker("portal_qinling", c["markers"], 58, 10, mk7_marker="portal", mk7_target_zone="qinling_foothills", mk7_radius=2.5)
+    # Warp gate north to the town of Luoyang (hub of the Luoyang and Chengdu routes).
+    marker("portal_luoyang", c["markers"], 0, -59, mk7_marker="portal", mk7_target_zone="luoyang_city", mk7_radius=2.5)
 
 
 def graduation_camp():
@@ -521,3 +524,7 @@ SCENES = {"test_plain": test_plain, "changan_outskirts": changan_outskirts, "gra
 from scenes_liangzhou import SCENES as _LIANGZHOU  # noqa: E402  (imports this module's helpers)
 
 SCENES.update(_LIANGZHOU)
+
+from scenes_towns import SCENES as _TOWNS  # noqa: E402
+
+SCENES.update(_TOWNS)

@@ -60,7 +60,7 @@ describe("warp gates", () => {
       const z = await loadZone(here);
       const next = z.meta.portals
         .map((p) => data.maps.find((m) => m.id === p.targetZoneId)!)
-        .find((m) => !chain.includes(m.id) && m.recommendedLevel!.min === here.recommendedLevel!.max);
+        .find((m) => !chain.includes(m.id) && m.recommendedLevel?.min === here.recommendedLevel!.max);
       if (!next) break;
       chain.push(next.id);
     }
@@ -74,6 +74,34 @@ describe("warp gates", () => {
       "songpan_highlands",
     ]);
     expect(data.maps.find((m) => m.id === chain.at(-1))!.recommendedLevel!.max).toBe(50);
+  });
+
+  it("Luoyang and Chengdu are towns joined to each other, each with its own Lv 10–50 route", async () => {
+    const gates = async (id: string) => (await zone(id)).meta.portals.map((p) => p.targetZoneId).sort();
+    expect(await gates("changan_outskirts")).toContain("luoyang_city");
+    expect(await gates("luoyang_city")).toEqual(["changan_outskirts", "chengdu_city", "mangshan_tombs"]);
+    expect(await gates("chengdu_city")).toEqual(["dujiang_weir", "luoyang_city"]);
+    const routes = {
+      luoyang_city: ["mangshan_tombs", "yique_gorge", "hulao_pass"],
+      chengdu_city: ["dujiang_weir", "qingcheng_mountain", "emei_foothills"],
+    };
+    for (const [town, route] of Object.entries(routes)) {
+      const t = await zone(town);
+      expect(data.spawns[town] ?? [], `${town} has no monsters`).toEqual([]);
+      expect(t.grid.has(t.meta.spawnPoints[0]!.x, t.meta.spawnPoints[0]!.z, "safe_zone")).toBe(true);
+      expect(t.meta.npcs.length, `${town} has a merchant and a smith`).toBe(2);
+      let prev = town;
+      let level = 10;
+      for (const id of route) {
+        const def = data.maps.find((m) => m.id === id)!;
+        expect(def.recommendedLevel!.min, id).toBe(level);
+        level = def.recommendedLevel!.max;
+        expect(await gates(id), id).toContain(prev);
+        expect(await gates(prev), prev).toContain(id);
+        prev = id;
+      }
+      expect(level).toBe(50);
+    }
   });
 
   it("arriving through any gate lands on walkable ground outside every gate's ring", async () => {

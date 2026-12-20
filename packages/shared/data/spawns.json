@@ -80,5 +80,53 @@
     { "id": "tubo_camp", "monsterId": "tubo_raider", "x": 34, "z": -24, "radius": 9, "count": 9 },
     { "id": "warlord_guards", "monsterId": "tubo_raider", "x": 0, "z": -42, "radius": 5, "count": 4 },
     { "id": "warlord", "monsterId": "tubo_warlord", "x": 0, "z": -43, "radius": 2, "count": 1 }
+  ],
+  "mangshan_tombs": [
+    { "id": "millet_fields", "monsterId": "millet_field_boar", "x": -34, "z": 28, "radius": 9, "count": 10 },
+    { "id": "hill_woods", "monsterId": "mangshan_wolf", "x": 34, "z": 28, "radius": 9, "count": 8 },
+    { "id": "tomb_rows", "monsterId": "tomb_thief", "x": -34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "rebel_camp", "monsterId": "red_eyebrow_rebel", "x": 34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "boss_guards", "monsterId": "red_eyebrow_rebel", "x": 0, "z": -32, "radius": 4, "count": 3 },
+    { "id": "boss", "monsterId": "red_eyebrow_chief", "x": 0, "z": -37, "radius": 2, "count": 1 }
+  ],
+  "yique_gorge": [
+    { "id": "reed_marsh", "monsterId": "yi_river_wolf", "x": -34, "z": 28, "radius": 9, "count": 8 },
+    { "id": "cliff_scree", "monsterId": "longmen_cliff_boar", "x": 34, "z": 28, "radius": 9, "count": 9 },
+    { "id": "grotto_ruins", "monsterId": "grotto_bandit", "x": -34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "mercenary_camp", "monsterId": "xiliang_mercenary", "x": 34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "boss_guards", "monsterId": "grotto_bandit", "x": 0, "z": -32, "radius": 4, "count": 3 },
+    { "id": "boss", "monsterId": "renegade_abbot", "x": 0, "z": -37, "radius": 2, "count": 1 }
+  ],
+  "hulao_pass": [
+    { "id": "pass_ruins", "monsterId": "hulao_bandit", "x": -34, "z": 28, "radius": 9, "count": 9 },
+    { "id": "ironclad_camp", "monsterId": "ironclad_soldier", "x": 34, "z": 28, "radius": 9, "count": 9 },
+    { "id": "black_scree", "monsterId": "hulao_black_boar", "x": -34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "silver_woods", "monsterId": "silver_wolf", "x": 34, "z": -30, "radius": 9, "count": 8 },
+    { "id": "boss_guards", "monsterId": "ironclad_soldier", "x": 0, "z": -32, "radius": 4, "count": 3 },
+    { "id": "boss", "monsterId": "hulao_gate_warden", "x": 0, "z": -37, "radius": 2, "count": 1 }
+  ],
+  "dujiang_weir": [
+    { "id": "paddies", "monsterId": "paddy_boar", "x": -34, "z": 28, "radius": 9, "count": 10 },
+    { "id": "weir_marsh", "monsterId": "weir_wolf", "x": 34, "z": 28, "radius": 9, "count": 8 },
+    { "id": "valley_woods", "monsterId": "min_valley_bandit", "x": -34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "rebel_camp", "monsterId": "man_tribe_rebel", "x": 34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "boss_guards", "monsterId": "man_tribe_rebel", "x": 0, "z": -32, "radius": 4, "count": 3 },
+    { "id": "boss", "monsterId": "man_tribe_chieftain", "x": 0, "z": -37, "radius": 2, "count": 1 }
+  ],
+  "qingcheng_mountain": [
+    { "id": "mountain_woods", "monsterId": "qingcheng_wolf", "x": -34, "z": 28, "radius": 9, "count": 8 },
+    { "id": "temple_ruins", "monsterId": "renegade_taoist", "x": 34, "z": 28, "radius": 9, "count": 9 },
+    { "id": "bandit_camp", "monsterId": "qingcheng_bandit", "x": -34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "jade_scree", "monsterId": "jade_tusk_boar", "x": 34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "boss_guards", "monsterId": "renegade_taoist", "x": 0, "z": -32, "radius": 4, "count": 3 },
+    { "id": "boss", "monsterId": "fallen_taoist_master", "x": 0, "z": -37, "radius": 2, "count": 1 }
+  ],
+  "emei_foothills": [
+    { "id": "mountain_scree", "monsterId": "emei_wolf", "x": -34, "z": 28, "radius": 9, "count": 8 },
+    { "id": "temple_graves", "monsterId": "temple_raider", "x": 34, "z": 28, "radius": 9, "count": 9 },
+    { "id": "swamp", "monsterId": "emei_swamp_boar", "x": -34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "rebel_camp", "monsterId": "nanzhong_rebel", "x": 34, "z": -30, "radius": 9, "count": 9 },
+    { "id": "boss_guards", "monsterId": "nanzhong_rebel", "x": 0, "z": -32, "radius": 4, "count": 3 },
+    { "id": "boss", "monsterId": "nanzhong_general", "x": 0, "z": -37, "radius": 2, "count": 1 }
   ]
 }

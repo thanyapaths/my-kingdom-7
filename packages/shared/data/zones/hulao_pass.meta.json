@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "zoneId": "hulao_pass",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_waystation",
+      "x": 0,
+      "z": 49,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [
+    {
+      "id": "portal_yique_gorge",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "yique_gorge",
+      "radius": 2.5
+    }
+  ],
+  "areas": [
+    {
+      "id": "boss",
+      "x": 0,
+      "z": -36,
+      "radius": 11
+    }
+  ]
+}
