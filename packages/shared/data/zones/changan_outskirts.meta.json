@@ -17,10 +17,10 @@
   ],
   "npcs": [
     {
-      "id": "npc_camp_blacksmith",
-      "x": -10,
-      "z": 44,
-      "npcId": "camp_blacksmith"
+      "id": "npc_drill_instructor",
+      "x": 3,
+      "z": 40,
+      "npcId": "drill_instructor"
     },
     {
       "id": "npc_camp_merchant",
@@ -29,16 +29,28 @@
       "npcId": "camp_merchant"
     },
     {
-      "id": "npc_drill_instructor",
-      "x": 3,
-      "z": 40,
-      "npcId": "drill_instructor"
+      "id": "npc_camp_blacksmith",
+      "x": -10,
+      "z": 44,
+      "npcId": "camp_blacksmith"
     },
     {
-      "id": "npc_master_assassin",
-      "x": 48,
+      "id": "npc_master_strategist",
+      "x": 33,
       "z": 18,
-      "npcId": "master_assassin"
+      "npcId": "master_strategist"
+    },
+    {
+      "id": "npc_master_mohist",
+      "x": 36,
+      "z": 18,
+      "npcId": "master_mohist"
+    },
+    {
+      "id": "npc_master_taoist",
+      "x": 39,
+      "z": 18,
+      "npcId": "master_taoist"
     },
     {
       "id": "npc_master_confucian",
@@ -53,22 +65,10 @@
       "npcId": "master_legalist"
     },
     {
-      "id": "npc_master_mohist",
-      "x": 36,
+      "id": "npc_master_assassin",
+      "x": 48,
       "z": 18,
-      "npcId": "master_mohist"
-    },
-    {
-      "id": "npc_master_strategist",
-      "x": 33,
-      "z": 18,
-      "npcId": "master_strategist"
-    },
-    {
-      "id": "npc_master_taoist",
-      "x": 39,
-      "z": 18,
-      "npcId": "master_taoist"
+      "npcId": "master_assassin"
     }
   ],
   "portals": [
@@ -77,6 +77,13 @@
       "x": 58,
       "z": 10,
       "targetZoneId": "qinling_foothills",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_luoyang",
+      "x": 0,
+      "z": -59,
+      "targetZoneId": "luoyang_city",
       "radius": 2.5
     }
   ],

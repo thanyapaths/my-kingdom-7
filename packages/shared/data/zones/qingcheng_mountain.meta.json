@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "zoneId": "qingcheng_mountain",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_waystation",
+      "x": 0,
+      "z": 49,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [
+    {
+      "id": "portal_dujiang_weir",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "dujiang_weir",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_emei_foothills",
+      "x": 0,
+      "z": -56,
+      "targetZoneId": "emei_foothills",
+      "radius": 2.5
+    }
+  ],
+  "areas": [
+    {
+      "id": "boss",
+      "x": 0,
+      "z": -36,
+      "radius": 11
+    }
+  ]
+}

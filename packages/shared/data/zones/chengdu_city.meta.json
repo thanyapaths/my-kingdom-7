@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "zoneId": "chengdu_city",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_square",
+      "x": 0,
+      "z": 6,
+      "facing": 0
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_chengdu_merchant",
+      "x": -5,
+      "z": 4,
+      "npcId": "chengdu_merchant"
+    },
+    {
+      "id": "npc_chengdu_smith",
+      "x": 9,
+      "z": 7.5,
+      "npcId": "chengdu_smith"
+    }
+  ],
+  "portals": [
+    {
+      "id": "portal_luoyang_city",
+      "x": 56,
+      "z": 0,
+      "targetZoneId": "luoyang_city",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_dujiang_weir",
+      "x": 0,
+      "z": -56,
+      "targetZoneId": "dujiang_weir",
+      "radius": 2.5
+    }
+  ],
+  "areas": []
+}

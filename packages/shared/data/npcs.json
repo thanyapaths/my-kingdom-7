@@ -60,5 +60,33 @@
     "role": "blacksmith",
     "shopId": "blacksmith",
     "model": "smith"
+  },
+  {
+    "id": "luoyang_merchant",
+    "name": { "th": "พ่อค้าตลาดลั่วหยาง", "en": "Luoyang Market Trader" },
+    "role": "shop",
+    "shopId": "town_merchant",
+    "model": "merchant"
+  },
+  {
+    "id": "luoyang_smith",
+    "name": { "th": "ช่างเหล็กลั่วหยาง", "en": "Luoyang Smith" },
+    "role": "blacksmith",
+    "shopId": "blacksmith",
+    "model": "smith"
+  },
+  {
+    "id": "chengdu_merchant",
+    "name": { "th": "พ่อค้าตลาดเฉิงตู", "en": "Chengdu Market Trader" },
+    "role": "shop",
+    "shopId": "town_merchant",
+    "model": "merchant"
+  },
+  {
+    "id": "chengdu_smith",
+    "name": { "th": "ช่างเหล็กเฉิงตู", "en": "Chengdu Smith" },
+    "role": "blacksmith",
+    "shopId": "blacksmith",
+    "model": "smith"
   }
 ]
