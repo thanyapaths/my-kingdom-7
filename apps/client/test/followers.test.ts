@@ -277,7 +277,7 @@ describe("follower windows (jsdom)", () => {
     summon.querySelector<HTMLButtonElement>('[data-key="codex:diao_chan"]')!.click();
     expect(profile.textContent).toContain("Literary character");
     expect(profile.querySelector<HTMLImageElement>(".gui-gen-figure.game img")!.getAttribute("src")).toBe(
-      "assets/portraits/game/diao_chan.svg",
+      `assets/${f.loreById.get("diao_chan")!.art ?? "portraits/game/diao_chan.svg"}`,
     );
     expect(profile.textContent).not.toMatch(/\p{Script=Han}/u);
     ui.dispose();
