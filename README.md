@@ -150,12 +150,13 @@ locales/            ข้อความในเกม th.json / en.json
 
 - **ตัวละคร** (`blender/mk7_characters.py`) 4 ชุดบน rig เดียวกัน: `humanoid.glb` จอมยุทธ์ (ผู้เล่น — เสื้อคลุมยาวเข่า สายคาด ปลอกแขน มวยผมผูกริบบิ้น), `soldier.glb` ทหารเกราะเกล็ด หมวกพู่แดง (ครูฝึก ขุนพล ทหารรับจ้าง หัวหน้าโจร), `scholar.glb` เสื้อคลุมยาวแขนกว้าง หมวกบัณฑิต หนวดเครา (อาจารย์สำนัก พ่อค้า), `bandit.glb` ผ้าโพกหัว ผ้าปิดหน้า แขนพันผ้า (โจร) — ชุดหลักใช้วัสดุชื่อ `cloth` ซึ่ง client ย้อมสีตาม NPC/สาย/ขุนพล; กระโปรงเสื้อคลุมถ่วงน้ำหนักไปที่ต้นขาเพื่อแกว่งตามขาเวลาเดิน
 - **มอนและอาวุธ** (`blender/make_models.py`): หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง), หมาป่า (หูตั้ง หางพวง), หุ่นฟาง, กระบี่ ทวนพู่แดง หน้าไม้ พัด
-- **ฉาก** (`blender/mk7_props.py`, `scenes.py`): บ้านโครงไม้เสาแดงบนฐานหิน หลังคาโค้งปลายงอน, เต็นท์ เต็นท์บัญชาการ, รั้วไม้แหลม หอสังเกตการณ์ ซุ้มประตูค่าย, เสาสำนัก, ชั้นวางอาวุธ, กระท่อมโจร, ต้นสนแบบภาพวาดจีน ต้นไม้ใบกว้าง หินรูปทรงแปลก กอหญ้า — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
+- **ฉาก** (`blender/scenes.py`, `blender/mk7_kaykit.py`): ใช้ชิ้นส่วนจาก [KayKit Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) ของ Kay Lousberg (CC0, ดู `apps/client/public/assets/CREDITS.md`) — บ้าน หอคอยประตูค่าย ค่ายบัญชาการ (barracks) เต็นท์ รั้วไม้ กำแพงหิน ธงสำนัก เป้าซ้อมยิง ชั้นวางอาวุธ บ่อน้ำ ถัง ลัง กระสอบ ต้นไม้ หิน พืชน้ำ และแนวป่า/ภูเขานอกขอบแผนที่ ปรับขนาดเป็นเมตร (ตัวละครสูง ~2 m บ้าน ~6 × 4.5 m) ใช้ texture atlas เดียวกันทั้งโซน; กอหญ้ายังเป็นแบบ procedural (`mk7_props.py`) — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
 - ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
 
-สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`):
+สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`) — ฉากต้องมีแพ็ก KayKit อยู่ใน `$MK7_KAYKIT_DIR` (ค่าเริ่มต้น `/tmp/kk`; ไม่ commit แพ็กเข้า repo มีแค่ไฟล์โซนที่สร้างแล้ว):
 
 ```bash
+git clone --depth 1 https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 /tmp/kk/KayKit-Medieval-Hexagon-Pack-1.0
 python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
 for z in test_plain changan_outskirts graduation_camp; do
   python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb
