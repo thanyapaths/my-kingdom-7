@@ -56,7 +56,12 @@ import { courtToasts, CourtUiState, CourtWindow } from "./court.ts"; // phase 6:
 // ── phase 7: Item Mall, top-up, wallet ──
 import { mallToasts, MallUiState, MallWindow, TopupWindow, WalletChip, type TopupApi } from "./mall.ts";
 // ── end phase 7 ──
+import { BuffBar } from "./buffs.ts";
+import { MenuDock, canUpgradeSkill, questNeedsAttention, statPointsToSpend, stipendToClaim } from "./dock.ts";
+import { Hints, type HintEvent } from "./hints.ts";
 import { Hotbar } from "./hotbar.ts";
+import { questGoal, type QuestGoal } from "./questNav.ts";
+import { TargetFrame, type TargetInfo } from "./target.ts";
 import { Hud } from "./hud.ts";
 import { InventoryWindow } from "./inventory.ts";
 import {
@@ -106,8 +111,16 @@ export interface GameUiOptions {
   zoneId?: string;
   /** Phase 7: top-up REST calls for the playing character (no top-up window content without it). */
   payments?: TopupApi;
-  /** Top-left HUD slot: when given, the player box (level, HP/MP/EXP) and the menu row below it sit here. */
+  /** Top-left HUD slot: when given, the player box (level, HP/MP/EXP, money) and own buffs sit here. */
   topBar?: HTMLElement;
+  /** Character name shown in the player box. */
+  playerName?: string;
+  /** Gear button in the dock (the scene owns the Esc menu and settings). */
+  openSystemMenu?: () => void;
+  /** Walk to a quest's next NPC or hunting ground; false when it is not in this zone. */
+  goTo?: (goal: QuestGoal) => boolean;
+  /** × on the target frame. */
+  clearTarget?: () => void;
 }
 
 export interface GameUi {
@@ -123,6 +136,10 @@ export interface GameUi {
   toast(spec: ToastSpec): void;
   /** A skill cast sent by the world layer outside the hotbar (auto play): used to sync the server clock. */
   noteCast(skillId: string): void;
+  /** Selected entity for the target frame (called every frame; cheap when nothing changed). */
+  setTarget(target: TargetInfo | null): void;
+  /** Something the player did in the world (finishes new-player tips). */
+  notify(ev: HintEvent): void;
 }
 
 /**
@@ -161,7 +178,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   let stanceSentAt = 0;
   const cast = (skillId: string) => {
     const sent = options.castSkill ? options.castSkill(skillId) : (room.send("useSkill", { skillId }), true);
-    if (sent) recentCasts.set(skillId, Date.now());
+    if (sent) {
+      recentCasts.set(skillId, Date.now());
+      hints.notify("cast");
+    }
   };
   const hotbar = new Hotbar(store, {
     cast,
@@ -211,7 +231,13 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const botIndicator = new BotIndicator(store, () => room.send("botStop", {}));
   const meridians = new MeridiansWindow(store, (meridianId) => room.send("openMeridian", { meridianId }));
   const questLog = new QuestLog(store);
-  const tracker = new QuestTracker(store, (id) => questLog.show(id));
+  // Assigned below, once the windows it opens exist.
+  let goQuest: (questId: string) => void = () => {};
+  const tracker = new QuestTracker(
+    store,
+    (id) => questLog.show(id),
+    (id) => goQuest(id),
+  );
   // phase 6: the rank line (military / civil) is chosen with the school.
   const schools = new SchoolChooser(store, (schoolId, line) => room.send("joinSchool", { schoolId, line }));
   // phase 5: equipment — the blacksmith's forge.
@@ -290,6 +316,9 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     const i = stack.indexOf(w);
     if (i !== -1) stack.splice(i, 1);
     if (open) stack.push(w);
+    if (open && w === inventory) hints.notify("open:inventory");
+    else if (open && w === character) hints.notify("open:character");
+    else if (open && w === skills) hints.notify("open:skills");
   };
   for (const w of windows) w.onToggle = track;
   const toggleInventory = () => {
@@ -297,34 +326,111 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     track(inventory, inventory.isOpen);
   };
 
-  const hud = new Hud(toggleInventory);
+  const hud = new Hud(toggleInventory, options.playerName ?? "");
   const death = new DeathOverlay(() => room.send("respawn", {}));
-  const menuButton = (key: string, hint: string, w: GameWindow) =>
-    h("button", { type: "button", class: "small", title: t(hint), onclick: () => w.toggle() }, t(key));
-  const menu = h(
-    "nav",
-    { class: "gui-menu", "aria-label": t("menu.label") },
-    menuButton("menu.skills", "menu.skillsHint", skills),
-    menuButton("menu.character", "menu.characterHint", character),
-    menuButton("menu.meridians", "menu.meridiansHint", meridians),
-    menuButton("menu.quests", "menu.questsHint", questLog),
-    menuButton("menu.bot", "menu.botHint", bot),
-    menuButton("menu.followers", "menu.followersHint", barracks), // phase 5
-    menuButton("menu.summon", "menu.summonHint", summon), // phase 5
-    h(
-      "button",
-      { type: "button", class: "small", title: t("menu.courtHint"), onclick: () => courtWin.show(null) },
-      t("menu.court"),
-    ), // phase 6
-    menuButton("menu.mall", "menu.mallHint", mall), // phase 7
-    wallet.el, // phase 7
+  const buffs = new BuffBar();
+  const target = new TargetFrame(() => options.clearTarget?.());
+  const hints = new Hints(store);
+  // Menu dock (bottom right): seal buttons with a red dot when something waits inside.
+  const dock = new MenuDock(
+    [
+      { id: "bag", seal: "囊", label: "dock.bag", hint: "inv.toggleHint", action: toggleInventory },
+      {
+        id: "character",
+        seal: "人",
+        label: "dock.character",
+        hint: "menu.characterHint",
+        action: () => character.toggle(),
+        badge: () => statPointsToSpend(store),
+      },
+      {
+        id: "skills",
+        seal: "技",
+        label: "dock.skills",
+        hint: "menu.skillsHint",
+        action: () => skills.toggle(),
+        badge: () => canUpgradeSkill(store),
+      },
+      {
+        id: "meridians",
+        seal: "脉",
+        label: "dock.meridians",
+        hint: "menu.meridiansHint",
+        action: () => meridians.toggle(),
+      },
+      {
+        id: "quests",
+        seal: "卷",
+        label: "dock.quests",
+        hint: "menu.questsHint",
+        action: () => questLog.toggle(),
+        badge: () => questNeedsAttention(store),
+      },
+      { id: "bot", seal: "卫", label: "dock.bot", hint: "menu.botHint", action: () => bot.toggle() },
+      // phase 5
+      {
+        id: "followers",
+        seal: "将",
+        label: "dock.followers",
+        hint: "menu.followersHint",
+        action: () => barracks.toggle(),
+      },
+      {
+        id: "summon",
+        seal: "召",
+        label: "dock.summon",
+        hint: "menu.summonHint",
+        action: () => summon.toggle(),
+      },
+      // phase 6
+      {
+        id: "court",
+        seal: "朝",
+        label: "dock.court",
+        hint: "menu.courtHint",
+        action: () => courtWin.show(null),
+      },
+      // phase 7
+      {
+        id: "mall",
+        seal: "玉",
+        label: "dock.mall",
+        hint: "menu.mallHint",
+        action: () => mall.toggle(),
+        badge: () => stipendToClaim(mallState),
+      },
+      {
+        id: "system",
+        seal: "设",
+        label: "dock.system",
+        hint: "dock.systemHint",
+        action: () => options.openSystemMenu?.(),
+      },
+    ],
+    store,
+    mallState,
   );
-  const top = options.topBar ? h("div", { class: "gui-top" }, hud.frame) : null;
+  // Money lives in one place: the player box (silver and qi on top, jade below the bars).
+  hud.frame.append(h("div", { class: "gui-frame-money" }, wallet.el));
+  goQuest = (questId: string) => {
+    hints.notify("goTo");
+    const goal = questGoal(questId, store.quests, store.progress?.school ?? null);
+    if (!goal) return questLog.show(questId);
+    if (goal.kind === "window") {
+      if (goal.window === "inventory") {
+        if (!inventory.isOpen) toggleInventory();
+      } else if (goal.window === "court") courtWin.show(null);
+      else {
+        const w = goal.window === "skills" ? skills : bot;
+        if (!w.isOpen) w.open();
+      }
+      return;
+    }
+    if (!options.goTo?.(goal)) toasts.push({ kind: "info", key: "quest.goNotHere", vars: {} });
+  };
+  const top = options.topBar ? h("div", { class: "gui-top" }, hud.frame, buffs.el) : null;
   if (top) {
-    // Top-left box: the bag button joins the menu row, and the whole menu sits inside the player box.
-    menu.classList.add("gui-menu-top");
-    menu.prepend(hud.bagButton);
-    hud.frame.append(menu);
+    hud.bagButton.remove(); // the dock has the bag
     options.topBar!.append(top);
   }
   const instanceBar = options.instance
@@ -347,12 +453,15 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     "div",
     { class: "gui" },
     hud.events,
+    target.el,
     instanceBar,
     botIndicator.el,
     tracker.el,
     top ? null : hud.frame,
+    top ? null : buffs.el,
+    hints.el,
     hotbar.el,
-    top ? null : menu,
+    dock.el,
     toasts.el,
     inventory.el,
     ...windows.map((w) => w.el),
@@ -370,6 +479,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       inventory.setLevel(m.level);
       inventory.setRiding(m.mount ?? null);
       death.set(m.dead, m.respawnAt);
+      if (m.dead) buffs.clear();
       store.set("me", m);
     }),
     room.onMessage("inventory", (m: InventoryMsg) => {
@@ -429,7 +539,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       if (prev) for (const spec of questToasts(prev, m, loc())) toasts.push(spec);
       store.set("quests", m);
     }),
-    room.onMessage("npc", (m: NpcMsg) => npc.show(m)),
+    room.onMessage("npc", (m: NpcMsg) => {
+      hints.notify("talked");
+      npc.show(m);
+    }),
     room.onMessage("bot", (m: BotMsg) => {
       if (!m || typeof m.storedSeconds !== "number") return;
       // asOf is server time: a clock sample for the countdown only (a stale asOf must not skew cooldowns).
@@ -566,6 +679,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       if (!Array.isArray(list)) return;
       const selfId = store.me?.id;
       for (const ev of list) {
+        if (ev?.t === "buff" && ev.id === selfId)
+          buffs.add(ev.stat, ev.durationMs, (ev as { value?: number }).value);
         if (ev?.t === "enlightened")
           toasts.push({
             kind: "level",
@@ -685,6 +800,12 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     noteCast(skillId: string) {
       recentCasts.set(skillId, Date.now());
     },
+    setTarget(info: TargetInfo | null) {
+      target.set(info, store.level);
+    },
+    notify(ev: HintEvent) {
+      hints.notify(ev);
+    },
     dispose() {
       window.removeEventListener("keydown", onKey, true);
       clearInterval(ticker);
@@ -706,6 +827,9 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       courtWin.dispose(); // phase 6
       mall.dispose(); // phase 7
       wallet.dispose(); // phase 7
+      dock.dispose();
+      hints.dispose();
+      buffs.dispose();
       gui.remove();
       top?.remove();
     },

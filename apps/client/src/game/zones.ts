@@ -24,6 +24,8 @@ export interface ZoneClientData {
   spawn: { x: number; z: number };
   /** Warp gates (meta.portals): drawn as glowing rings; walking into one asks the server to move you. */
   portals: ZonePortal[];
+  /** NPC placements (meta.npcs): where to walk for a quest NPC that is not in view yet. */
+  npcs: { npcId: string; x: number; z: number }[];
 }
 
 /** Zone definition + decoded navgrid for client-side prediction (same grid the server uses, GAME_SPEC 2.5). */
@@ -37,6 +39,7 @@ export async function loadZoneData(zoneId: string): Promise<ZoneClientData> {
   const meta = (loadMeta ? await loadMeta() : null) as {
     spawnPoints?: { x: number; z: number }[];
     portals?: ZonePortal[];
+    npcs?: { npcId: string; x: number; z: number }[];
   } | null;
   const spawn = meta?.spawnPoints?.[0] ?? { x: 0, z: 0 };
   const portals = (meta?.portals ?? []).map(({ id, x, z, radius, targetZoneId }) => ({
@@ -46,5 +49,6 @@ export async function loadZoneData(zoneId: string): Promise<ZoneClientData> {
     radius,
     targetZoneId,
   }));
-  return { def, grid, spawn: { x: spawn.x, z: spawn.z }, portals };
+  const npcs = (meta?.npcs ?? []).map(({ npcId, x, z }) => ({ npcId, x, z }));
+  return { def, grid, spawn: { x: spawn.x, z: spawn.z }, portals, npcs };
 }

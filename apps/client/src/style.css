@@ -2605,6 +2605,505 @@ span.gui-cell.empty {
   font-weight: bold;
 }
 
+/* ── UX/UI phase A: target frame, buffs, seal dock, tips, NPC seals, settings ─────────────────────────────── */
+
+/* Settings → interface size. Only the panels zoom; world-anchored text (damage numbers, NPC seals) does not. */
+.hud > .hud-left,
+.hud > .hud-right,
+#ui > .gui-system,
+.game-ui > .gui {
+  zoom: var(--ui-scale, 1);
+}
+/* The controls line made way for the tips strip: the hotbar sits on the bottom edge. */
+.gui-hotbar {
+  bottom: 12px;
+}
+
+/* Player box: name beside the level seal; jade under the bars so all money reads in one place. */
+.gui-frame-head {
+  align-items: center;
+}
+.gui-frame-name {
+  overflow: hidden;
+  max-width: 11em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Noto Serif Thai", "Noto Serif SC", Georgia, serif;
+  font-size: 1rem;
+  color: #fff2d6;
+}
+.gui-frame-head .gui-silver {
+  margin-left: auto;
+}
+.gui-frame-money {
+  display: flex;
+  justify-content: flex-end;
+}
+.gui-frame-money .gui-wallet {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--gilt-light);
+  border: 1px solid rgba(212, 166, 58, 0.6);
+  border-radius: 2px;
+  font-size: 0.75rem;
+}
+.gui-frame-money .gui-wallet .gui-jade {
+  color: #9fe0b8;
+  font-weight: bold;
+}
+
+/* Target frame, top centre. */
+.gui-target {
+  --band: var(--gilt);
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  display: grid;
+  gap: 4px;
+  padding: 8px 30px 8px 10px;
+  background:
+    var(--cloud) 0 0 / 48px 24px,
+    linear-gradient(160deg, var(--lacquer), var(--lacquer-dark));
+  color: #f6e7c1;
+  border: 2px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px var(--lacquer-dark),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.gui-target[data-band="trivial"] {
+  --band: #9a9188;
+}
+.gui-target[data-band="easy"] {
+  --band: #5fb36a;
+}
+.gui-target[data-band="even"] {
+  --band: #e9c46a;
+}
+.gui-target[data-band="hard"] {
+  --band: #f08a2c;
+}
+.gui-target[data-band="deadly"] {
+  --band: #ff4a3a;
+}
+.gui-target[data-band="friend"] {
+  --band: #6cb6e0;
+}
+.gui-target-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.gui-target-level {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  background: var(--band);
+  color: #1a0605;
+  border: 2px solid #fff2d6;
+  border-radius: 2px;
+  font-weight: bold;
+  transform: rotate(-3deg);
+}
+.gui-target-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Noto Serif Thai", "Noto Serif SC", Georgia, serif;
+  font-size: 1rem;
+}
+.gui-target-tag {
+  margin-left: auto;
+  color: var(--band);
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.gui-target .gui-bar {
+  background: linear-gradient(#1a0605, #2e0d0a);
+  border: 1px solid var(--gilt);
+}
+.gui-target .gui-bar-fill {
+  background: linear-gradient(#e0574a, #a3201a 60%, #7c1611);
+  transition: width 0.15s linear;
+}
+.gui-target[data-kind="player"] .gui-bar-fill,
+.gui-target[data-kind="follower"] .gui-bar-fill {
+  background: linear-gradient(#5fb08a, var(--jade) 60%, #1f5a40);
+}
+.gui-target .gui-bar-value {
+  color: #fff7e8;
+}
+.gui-target-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  line-height: 1;
+  background: transparent;
+  color: var(--gilt-light);
+  border: 1px solid rgba(212, 166, 58, 0.6);
+  border-radius: 2px;
+}
+.gui-target-x:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Own buffs under the player box: seal tiles with a draining ring and seconds left. */
+.gui-buffs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gui-buffs:empty {
+  display: none;
+}
+.gui-buff {
+  --ring: #6fd08a;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle, #2a2018 58%, transparent 60%),
+    conic-gradient(var(--ring) var(--left, 360deg), rgba(0, 0, 0, 0.55) 0);
+  color: #fff2d6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+.gui-buff.down {
+  --ring: #ff5a45;
+}
+.gui-buff-glyph {
+  font-family: "Noto Serif SC", serif;
+  font-size: 15px;
+  line-height: 1;
+}
+.gui-buff-arrow {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 8px;
+  color: var(--ring);
+}
+.gui-buff-time {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 3px;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 2px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Menu dock, bottom right: two rows of seal buttons; a red dot marks something to do. */
+.gui-dock {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, 48px);
+  gap: 4px;
+  padding: 6px;
+  background:
+    var(--cloud) 0 0 / 48px 24px,
+    linear-gradient(160deg, var(--lacquer), var(--lacquer-dark));
+  border: 2px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px var(--lacquer-dark),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.gui-dock-btn {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 48px;
+  padding: 4px 0 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--gilt-light);
+}
+.gui-dock-btn:hover,
+.gui-dock-btn:focus-visible {
+  background: rgba(255, 220, 150, 0.12);
+  border-color: rgba(212, 166, 58, 0.6);
+}
+.gui-dock-seal {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(#b3261e, #7c1611);
+  color: #fff2d6;
+  border: 1px solid var(--gilt);
+  border-radius: 3px;
+  font-family: "Noto Serif SC", serif;
+  font-size: 17px;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.3);
+}
+.gui-dock-btn[data-dock="system"] .gui-dock-seal {
+  background: linear-gradient(#4a3a26, #2a2018);
+}
+.gui-dock-label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gui-dock-dot {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  background: #ff3b2f;
+  border: 2px solid #fff2d6;
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255, 59, 47, 0.8);
+}
+.gui-dock-btn.has-dot .gui-dock-seal {
+  animation: gui-dock-pulse 1.6s ease-in-out infinite;
+}
+@keyframes gui-dock-pulse {
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 230, 170, 0.3),
+      0 0 10px rgba(255, 210, 90, 0.9);
+  }
+}
+
+/* Tips strip above the hotbar. */
+.gui-hints {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(640px, calc(100vw - 720px));
+  min-width: 320px;
+  padding: 6px 8px 6px 6px;
+  background: rgba(239, 230, 210, 0.96);
+  color: var(--ink);
+  border: 2px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  animation: gui-hint-in 0.35s ease-out;
+}
+.gui-hints-seal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #b3261e;
+  color: #fff2d6;
+  border: 2px solid #fff2d6;
+  outline: 1px solid #b3261e;
+  border-radius: 2px;
+  font-weight: bold;
+  font-size: 0.8rem;
+  transform: rotate(-4deg);
+}
+.gui-hints-text {
+  flex: 1;
+}
+.gui-hints-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #b9a77f;
+  border-radius: 2px;
+}
+@keyframes gui-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+/* Quest tracker: a "Go" button beside each quest. */
+.gui-tracker-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.gui-tracker-row .gui-hint {
+  margin: 0;
+  opacity: 0.9;
+}
+.gui-tracker-new {
+  margin-top: 6px;
+}
+.gui-tracker-go {
+  flex: none;
+  padding: 1px 8px;
+  background: linear-gradient(#e0b12f, #a8740a);
+  color: #2a1606;
+  border: 1px solid #fff2d6;
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+.gui-tracker-go:hover {
+  background: linear-gradient(#f3d27a, #c08a14);
+}
+
+/* Seals over NPC heads: gold ! / ? for quests, small role seals for the rest. */
+.hud > .npc-markers {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.npc-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+.npc-mark.quest {
+  width: 30px;
+  height: 34px;
+  background: linear-gradient(#ffe27a, #e0a417);
+  color: #5b1410;
+  border: 2px solid #5b1410;
+  border-radius: 4px 4px 50% 50%;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: bold;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 0 0 2px #ffe9a8,
+    0 0 14px rgba(255, 200, 60, 0.9);
+  animation: npc-mark-bob 1.4s ease-in-out infinite;
+}
+.npc-mark.quest.available {
+  animation-name: npc-mark-bob;
+}
+.npc-mark.role {
+  width: 22px;
+  height: 22px;
+  background: rgba(36, 28, 22, 0.82);
+  color: #f3d27a;
+  border: 1px solid #d4a63a;
+  border-radius: 3px;
+  font-family: "Noto Serif SC", serif;
+  font-size: 13px;
+}
+@keyframes npc-mark-bob {
+  50% {
+    margin-top: -5px;
+  }
+}
+
+/* System menu and settings (Esc / the gear in the dock). */
+#ui > .gui-system {
+  z-index: 60;
+  pointer-events: none;
+}
+.gui-window.gui-system-menu {
+  top: 28vh;
+  left: calc(50% - 150px);
+  right: auto;
+  width: 300px;
+}
+.gui-system-list {
+  display: grid;
+  gap: 8px;
+  padding: 6px 4px;
+}
+.gui-system-list button {
+  padding: 8px;
+  font-size: 0.95rem;
+}
+.gui-window.gui-settings {
+  top: 20px;
+  left: calc(50% - 260px);
+  right: auto;
+  width: 520px;
+  max-height: calc(100vh - 40px);
+}
+.gui-window.gui-settings .gui-win-body,
+.gui-window.gui-system-menu .gui-win-body {
+  overflow: auto;
+}
+.gui-settings h3 {
+  margin: 10px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #cdbb92;
+}
+.gui-settings h3:first-child {
+  margin-top: 0;
+}
+.gui-set-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+.gui-set-row small {
+  flex-basis: 100%;
+  padding-left: 26px;
+  opacity: 0.7;
+}
+.gui-set-row select {
+  margin-left: auto;
+}
+.gui-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+.gui-keys dt {
+  font-weight: bold;
+  color: var(--cinnabar);
+  white-space: nowrap;
+}
+.gui-keys dd {
+  margin: 0;
+}
+
+/* The top slot sits outside .gui: keep `hidden` working there too (empty EXP-boost row showed as a line). */
+.gui-top [hidden] {
+  display: none !important;
+}
+
 /* Item icons (game-icons.net, CC BY 3.0): a gilt-edged tile, the glyph tinted by the item's grade. */
 .gui-item-icon {
   --tint: var(--grade, #5d544a);

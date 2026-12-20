@@ -59,12 +59,19 @@ export class Hud {
   private rateEvents: RateEvent[] = [];
   private expBoost: { until: number; multiplier: number } | null = null;
 
-  constructor(onBag: () => void) {
+  constructor(onBag: () => void, name = "") {
     this.bagButton = h("button", { type: "button", class: "gui-bag-btn", onclick: onBag });
     this.frame = h(
       "section",
       { class: "gui-frame" },
-      h("div", { class: "gui-frame-head" }, this.level, this.qi, this.silver),
+      h(
+        "div",
+        { class: "gui-frame-head" },
+        this.level,
+        name ? h("strong", { class: "gui-frame-name" }, name) : null,
+        this.qi,
+        this.silver,
+      ),
       this.boost,
       this.hp.el,
       this.mp.el,
