@@ -1,0 +1,148 @@
+import { NAV_FLAGS, type NavGrid } from "@mk7/shared";
+import { h } from "../ui/dom.ts";
+
+/** Metres from the player to the edge of the minimap. */
+const VIEW_RADIUS = 28;
+const SIZE = 168;
+/** Redraws per second (the world moves slowly at this scale). */
+const RATE = 12;
+
+const COLORS = {
+  ground: "#e9dfc6",
+  blocked: "#6b5d4a",
+  water: "#7aa3b8",
+  safe: "#d8e6c2",
+  monster: "#b3261e",
+  npc: "#d4a017",
+  player: "#2457a8",
+  follower: "#2f7a3a",
+  self: "#fff7e8",
+} as const;
+
+export interface MinimapDot {
+  kind: string;
+  x: number;
+  z: number;
+}
+
+/** Cell colour for the terrain picture, from its navgrid flags. */
+export function cellColor(flags: number): string {
+  if (flags & NAV_FLAGS.water) return COLORS.water;
+  if (!(flags & NAV_FLAGS.walkable)) return COLORS.blocked;
+  if (flags & NAV_FLAGS.safe_zone) return COLORS.safe;
+  return COLORS.ground;
+}
+
+/**
+ * World offset (dx, dz from the player) → minimap offset in metres, turned so the camera's forward direction
+ * points up, like the 3D view. `alpha` is the camera's ArcRotate alpha (see CameraRig.screenToWorld).
+ */
+export function toMinimap(dx: number, dz: number, alpha: number): { x: number; y: number } {
+  // forward f = (-cos a, -sin a) maps to up (0, -1); right r = (sin a, -cos a) maps to (1, 0).
+  const right = dx * Math.sin(alpha) - dz * Math.cos(alpha);
+  const fwd = -dx * Math.cos(alpha) - dz * Math.sin(alpha);
+  return { x: right, y: -fwd };
+}
+
+/** Round minimap in the top-right HUD: zone terrain from the navgrid, you in the middle, nearby entities as dots. */
+export class Minimap {
+  readonly el: HTMLElement;
+  private readonly canvas: HTMLCanvasElement;
+  private readonly label: HTMLElement;
+  private terrain: HTMLCanvasElement | null = null;
+  private grid: NavGrid | null = null;
+  private wait = 0;
+
+  constructor() {
+    this.canvas = h("canvas", { class: "minimap-canvas", "aria-hidden": "true" }) as HTMLCanvasElement;
+    this.label = h("div", { class: "minimap-name" });
+    this.el = h("div", { class: "minimap" }, this.canvas, this.label);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.canvas.width = SIZE * dpr;
+    this.canvas.height = SIZE * dpr;
+  }
+
+  setZone(grid: NavGrid, name: string) {
+    this.grid = grid;
+    this.label.textContent = name;
+    // One pixel per navgrid cell; scaled up (unsmoothed) when drawn.
+    const img = document.createElement("canvas");
+    img.width = grid.width;
+    img.height = grid.height;
+    const ctx = img.getContext("2d");
+    if (ctx) {
+      const data = ctx.createImageData(grid.width, grid.height);
+      const rgb = new Map<string, number[]>();
+      for (let i = 0; i < grid.cells.length; i++) {
+        const c = cellColor(grid.cells[i]!);
+        let v = rgb.get(c);
+        if (!v) rgb.set(c, (v = [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16))));
+        data.data.set([v[0]!, v[1]!, v[2]!, 255], i * 4);
+      }
+      ctx.putImageData(data, 0, 0);
+    }
+    this.terrain = img;
+    this.wait = 0;
+  }
+
+  /** Call every frame; redraws at RATE per second. */
+  update(dt: number, self: { x: number; z: number } | null, dots: Iterable<MinimapDot>, alpha: number) {
+    this.wait -= dt;
+    if (this.wait > 0) return;
+    this.wait = 1 / RATE;
+    const ctx = this.canvas.getContext("2d");
+    if (!ctx) return;
+    const px = this.canvas.width;
+    const k = px / 2 / VIEW_RADIUS; // canvas px per metre
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, px, px);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px / 2, px / 2, px / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = COLORS.blocked;
+    ctx.fillRect(0, 0, px, px);
+    if (self && this.terrain && this.grid) {
+      const g = this.grid;
+      // Same turn as toMinimap: world x → (sin a, cos a), world z → (-cos a, sin a), around the player.
+      const s = Math.sin(alpha);
+      const c = Math.cos(alpha);
+      ctx.setTransform(s * k, c * k, -c * k, s * k, px / 2, px / 2);
+      ctx.translate(-self.x, -self.z);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(this.terrain, g.originX, g.originZ, g.width * g.cellSize, g.height * g.cellSize);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    if (self) {
+      const r = px / 2;
+      for (const d of dots) {
+        const m = toMinimap(d.x - self.x, d.z - self.z, alpha);
+        if (m.x * m.x + m.y * m.y > VIEW_RADIUS * VIEW_RADIUS) continue;
+        const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
+        dot(ctx, r + m.x * k, r + m.y * k, px * (d.kind === "npc" ? 0.026 : 0.02), color);
+      }
+      // You: an arrow pointing the way the camera faces.
+      ctx.beginPath();
+      ctx.moveTo(r, r - px * 0.045);
+      ctx.lineTo(r + px * 0.03, r + px * 0.03);
+      ctx.lineTo(r - px * 0.03, r + px * 0.03);
+      ctx.closePath();
+      ctx.fillStyle = COLORS.self;
+      ctx.strokeStyle = "#2a211b";
+      ctx.lineWidth = px * 0.01;
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = r * 0.4;
+  ctx.strokeStyle = "rgba(42, 33, 27, 0.8)";
+  ctx.stroke();
+}

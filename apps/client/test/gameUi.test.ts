@@ -241,6 +241,8 @@ describe("mountGameUi (jsdom)", () => {
     expect(topBar.querySelector(".gui-level")?.textContent).toBe("Lv 5");
     expect(topBar.querySelector(".gui-menu.gui-menu-top")).not.toBeNull();
     expect(topBar.querySelector(".gui-frame .gui-bar-hp")).not.toBeNull();
+    // The menu (with the bag button) sits inside the player box.
+    expect(topBar.querySelector(".gui-frame .gui-menu .gui-bag-btn")).not.toBeNull();
     expect(root.querySelector(".gui-frame")).toBeNull();
     expect(root.querySelector(".gui-level")).toBeNull();
     expect(root.querySelector(".gui-menu")).toBeNull();
