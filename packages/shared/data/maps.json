@@ -19,9 +19,23 @@
     },
     "regionId": "yongzhou",
     "kind": "zone",
+    "recommendedLevel": { "min": 1, "max": 10 },
     "navgrid": "zones/changan_outskirts.navgrid.json",
     "meta": "zones/changan_outskirts.meta.json",
     "scene": "assets/zones/changan_outskirts.glb"
+  },
+  {
+    "id": "qinling_foothills",
+    "name": {
+      "th": "เชิงเขาฉินหลิง",
+      "en": "Qinling Foothills"
+    },
+    "regionId": "yongzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 10, "max": 20 },
+    "navgrid": "zones/qinling_foothills.navgrid.json",
+    "meta": "zones/qinling_foothills.meta.json",
+    "scene": "assets/zones/qinling_foothills.glb"
   },
   {
     "id": "graduation_camp",

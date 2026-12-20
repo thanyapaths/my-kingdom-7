@@ -152,6 +152,8 @@ locales/            ข้อความในเกม th.json / en.json
 - **มอน**: หมาป่า (Ultimate Animated Animals) และหมูป่า (หมูจาก Lowpoly Animated Farm Animal Pack ย้อมสีเข้มและเพิ่มเขี้ยว) มาจาก Quaternius (CC0) แปลงด้วย `blender/import_monsters.py`; หุ่นฟางยังสร้างใน `blender/make_models.py`
 - **อาวุธ** (`src/kaykit.ts`): ดาบและหน้าไม้จาก KayKit, ทวนพู่แดงและพัดสร้างในสคริปต์ — ทุกชิ้นอยู่ในพิกัดของ `handslot.r` (ด้ามที่จุดกำเนิด ใบไปทาง +Y); ทวนกับพัดหมุนให้ตั้งตรงข้างตัวในท่า idle
 - **ฉาก** (`blender/scenes.py`, `blender/mk7_kaykit.py`): ใช้ชิ้นส่วนจาก [KayKit Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) ของ Kay Lousberg (CC0, ดู `apps/client/public/assets/CREDITS.md`) — บ้าน หอคอยประตูค่าย ค่ายบัญชาการ (barracks) เต็นท์ รั้วไม้ กำแพงหิน ธงสำนัก เป้าซ้อมยิง ชั้นวางอาวุธ บ่อน้ำ ถัง ลัง กระสอบ ต้นไม้ หิน พืชน้ำ และแนวป่า/ภูเขานอกขอบแผนที่ ปรับขนาดเป็นเมตร (ตัวละครสูง ~2 m บ้าน ~6 × 4.5 m) ใช้ texture atlas เดียวกันทั้งโซน; กอหญ้ายังเป็นแบบ procedural (`mk7_props.py`) — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
+- **โซนเชิงเขาฉินหลิง** (`qinling_foothills`, มอนแนะนำ Lv 10–20): จุดพักทางใต้ + ประตูวาปกลับชานเมืองฉางอาน, หมูป่าเขี้ยวเหล็ก Lv 11 (ทุ่งตะวันตกเฉียงใต้), โจรภูเขา Lv 13 (ป่าสนตะวันตกเฉียงเหนือ), หมาป่าดำ Lv 16 (เนินหินตะวันออกเฉียงเหนือ), ทหารหนีทัพถือทวน Lv 18 (ค่ายตะวันออก), นายกองโจรภูเขา Lv 20 (ค่ายไม้ทางเหนือ) — เข้าทางประตูวาปฝั่งตะวันออกของชานเมืองฉางอาน (58, 10)
+- **ประตูวาป** (`mk7_marker="portal"` ใน Blender → `meta.portals`): client วาดวงแหวนเรืองแสงพร้อมป้ายชื่อโซนปลายทาง/เลเวลแนะนำ เดินเข้าวงแล้ว client ส่ง `usePortal` — server ตรวจระยะเอง แล้วย้ายตัวละครไปยืนห่างประตูขากลับของโซนปลายทาง 5 m (บอทองครักษ์ไม่วาป); ใน `?sandbox` เดินเข้าวงจะโหลดฉากของโซนปลายทาง และใส่ `&x=..&z=..` เพื่อเริ่มที่จุดอื่นได้
 - ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
 
 สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`) — ฉากต้องมีแพ็ก KayKit อยู่ใน `$MK7_KAYKIT_DIR` (ค่าเริ่มต้น `/tmp/kk`; ไม่ commit แพ็กเข้า repo มีแค่ไฟล์โซนที่สร้างแล้ว):
@@ -164,7 +166,7 @@ pnpm --filter @mk7/map-pipeline kaykit /abs/path/KayKit-Character-Pack-Adventure
 # หมาป่า/หมูป่า: โฟลเดอร์ที่มี Wolf.gltf (Ultimate Animated Animals) และ Pig.gltf + Pig.bin (Lowpoly Animated Farm Animal Pack) ของ Quaternius
 python tools/map-pipeline/blender/import_monsters.py -- /abs/path/glTF apps/client/public/assets
 python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
-for z in test_plain changan_outskirts graduation_camp; do
+for z in test_plain changan_outskirts graduation_camp qinling_foothills; do
   python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb
   pnpm map:build $z
 done

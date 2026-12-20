@@ -32,7 +32,7 @@ import {
 } from "@mk7/shared";
 import type { z } from "zod";
 import { authoriseJoin, type JoinCharacter, type JoinRepo } from "../auth.ts";
-import { loadZone, type Zone } from "../zones.ts";
+import { loadZone, portalArrival, type Zone } from "../zones.ts";
 import { TickMetrics } from "../sim/tickMetrics.ts";
 import {
   World,
@@ -125,6 +125,13 @@ export function configureWorld(d: WorldDeps) {
 
 /** Every live room, for /metrics and the load test. */
 export const liveRooms = new Set<WorldRoom>();
+
+/**
+ * Metres a "usePortal" may come from outside the gate's ring: the client sends it as soon as its predicted position
+ * is inside, a moment before the server has moved the character that far. Kept below the arrival clearance
+ * (zones.ts) so arriving next to a gate never counts as standing in it.
+ */
+const PORTAL_SLACK = 1.5;
 
 interface ClientAuth {
   accountId: string;
@@ -514,6 +521,15 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       const back = this.zone.def.kind === "instance" ? this.zone.def.returnZoneId : undefined;
       if (!back) return this.fail(s, "not_in_instance");
       await this.transfer(s, back);
+    },
+    usePortal: async (s, m) => {
+      const portal = this.zone.meta.portals.find((p) => p.id === m.portalId);
+      if (!portal) return this.fail(s, "unknown_portal");
+      if (s.player.dead) return this.fail(s, "dead");
+      const slack = PORTAL_SLACK;
+      if (Math.hypot(s.player.x - portal.x, s.player.z - portal.z) > portal.radius + slack)
+        return this.fail(s, "portal_too_far");
+      await this.transfer(s, portal.targetZoneId, this.zone.def.id);
     },
 
     // ── phase 4: bot and offline camp (GAME_SPEC 3.3–3.4) ──
@@ -1292,11 +1308,14 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
    * Move the character to another zone or instance: the destination is written to the database first (the join
    * check requires character.zoneId to match the room), then "zoneChange" tells the client to leave and rejoin.
    */
-  private async transfer(s: Session, zoneId: string) {
+  private async transfer(s: Session, zoneId: string, viaPortalFrom?: string) {
     const def = this.data.maps.find((m) => m.id === zoneId);
     if (!def) return this.fail(s, "unknown_zone");
+    if (s.transfer) return; // already on the way (two portal messages in a row)
     const target = await loadZone(def);
-    const spawn = target.meta.spawnPoints[0] ?? { x: 0, z: 0, facing: 0 };
+    if (s.transfer) return;
+    const spawn = (viaPortalFrom !== undefined ? portalArrival(target, viaPortalFrom) : null) ??
+      target.meta.spawnPoints[0] ?? { x: 0, z: 0, facing: 0 };
     this.stopBot(s, "zone");
     s.transfer = { zoneId, x: spawn.x, z: spawn.z, facing: spawn.facing };
     await this.followers.leave(s.player.id); // phase 5: followers are written before the new zone reads them

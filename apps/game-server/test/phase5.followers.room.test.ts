@@ -186,10 +186,10 @@ describe("followers in the world (GAME_SPEC 5.1)", () => {
   });
 
   it("deploying is limited by the rank's slots", async () => {
-    const a = await makePlayer("Alpha", 0, 0, 0); // no rank: 2 open-world slots, 1 general
+    const a = await makePlayer("Alpha", 0, 0, 0); // no rank: 2 open-world slots, 2 generals
     const ms = [await merc(a.character.id), await merc(a.character.id), await merc(a.character.id)];
     const { room, got } = await join(a);
-    expect(last(got).slots).toMatchObject({ openWorld: 2, maxGenerals: 1 });
+    expect(last(got).slots).toMatchObject({ openWorld: 2, maxGenerals: 2 });
     for (const m of ms) room.send("deployFollower", { kind: "mercenary", id: m.id });
     await until(() => got.errors.includes("follower_slots_full"));
     await until(() => followersOf(room).length === 2);

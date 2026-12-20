@@ -2367,6 +2367,184 @@ span.gui-cell.empty {
 }
 /* ── end phase 7 ── */
 
+/* ── Ancient Chinese theme for the in-game HUD ──────────────────────────────────────────────────────────────
+   Red lacquer panels with gilt double borders and a key-fret (回纹) strip, a seal-stamp level badge, bronze
+   minimap ring and jade/cinnabar/gold bars. Window bodies stay on paper so long text keeps reading well. */
+:root {
+  --lacquer: #5b1410;
+  --lacquer-dark: #2e0907;
+  --gilt: #d4a63a;
+  --gilt-light: #f3d27a;
+  --jade: #2f7a5a;
+  --fret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 7.5h3.5v-6h9v6h-5v-3h2' fill='none' stroke='%23d4a63a' stroke-width='1'/%3E%3C/svg%3E");
+  --cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cpath d='M6 18c0-4 3-6 6-6 1-4 5-6 9-4 2-3 7-3 9 1 4-1 7 2 7 5 3 0 5 2 5 4' fill='none' stroke='%23d4a63a' stroke-opacity='.18' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+/* Panels: lacquer with a gilt double frame. */
+.gui-top .gui-frame,
+.hud-top,
+.gui-hotbar-row {
+  background:
+    var(--cloud) 0 0 / 48px 24px,
+    linear-gradient(160deg, var(--lacquer), var(--lacquer-dark));
+  color: #f6e7c1;
+  border: 2px solid var(--gilt);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 2px var(--lacquer-dark),
+    inset 0 0 0 3px rgba(212, 166, 58, 0.55),
+    0 0 0 1px var(--lacquer-dark),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.gui-top .gui-frame {
+  position: relative;
+  padding-top: 14px;
+}
+/* Key-fret strip along the top of the player box. */
+.gui-top .gui-frame::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 4px;
+  height: 8px;
+  background: var(--fret) 0 0 / 16px 8px repeat-x;
+  opacity: 0.85;
+}
+.hud-top strong,
+.hud-top .check span {
+  color: #f6e7c1;
+}
+.gui-top .gui-qi {
+  color: #9fe0b8;
+}
+.gui-top .gui-silver {
+  color: var(--gilt-light);
+}
+
+/* Level: a square cinnabar seal stamp. */
+.gui-top .gui-level {
+  padding: 2px 8px;
+  background: #b3261e;
+  color: #fff2d6;
+  border: 2px solid #fff2d6;
+  outline: 1px solid #b3261e;
+  border-radius: 2px;
+  font-family: "Noto Serif Thai", "Noto Serif SC", Georgia, serif;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Bars: dark inlay with gilt edge; cinnabar life, jade inner energy, gold experience. */
+.gui-top .gui-bar {
+  background: linear-gradient(#1a0605, #2e0d0a);
+  border: 1px solid var(--gilt);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.gui-top .gui-bar-hp .gui-bar-fill {
+  background: linear-gradient(#e0574a, #a3201a 60%, #7c1611);
+}
+.gui-top .gui-bar-mp .gui-bar-fill {
+  background: linear-gradient(#5fb08a, var(--jade) 60%, #1f5a40);
+}
+.gui-top .gui-bar-exp .gui-bar-fill {
+  background: linear-gradient(var(--gilt-light), var(--gilt) 60%, #a07a1c);
+}
+.gui-top .gui-menu-top {
+  border-top: 1px solid rgba(212, 166, 58, 0.45);
+}
+
+/* Menu and HUD buttons: lacquer tablets with gilt edges. */
+.gui-top .gui-menu-top button,
+.hud-top > button.small {
+  background: linear-gradient(#7a1d17, #4a0f0b);
+  color: var(--gilt-light);
+  border: 1px solid var(--gilt);
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.25);
+}
+.gui-top .gui-menu-top button:hover,
+.gui-top .gui-menu-top button:focus-visible,
+.hud-top > button.small:hover {
+  background: linear-gradient(#9a2a21, #5e140f);
+  color: #fff2d6;
+}
+.gui-top .gui-menu-top button.gui-wallet .gui-jade {
+  color: #9fe0b8;
+}
+
+/* Minimap: bronze ring, name on a small lacquer plaque. */
+.minimap-canvas {
+  border: 3px solid #8a6420;
+  box-shadow:
+    0 0 0 2px var(--gilt),
+    0 0 0 5px var(--lacquer),
+    0 0 0 6px var(--gilt),
+    0 6px 16px rgba(0, 0, 0, 0.45);
+}
+.minimap-name {
+  background: linear-gradient(var(--lacquer), var(--lacquer-dark));
+  color: var(--gilt-light);
+  border: 1px solid var(--gilt);
+  border-radius: 2px;
+  margin-top: 4px;
+}
+
+/* Hotbar slots: gilt-edged tiles on the lacquer bar. */
+.gui-hotbar-row {
+  padding: 6px;
+}
+.gui-hb-slot {
+  border-color: #8a6420;
+  background: radial-gradient(circle at 35% 30%, #4a1511, #220605);
+  color: #f6e7c1;
+}
+.gui-hb-slot.empty {
+  border-style: dashed;
+  border-color: rgba(212, 166, 58, 0.5);
+}
+
+/* Windows: lacquer title bar with a fret strip, gilt frame, paper body. */
+.gui-window,
+.minimap-full {
+  border: 2px solid var(--gilt);
+  box-shadow:
+    0 0 0 3px var(--lacquer),
+    0 0 0 4px var(--gilt),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.gui-window-head {
+  position: relative;
+  background:
+    var(--cloud) 0 0 / 48px 24px,
+    linear-gradient(var(--lacquer), var(--lacquer-dark));
+  color: var(--gilt-light);
+  border-bottom: 2px solid var(--gilt);
+  padding-bottom: 12px;
+}
+.gui-window-head::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 8px;
+  background: var(--fret) 0 0 / 16px 8px repeat-x;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.gui-window-head h2 {
+  font-family: "Noto Serif Thai", "Noto Serif SC", Georgia, serif;
+  letter-spacing: 0.06em;
+}
+.gui-close {
+  background: linear-gradient(#b3261e, #7c1611);
+  border: 1px solid var(--gilt);
+  color: #fff2d6;
+}
+
 /* NPC shop: pick several items to sell at once, buy back what was sold. */
 .gui-sell-tools {
   display: flex;

@@ -62,10 +62,10 @@ describe("follower data (GAME_SPEC 5.2.2)", () => {
 
 describe("slots and rank (GAME_SPEC 5.1, 5.3.4)", () => {
   it("follower slots grow with military rank", () => {
-    expect(followerSlots(f.config, 0)).toEqual({ openWorld: 2, dungeon: 3, maxGenerals: 1 });
-    expect(followerSlots(f.config, 7)).toEqual({ openWorld: 2, dungeon: 3, maxGenerals: 1 });
-    expect(followerSlots(f.config, 5)).toEqual({ openWorld: 3, dungeon: 4, maxGenerals: 2 });
-    expect(followerSlots(f.config, 1)).toEqual({ openWorld: 3, dungeon: 5, maxGenerals: 3 });
+    expect(followerSlots(f.config, 0)).toEqual({ openWorld: 2, dungeon: 3, maxGenerals: 2 });
+    expect(followerSlots(f.config, 7)).toEqual({ openWorld: 2, dungeon: 3, maxGenerals: 2 });
+    expect(followerSlots(f.config, 5)).toEqual({ openWorld: 3, dungeon: 4, maxGenerals: 4 });
+    expect(followerSlots(f.config, 1)).toEqual({ openWorld: 3, dungeon: 5, maxGenerals: 6 });
   });
   it("rank 9 is the lowest; rank 0 meets nothing", () => {
     expect(rankMeets(0, 9)).toBe(false);
