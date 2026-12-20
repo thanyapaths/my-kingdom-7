@@ -37,4 +37,6 @@ export const PHASE5_FOLLOWER_ERRORS = [
   "not_enough_souls",
   "merge_needs_confirm",
   "max_level",
+  "general_roster_full",
+  "release_needs_confirm",
 ] as const;

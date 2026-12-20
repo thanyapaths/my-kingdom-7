@@ -187,6 +187,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     choosePath: (slot, pathId) => room.send("choosePath", { slot, pathId }),
     unequip: (slot) => room.send("unequip", { slot }),
     requestInventory,
+    toggleMount: () => room.send("toggleMount", {}),
   });
   const camp = new CampModal({
     claim: () => room.send("claimCamp", {}),
@@ -367,6 +368,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       hud.setMe(m);
       courtState.level = m.level; // phase 6
       inventory.setLevel(m.level);
+      inventory.setRiding(m.mount ?? null);
       death.set(m.dead, m.respawnAt);
       store.set("me", m);
     }),
@@ -548,9 +550,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       if (typeof m?.amount === "number")
         for (const spec of mallToasts({ t: "monthly", m }, loc())) toasts.push(spec);
     }),
-    room.onMessage("expBoost", (m: { until: number; multiplier: number }) => {
-      if (typeof m?.multiplier === "number")
-        for (const spec of mallToasts({ t: "boost", m }, loc())) toasts.push(spec);
+    room.onMessage("expBoost", (m: { until: number; multiplier: number; resumed?: boolean }) => {
+      if (typeof m?.multiplier !== "number" || typeof m.until !== "number") return;
+      hud.setExpBoost({ until: m.until, multiplier: m.multiplier });
+      if (!m.resumed) for (const spec of mallToasts({ t: "boost", m }, loc())) toasts.push(spec);
     }),
     room.onMessage("topupCredited", (m: TopupCreditedMsg) => {
       if (!m || typeof m.orderId !== "string") return;
@@ -633,6 +636,12 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     const slot = hotbarKeyIndex(e.key);
     if (slot !== null) {
       hotbar.activate(slot);
+      e.preventDefault();
+      return;
+    }
+    if (e.key.toLowerCase() === "r") {
+      // ขี่ม้า: get on the fastest horse in the bag, or off.
+      room.send("toggleMount", {});
       e.preventDefault();
       return;
     }

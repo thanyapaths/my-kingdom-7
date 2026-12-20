@@ -16,6 +16,8 @@ export const MallEffect = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("camp_manual"), days: z.number().int().positive() }),
   /** ขยายค่ายทหาร: followers.json barracks.step per step, up to barracks.max. */
   z.object({ kind: z.literal("barracks_expand"), steps: z.number().int().positive() }),
+  /** ช่องขุนพล: extra general roster slots, up to followers.json generalRoster.max. */
+  z.object({ kind: z.literal("general_slots"), slots: z.number().int().positive() }),
   /** ช่องกระเป๋า: extra bag slots, up to shop.json maxBagSlotsBonus. */
   z.object({ kind: z.literal("bag_slots"), slots: z.number().int().positive() }),
 ]);

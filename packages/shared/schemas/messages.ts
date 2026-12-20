@@ -44,7 +44,10 @@ export const ClientMessages = {
   respawn: Empty,
   equip: z.object({ itemId: z.uuid() }),
   unequip: z.object({ slot: EquipSlot }),
+  /** Consumables are used up; a mount item gets on (or off) that horse instead. */
   useItem: z.object({ itemId: z.uuid() }),
+  /** Mount hotkey: get on the fastest horse in the bag, or get off if riding. */
+  toggleMount: Empty,
   /** Throw away a whole bag stack (right-click menu → Discard). */
   discardItem: z.object({ itemId: z.uuid() }),
   claimOverflow: Empty,
@@ -170,6 +173,8 @@ export const ClientMessages = {
     pay: z.enum(["jade", "bound_jade", "ticket"]),
   }),
   /** Merge a copy (or stand-in souls when materialId is omitted) into the target; confirm = second confirmation. */
+  /** ปลดขุนพล: release a general for good. `confirm` is needed for SSR/UR or a general with levels or stars. */
+  releaseGeneral: z.object({ generalId: z.uuid(), confirm: z.boolean() }),
   mergeGenerals: z.object({ targetId: z.uuid(), materialId: z.uuid().optional(), confirm: z.boolean() }),
   summonShopBuy: z.object({ offerId: Id, generalId: Id.optional() }),
   useGeneralExpManual: z.object({ generalId: z.uuid(), qty: z.number().int().min(1).max(999) }),

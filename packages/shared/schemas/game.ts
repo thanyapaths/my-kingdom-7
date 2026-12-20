@@ -72,14 +72,24 @@ export const ItemDef = z.object({
       healHpPercent: z.number().optional(),
       healMpPercent: z.number().optional(),
       cooldownMs: z.number().int(),
-      /** Phase 7: Item Mall EXP elixir — kill EXP × multiplier for `minutes` (server clock, kept across logins). */
+      /**
+       * Phase 7: EXP elixir / Insight Pills — kill EXP × multiplier for `minutes` (server clock, kept across logins).
+       * One boost runs at a time: the same multiplier extends it, a stronger one replaces it, a weaker one is refused.
+       */
       expBoost: z
-        .object({ multiplier: z.number().min(1).max(5), minutes: z.number().int().positive() })
+        .object({ multiplier: z.number().min(1).max(10), minutes: z.number().int().positive() })
         .optional(),
     })
     .optional(),
   /** For scriptures: the skill they teach. */
   teachesSkill: z.string().optional(),
+  /**
+   * Mounts (GAME_SPEC 9.4): kept in the bag, "used" to get on or off. `model` is assets/mounts/<model>.glb and
+   * `speedPercent` is added to movement speed while riding (0.4 = +40%).
+   */
+  mount: z
+    .object({ model: z.string().regex(/^[a-z0-9_]+$/), speedPercent: z.number().positive().max(2) })
+    .optional(),
   sellPrice: z.number().int().min(0),
 });
 export type ItemDef = z.infer<typeof ItemDef>;

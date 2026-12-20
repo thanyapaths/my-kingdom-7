@@ -42,4 +42,77 @@ describe("warp gates", () => {
     expect(Math.min(...levels)).toBeGreaterThanOrEqual(10);
     expect(Math.max(...levels)).toBeLessThanOrEqual(20);
   });
+
+  it("every field zone holds monsters inside its recommended levels, and the boss at the top", () => {
+    for (const def of data.maps.filter((m) => m.recommendedLevel)) {
+      const { min, max } = def.recommendedLevel!;
+      const levels = (data.spawns[def.id] ?? []).map((s) => data.monsterById.get(s.monsterId)!.level);
+      expect(levels.length, def.id).toBeGreaterThan(0);
+      expect(Math.min(...levels), def.id).toBeGreaterThanOrEqual(min);
+      expect(Math.max(...levels), def.id).toBeLessThanOrEqual(max);
+    }
+  });
+
+  it("the warp gates chain Chang'an to a Lv 50 zone, each zone starting where the one before ends", async () => {
+    const chain = ["changan_outskirts"];
+    for (;;) {
+      const here = data.maps.find((m) => m.id === chain.at(-1))!;
+      const z = await loadZone(here);
+      const next = z.meta.portals
+        .map((p) => data.maps.find((m) => m.id === p.targetZoneId)!)
+        .find((m) => !chain.includes(m.id) && m.recommendedLevel!.min === here.recommendedLevel!.max);
+      if (!next) break;
+      chain.push(next.id);
+    }
+    expect(chain).toEqual([
+      "changan_outskirts",
+      "qinling_foothills",
+      "hanzhong_basin",
+      "jianmen_pass",
+      "bashu_bamboo_forest",
+      "min_river_fort",
+      "songpan_highlands",
+    ]);
+    expect(data.maps.find((m) => m.id === chain.at(-1))!.recommendedLevel!.max).toBe(50);
+  });
+
+  it("arriving through any gate lands on walkable ground outside every gate's ring", async () => {
+    for (const def of data.maps.filter((m) => m.kind === "zone")) {
+      const z = await loadZone(def);
+      for (const p of z.meta.portals) {
+        if (def.id === "test_plain") continue;
+        const target = await loadZone(data.maps.find((m) => m.id === p.targetZoneId)!);
+        const at = portalArrival(target, def.id);
+        expect(at, `${def.id} → ${p.targetZoneId}`).not.toBeNull();
+        for (const q of target.meta.portals)
+          expect(Math.hypot(at!.x - q.x, at!.z - q.z), `${def.id} → ${p.targetZoneId}`).toBeGreaterThan(
+            q.radius + 1.5,
+          );
+      }
+    }
+  });
+
+  it("every spawn area of the new zones is mostly walkable", async () => {
+    for (const id of [
+      "hanzhong_basin",
+      "jianmen_pass",
+      "bashu_bamboo_forest",
+      "min_river_fort",
+      "songpan_highlands",
+    ]) {
+      const z = await zone(id);
+      for (const s of data.spawns[id]!) {
+        let ok = 0;
+        let all = 0;
+        for (let dx = -s.radius; dx <= s.radius; dx += 1)
+          for (let dz = -s.radius; dz <= s.radius; dz += 1) {
+            if (dx * dx + dz * dz > s.radius * s.radius) continue;
+            all++;
+            if (z.grid.isWalkable(s.x + dx, s.z + dz)) ok++;
+          }
+        expect(ok / all, `${id}/${s.id}`).toBeGreaterThan(0.6);
+        expect(z.grid.isWalkable(s.x, s.z), `${id}/${s.id} centre`).toBe(true);
+      }
+    }
+  });
 });

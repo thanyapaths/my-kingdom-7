@@ -27,6 +27,15 @@ The wolf (`monsters/wolf.glb`) is converted from the **Ultimate Animated Animals
 ([OpenGameArt](https://opengameart.org/content/lowpoly-animated-farm-animal-pack)), CC0 1.0, recoloured and given
 tusks by the same script. The training dummy is procedural (`tools/map-pipeline/blender/make_models.py`).
 
+## Mounts
+
+The horses (`mounts/horse.glb`, `mounts/ferghana.glb`) are converted from the Horse of the **Ultimate Animated
+Animals** pack by **Quaternius** ([quaternius.com](https://quaternius.com),
+[Poly Pizza](https://poly.pizza/m/qvTrSG9pZF)), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Converted with
+`tools/map-pipeline/blender/import_monsters.py` (idle/walk/gallop clips kept and renamed, rescaled, a saddle and
+saddle cloth added; the ferghana is recoloured chestnut red with a gilded saddle).
+
 ## Skill icons
 
 The skill icons in `icons/skills/*.svg` are from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and

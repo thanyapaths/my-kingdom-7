@@ -11,6 +11,39 @@
     "sellPrice": 0
   },
   {
+    "id": "exp_boost_x2",
+    "name": { "th": "ยาเม็ดทวีปัญญา ×2", "en": "Insight Pill ×2" },
+    "type": "consumable",
+    "grade": "green",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "use": { "cooldownMs": 1000, "expBoost": { "multiplier": 2, "minutes": 60 } },
+    "sellPrice": 0
+  },
+  {
+    "id": "exp_boost_x5",
+    "name": { "th": "ยาเม็ดทวีปัญญา ×5", "en": "Insight Pill ×5" },
+    "type": "consumable",
+    "grade": "purple",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "use": { "cooldownMs": 1000, "expBoost": { "multiplier": 5, "minutes": 30 } },
+    "sellPrice": 0
+  },
+  {
+    "id": "exp_boost_x10",
+    "name": { "th": "ยาเม็ดทวีปัญญา ×10", "en": "Insight Pill ×10" },
+    "type": "consumable",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 99,
+    "use": { "cooldownMs": 1000, "expBoost": { "multiplier": 10, "minutes": 15 } },
+    "sellPrice": 0
+  },
+  {
     "id": "outfit_crimson_hanfu",
     "name": { "th": "ชุดฮั่นฝูแดงชาด", "en": "Cinnabar Hanfu" },
     "type": "special",
@@ -35,6 +68,7 @@
     "grade": "gold",
     "levelReq": 1,
     "stackable": false,
+    "mount": { "model": "ferghana", "speedPercent": 0.7 },
     "sellPrice": 0
   }
 ]

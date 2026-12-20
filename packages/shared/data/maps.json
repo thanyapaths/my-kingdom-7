@@ -1,10 +1,7 @@
 [
   {
     "id": "test_plain",
-    "name": {
-      "th": "ลานทดสอบ",
-      "en": "Test Plain"
-    },
+    "name": { "th": "ลานทดสอบ", "en": "Test Plain" },
     "regionId": null,
     "navgrid": "zones/test_plain.navgrid.json",
     "meta": "zones/test_plain.meta.json",
@@ -13,10 +10,7 @@
   },
   {
     "id": "changan_outskirts",
-    "name": {
-      "th": "ชานเมืองฉางอาน",
-      "en": "Chang'an Outskirts"
-    },
+    "name": { "th": "ชานเมืองฉางอาน", "en": "Chang'an Outskirts" },
     "regionId": "yongzhou",
     "kind": "zone",
     "recommendedLevel": { "min": 1, "max": 10 },
@@ -26,10 +20,7 @@
   },
   {
     "id": "qinling_foothills",
-    "name": {
-      "th": "เชิงเขาฉินหลิง",
-      "en": "Qinling Foothills"
-    },
+    "name": { "th": "เชิงเขาฉินหลิง", "en": "Qinling Foothills" },
     "regionId": "yongzhou",
     "kind": "zone",
     "recommendedLevel": { "min": 10, "max": 20 },
@@ -38,11 +29,58 @@
     "scene": "assets/zones/qinling_foothills.glb"
   },
   {
+    "id": "hanzhong_basin",
+    "name": { "th": "แอ่งฮั่นจง", "en": "Hanzhong Basin" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 20, "max": 26 },
+    "navgrid": "zones/hanzhong_basin.navgrid.json",
+    "meta": "zones/hanzhong_basin.meta.json",
+    "scene": "assets/zones/hanzhong_basin.glb"
+  },
+  {
+    "id": "jianmen_pass",
+    "name": { "th": "ด่านเจี้ยนเหมิน", "en": "Jianmen Pass" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 26, "max": 32 },
+    "navgrid": "zones/jianmen_pass.navgrid.json",
+    "meta": "zones/jianmen_pass.meta.json",
+    "scene": "assets/zones/jianmen_pass.glb"
+  },
+  {
+    "id": "bashu_bamboo_forest",
+    "name": { "th": "ป่าไผ่ปาสู่", "en": "Ba-Shu Bamboo Forest" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 32, "max": 38 },
+    "navgrid": "zones/bashu_bamboo_forest.navgrid.json",
+    "meta": "zones/bashu_bamboo_forest.meta.json",
+    "scene": "assets/zones/bashu_bamboo_forest.glb"
+  },
+  {
+    "id": "min_river_fort",
+    "name": { "th": "ซากป้อมริมแม่น้ำหมิน", "en": "Min River Ruined Fort" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 38, "max": 44 },
+    "navgrid": "zones/min_river_fort.navgrid.json",
+    "meta": "zones/min_river_fort.meta.json",
+    "scene": "assets/zones/min_river_fort.glb"
+  },
+  {
+    "id": "songpan_highlands",
+    "name": { "th": "ที่ราบสูงซงพาน", "en": "Songpan Highlands" },
+    "regionId": "liangzhou",
+    "kind": "zone",
+    "recommendedLevel": { "min": 44, "max": 50 },
+    "navgrid": "zones/songpan_highlands.navgrid.json",
+    "meta": "zones/songpan_highlands.meta.json",
+    "scene": "assets/zones/songpan_highlands.glb"
+  },
+  {
     "id": "graduation_camp",
-    "name": {
-      "th": "ค่ายโจรป่า (ศึกจบการฝึก)",
-      "en": "Bandit Camp (Graduation Battle)"
-    },
+    "name": { "th": "ค่ายโจรป่า (ศึกจบการฝึก)", "en": "Bandit Camp (Graduation Battle)" },
     "regionId": "yongzhou",
     "kind": "instance",
     "navgrid": "zones/graduation_camp.navgrid.json",

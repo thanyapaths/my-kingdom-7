@@ -29,8 +29,7 @@
       "id": "mount_ferghana_horse",
       "category": "mounts",
       "priceJade": 1280,
-      "effect": { "kind": "item", "itemId": "mount_ferghana_horse", "qty": 1 },
-      "comingSoon": true
+      "effect": { "kind": "item", "itemId": "mount_ferghana_horse", "qty": 1 }
     },
     {
       "id": "summon_ticket_1",
@@ -108,6 +107,14 @@
       "effect": { "kind": "barracks_expand", "steps": 1 }
     },
     {
+      "id": "general_slots_5",
+      "name": { "th": "ขยายช่องขุนพล (+5 ช่อง)", "en": "General Roster Expansion (+5 slots)" },
+      "category": "summon",
+      "priceJade": 300,
+      "boundJade": true,
+      "effect": { "kind": "general_slots", "slots": 5 }
+    },
+    {
       "id": "bag_slots_10",
       "name": { "th": "ขยายกระเป๋า (+10 ช่อง)", "en": "Bag Expansion (+10 slots)" },
       "category": "convenience",
@@ -139,6 +146,30 @@
       "boundJade": true,
       "effect": { "kind": "item", "itemId": "exp_elixir", "qty": 1 },
       "limit": { "max": 5, "period": "day" }
+    },
+    {
+      "id": "exp_boost_x2",
+      "category": "convenience",
+      "priceJade": 100,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_boost_x2", "qty": 1 },
+      "limit": { "max": 5, "period": "day" }
+    },
+    {
+      "id": "exp_boost_x5",
+      "category": "convenience",
+      "priceJade": 250,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_boost_x5", "qty": 1 },
+      "limit": { "max": 3, "period": "day" }
+    },
+    {
+      "id": "exp_boost_x10",
+      "category": "convenience",
+      "priceJade": 500,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_boost_x10", "qty": 1 },
+      "limit": { "max": 1, "period": "day" }
     }
   ]
 }

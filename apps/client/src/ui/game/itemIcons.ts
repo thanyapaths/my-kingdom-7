@@ -81,6 +81,10 @@ export const ITEM_ICONS: Readonly<Record<string, string>> = {
   outfit_crimson_hanfu: "kimono",
   skin_cloud_pattern_blade: "cloud-ring",
   mount_ferghana_horse: "horse-head",
+  mount_camp_horse: "horse-head",
+  exp_boost_x2: "magic-potion",
+  exp_boost_x5: "magic-potion",
+  exp_boost_x10: "magic-potion",
 };
 
 const BY_SLOT: Readonly<Record<string, string>> = {
@@ -106,6 +110,8 @@ export function itemIconName(itemDefId: string): string {
   if (itemDefId in ITEM_ICONS) return ITEM_ICONS[itemDefId]!;
   if (itemDefId.startsWith("scripture:")) return BY_TYPE.scripture!;
   const def = gameData().itemById.get(itemDefId);
+  if (def?.mount) return "horse-head";
+  if (def?.use?.expBoost) return "magic-potion";
   if (def?.slot && def.slot in BY_SLOT) return BY_SLOT[def.slot]!;
   return BY_TYPE[def?.type ?? ""] ?? BY_TYPE.special!;
 }

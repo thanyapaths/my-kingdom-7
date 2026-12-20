@@ -1,6 +1,7 @@
 import {
   gameData,
   mercenaryName,
+  NO_PITY,
   publishedRates,
   RARITIES,
   type ApplicantView,
@@ -120,6 +121,14 @@ export function lineChangeOptions(m: Pick<MercenaryView, "classId" | "tier">): s
   return fd()
     .merc.classes.filter((c) => c.tier === m.tier && c.id !== m.classId)
     .map((c) => c.id);
+}
+
+/** Releasing this general loses something worth a stronger warning (the server asks for the same confirmation). */
+export function releaseIsValuable(
+  g: Pick<GeneralView, "level" | "exp" | "stars">,
+  rarity: Rarity | undefined,
+): boolean {
+  return rarity === "SSR" || rarity === "UR" || g.level > 1 || g.exp > 0 || g.stars > 1;
 }
 
 /** Copies that can be merged into `target`: same general, same stars, not deployed. */
@@ -312,6 +321,8 @@ export class BarracksWindow extends FollowerWindow {
         "p",
         {},
         t("fol.barracks.capacity", { used: r.barracks.used, cap: r.barracks.capacity, max: r.barracks.max }),
+        " · ",
+        t("fol.roster.capacity", { used: r.generalRoster.used, cap: r.generalRoster.capacity }),
         " · ",
         t("fol.barracks.slots", { n: deployed, max: slots, generals: r.slots.maxGenerals }),
       ),
@@ -513,6 +524,19 @@ export class BarracksWindow extends FollowerWindow {
                   this.render();
                 })
               : null,
+            g.deployed
+              ? null
+              : confirmButton(
+                  {
+                    class: "small danger",
+                    key: `release:${g.id}`,
+                    label: t("fol.release"),
+                    confirmLabel: releaseIsValuable(g, def?.rarity)
+                      ? t("fol.releaseConfirmValuable")
+                      : t("fol.confirm"),
+                  },
+                  () => this.actions.send("releaseGeneral", { generalId: g.id, confirm: true }),
+                ),
           ),
           merging ? this.mergePanel(g, copies, souls) : null,
         );
@@ -862,7 +886,7 @@ export class SummonWindow extends FollowerWindow {
     const banner = banners.find((b) => b.id === this.bannerId) ?? banners[0];
     if (!banner) return [h("p", { class: "gui-muted" }, t("fol.summon.none"))];
     const r = this.st.roster;
-    const pity = r?.pity[banner.id] ?? { sinceSSR: 0, sinceUR: 0 };
+    const pity = r?.pity[banner.id] ?? NO_PITY;
     const out: Node[] = [
       this.seg(
         banner.id,
@@ -901,6 +925,18 @@ export class SummonWindow extends FollowerWindow {
               points: r?.summonPoints ?? 0,
             }),
           ),
+          r
+            ? h(
+                "p",
+                { class: r.generalRoster.used >= r.generalRoster.capacity ? "gui-warn" : "" },
+                t("fol.roster.capacity", { used: r.generalRoster.used, cap: r.generalRoster.capacity }),
+                " · ",
+                t("fol.roster.buyMore"),
+              )
+            : null,
+          banner.pity.sr !== undefined
+            ? h("p", { class: "gui-hint" }, t("fol.summon.pitySr", { sr: banner.pity.sr - pity.sinceSR }))
+            : null,
           h(
             "p",
             { class: "gui-hint" },
@@ -960,7 +996,9 @@ export class SummonWindow extends FollowerWindow {
                 generalIcon(x.rarity),
                 `${x.rarity} ${generalName(x.generalId, loc)}`,
                 x.isNew ? h("span", { class: "gui-tag enlightened" }, t("fol.summon.new")) : null,
-                x.forced ? h("span", { class: "gui-tag" }, t("fol.summon.pityHit")) : null,
+                x.forced
+                  ? h("span", { class: "gui-tag" }, t("fol.summon.pityHit", { tier: x.forced.toUpperCase() }))
+                  : null,
               ),
             ),
           ),
@@ -995,6 +1033,9 @@ export class SummonWindow extends FollowerWindow {
           ),
         ),
       ),
+      rates.pity.sr !== undefined
+        ? h("p", { class: "gui-hint" }, t("fol.rates.pitySr", { sr: rates.pity.sr }))
+        : null,
       h("p", { class: "gui-hint" }, t("fol.rates.pity", { ssr: rates.pity.ssr, ur: rates.pity.ur })),
       h(
         "ul",

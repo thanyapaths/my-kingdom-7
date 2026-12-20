@@ -9,7 +9,8 @@
       { "itemId": "training_crossbow", "price": 20 },
       { "itemId": "paper_fan", "price": 20 },
       { "itemId": "padded_vest", "price": 15 },
-      { "itemId": "straw_sandals", "price": 8 }
+      { "itemId": "straw_sandals", "price": 8 },
+      { "itemId": "mount_camp_horse", "price": 300 }
     ]
   },
   "blacksmith": {

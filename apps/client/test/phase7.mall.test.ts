@@ -42,8 +42,11 @@ describe("mall logic", () => {
     expect(productView(ny, null, inside, "th")).toMatchObject({ price: 1080, basePrice: 1350, discount: 20 });
     expect(categoryProducts("summon", T0).map((p) => p.id)).not.toContain(ny.id);
     expect(categoryProducts("summon", inside).map((p) => p.id)).toContain(ny.id);
+    const outfit = productView(mall.productById.get("outfit_crimson_hanfu")!, null, T0, "en");
+    expect(outfit).toMatchObject({ comingSoon: true, onSale: false, name: "Cinnabar Hanfu" });
+    // Mounts are on sale since riding exists.
     const horse = productView(mall.productById.get("mount_ferghana_horse")!, null, T0, "en");
-    expect(horse).toMatchObject({ comingSoon: true, onSale: false, name: "Blood-Sweating Horse of Dayuan" });
+    expect(horse).toMatchObject({ comingSoon: false, onSale: true, name: "Blood-Sweating Horse of Dayuan" });
   });
 
   it("formats baht from satang and maps every mall error to a text", () => {
@@ -179,10 +182,10 @@ describe("mall windows (jsdom)", () => {
         },
       }),
     );
-    button(win, "Mounts").click();
-    const horse = win.querySelector<HTMLElement>('[data-product="mount_ferghana_horse"]')!;
-    expect(horse.textContent).toContain("Coming soon");
-    expect(horse.querySelector("button")).toBeNull();
+    button(win, "Outfits & Weapon Skins").click();
+    const outfit = win.querySelector<HTMLElement>('[data-product="outfit_crimson_hanfu"]')!;
+    expect(outfit.textContent).toContain("Coming soon");
+    expect(outfit.querySelector("button")).toBeNull();
     button(win, "Monthly Package").click();
     expect(win.textContent).toContain("21 days left");
     button(win, "Claim 100 bound jade").click();

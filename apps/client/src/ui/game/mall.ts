@@ -439,6 +439,7 @@ function effectVars(p: MallProduct): Record<string, string | number> {
       return { days: e.days, h: gameData().camp.capHoursWithManual };
     case "barracks_expand":
       return { n: gameData().followers.config.barracks.step * e.steps };
+    case "general_slots":
     case "bag_slots":
       return { n: e.slots };
   }

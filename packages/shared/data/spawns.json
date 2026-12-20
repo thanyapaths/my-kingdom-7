@@ -25,5 +25,60 @@
     { "id": "stockade_guards", "monsterId": "mountain_bandit", "x": 0, "z": -42, "radius": 5, "count": 4 },
     { "id": "stockade_captain", "monsterId": "bandit_captain", "x": 0, "z": -46, "radius": 2, "count": 1 }
   ],
-  "test_plain": [{ "id": "test_boars", "monsterId": "wild_boar", "x": 12, "z": 12, "radius": 6, "count": 4 }]
+  "test_plain": [{ "id": "test_boars", "monsterId": "wild_boar", "x": 12, "z": 12, "radius": 6, "count": 4 }],
+  "hanzhong_basin": [
+    { "id": "paddies", "monsterId": "marsh_boar", "x": 29, "z": 26, "radius": 11, "count": 10 },
+    { "id": "pirate_landing", "monsterId": "han_river_pirate", "x": -32, "z": 18, "radius": 10, "count": 9 },
+    { "id": "reed_marsh", "monsterId": "marsh_wolf", "x": -32, "z": -30, "radius": 11, "count": 8 },
+    { "id": "rebel_camp", "monsterId": "yellow_turban_rebel", "x": 32, "z": -28, "radius": 9, "count": 9 },
+    { "id": "altar_guards", "monsterId": "yellow_turban_rebel", "x": 36, "z": -37, "radius": 4, "count": 3 },
+    {
+      "id": "altar_chieftain",
+      "monsterId": "yellow_turban_chieftain",
+      "x": 36,
+      "z": -38,
+      "radius": 2,
+      "count": 1
+    }
+  ],
+  "jianmen_pass": [
+    { "id": "cliff_foot", "monsterId": "cliff_wolf", "x": -36, "z": 34, "radius": 11, "count": 8 },
+    { "id": "raider_camp", "monsterId": "plank_road_raider", "x": 34, "z": 34, "radius": 10, "count": 9 },
+    { "id": "scree_slope", "monsterId": "stone_tusk_boar", "x": -12, "z": 8, "radius": 8, "count": 6 },
+    { "id": "scree_slope_e", "monsterId": "stone_tusk_boar", "x": 14, "z": 8, "radius": 8, "count": 5 },
+    { "id": "garrison", "monsterId": "turncoat_guard", "x": -32, "z": -36, "radius": 10, "count": 9 },
+    { "id": "fort_guards", "monsterId": "turncoat_guard", "x": 32, "z": -38, "radius": 5, "count": 4 },
+    {
+      "id": "fort_general",
+      "monsterId": "jianmen_traitor_general",
+      "x": 32,
+      "z": -40,
+      "radius": 2,
+      "count": 1
+    }
+  ],
+  "bashu_bamboo_forest": [
+    { "id": "wolf_clearing", "monsterId": "bamboo_wolf", "x": -34, "z": 32, "radius": 10, "count": 8 },
+    { "id": "boar_clearing", "monsterId": "giant_boar", "x": 34, "z": 32, "radius": 10, "count": 9 },
+    { "id": "assassin_huts", "monsterId": "forest_assassin", "x": -32, "z": -26, "radius": 9, "count": 9 },
+    { "id": "crossbow_camp", "monsterId": "rebel_crossbowman", "x": 32, "z": -24, "radius": 8, "count": 8 },
+    { "id": "shrine_guards", "monsterId": "forest_assassin", "x": 0, "z": -36, "radius": 5, "count": 3 },
+    { "id": "shrine_master", "monsterId": "assassin_master", "x": 0, "z": -38, "radius": 2, "count": 1 }
+  ],
+  "min_river_fort": [
+    { "id": "graveyard", "monsterId": "tomb_robber", "x": -38, "z": 36, "radius": 10, "count": 9 },
+    { "id": "nw_ruins", "monsterId": "ruin_wolf", "x": -38, "z": -36, "radius": 11, "count": 8 },
+    { "id": "far_bank", "monsterId": "golden_tusk_boar", "x": 48, "z": 0, "radius": 8, "count": 9 },
+    { "id": "fort_yard", "monsterId": "black_armor_rebel", "x": 0, "z": 2, "radius": 10, "count": 9 },
+    { "id": "keep_guards", "monsterId": "black_armor_rebel", "x": 2, "z": -12, "radius": 5, "count": 4 },
+    { "id": "keep_general", "monsterId": "black_armor_general", "x": 2, "z": -13, "radius": 2, "count": 1 }
+  ],
+  "songpan_highlands": [
+    { "id": "scree", "monsterId": "snow_wolf", "x": -34, "z": -32, "radius": 10, "count": 8 },
+    { "id": "qiang_camp", "monsterId": "qiang_warrior", "x": -36, "z": 32, "radius": 9, "count": 9 },
+    { "id": "pasture", "monsterId": "highland_boar", "x": 36, "z": 30, "radius": 11, "count": 10 },
+    { "id": "tubo_camp", "monsterId": "tubo_raider", "x": 34, "z": -24, "radius": 9, "count": 9 },
+    { "id": "warlord_guards", "monsterId": "tubo_raider", "x": 0, "z": -42, "radius": 5, "count": 4 },
+    { "id": "warlord", "monsterId": "tubo_warlord", "x": 0, "z": -43, "radius": 2, "count": 1 }
+  ]
 }

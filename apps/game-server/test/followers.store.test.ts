@@ -343,10 +343,17 @@ describe("summoning (GAME_SPEC 5.3.2)", () => {
     expect(await prisma.currencyLedger.count({ where: { characterId } })).toBe(0);
   });
 
-  it("pity carries across sessions: the 60th pull is SSR or better even with the worst luck", async () => {
+  it("pity carries across sessions: the 100th pull is SSR or better even with the worst luck", async () => {
     await prisma.followerAccount.create({ data: { characterId, barracksCapacity: 40 } });
     await prisma.gachaPity.create({
-      data: { characterId, bannerId: "standard", pullsSinceSSR: 59, pullsSinceUR: 59, totalPulls: 59 },
+      data: {
+        characterId,
+        bannerId: "standard",
+        pullsSinceSR: 9,
+        pullsSinceSSR: 99,
+        pullsSinceUR: 99,
+        totalPulls: 99,
+      },
     });
     await give("summon_ticket", 1);
     const r = await followers.summon(characterId, "standard", 1, "ticket", T0, () => 0.999_999);
@@ -355,19 +362,68 @@ describe("summoning (GAME_SPEC 5.3.2)", () => {
     const pity = await prisma.gachaPity.findUniqueOrThrow({
       where: { characterId_bannerId: { characterId, bannerId: "standard" } },
     });
-    expect(pity.pullsSinceSSR).toBe(0);
-    // A pity-forced pull also gives a soul of its rarity.
+    expect(pity).toMatchObject({ pullsSinceSR: 0, pullsSinceSSR: 0 });
+    // A pity-forced SSR+ pull also gives a soul of its rarity.
     expect(await bag(`soul_${r.ok ? r.value.results[0]!.rarity.toLowerCase() : "x"}`)).toBe(1);
   });
 
-  it("refuses when the barracks has no room for every result", async () => {
+  it("a ten-pull always holds an SR or better (the first pity tier, no soul)", async () => {
+    await jade(1350);
+    const r = await followers.summon(characterId, "standard", 10, "jade", T0, () => 0);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.results.map((x) => x.rarity)).toEqual([...Array(9).fill("R"), "SR"]);
+    expect(r.value.results[9]).toMatchObject({ forced: "sr" });
+    expect(r.value.results[9]!.soulItemId).toBeUndefined();
+    expect(await bag("soul_sr")).toBe(0);
+    const pity = await prisma.gachaPity.findUniqueOrThrow({
+      where: { characterId_bannerId: { characterId, bannerId: "standard" } },
+    });
+    expect(pity).toMatchObject({ pullsSinceSR: 0, pullsSinceSSR: 10, pullsSinceUR: 10 });
+  });
+
+  it("generals use their own roster: mercenaries do not block a summon, a full roster does", async () => {
     await jade(10_000);
-    for (let i = 0; i < f.config.barracks.start - 5; i++) await merc();
+    // A barracks full of mercenaries no longer stops summoning.
+    for (let i = 0; i < f.config.barracks.start; i++) await merc();
+    expect((await followers.summon(characterId, "standard", 1, "jade", T0, seededRng(1))).ok).toBe(true);
+    for (let i = 0; i < f.config.generalRoster.start - 5; i++) await general("guan_yu");
+    expect(await prisma.general.count({ where: { characterId } })).toBe(f.config.generalRoster.start - 4);
     expect(await followers.summon(characterId, "standard", 10, "jade", T0, seededRng(1))).toEqual({
       ok: false,
-      reason: "barracks_full",
+      reason: "general_roster_full",
     });
-    expect((await wallet()).jade).toBe(10_000n);
+    expect((await wallet()).jade).toBe(10_000n - 150n);
+  });
+
+  it("releases an unwanted general; deployed ones need a recall, valuable ones a confirmation", async () => {
+    const r = await general("xu_huang");
+    const ssr = await general("guan_yu");
+    const levelled = await general("xu_huang", 1, 5);
+    const out = await general("fan_kuai");
+    await prisma.general.update({ where: { id: out.id }, data: { activeSlot: 0 } });
+    expect(await followers.releaseGeneral(characterId, out.id, true)).toEqual({
+      ok: false,
+      reason: "recall_first",
+    });
+    expect(await followers.releaseGeneral(characterId, ssr.id, false)).toEqual({
+      ok: false,
+      reason: "release_needs_confirm",
+    });
+    expect(await followers.releaseGeneral(characterId, levelled.id, false)).toEqual({
+      ok: false,
+      reason: "release_needs_confirm",
+    });
+    expect(await followers.releaseGeneral(characterId, r.id, false)).toEqual({ ok: true, value: undefined });
+    expect(await followers.releaseGeneral(characterId, ssr.id, true)).toEqual({ ok: true, value: undefined });
+    expect(await followers.releaseGeneral(characterId, r.id, true)).toEqual({
+      ok: false,
+      reason: "unknown_follower",
+    });
+    expect((await prisma.general.findMany({ where: { characterId } })).map((g) => g.id).sort()).toEqual(
+      [levelled.id, out.id].sort(),
+    );
+    expect(await prisma.auditLog.count({ where: { action: "general.release" } })).toBeGreaterThanOrEqual(2);
   });
 
   it("the summon-point shop sells souls and a chosen general", async () => {

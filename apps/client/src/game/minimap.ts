@@ -27,6 +27,30 @@ export interface MinimapDot {
   z: number;
 }
 
+/** A warp gate on the maps: where it is and where it leads ("Hanzhong Basin · Lv 20–26"). */
+export interface MinimapPortal {
+  x: number;
+  z: number;
+  label: string;
+}
+
+/**
+ * Where a gate goes on the round minimap: its spot when it is in view, otherwise pinned to the rim in its
+ * direction (so the way to the next zone is always visible). Offsets in minimap metres from the centre.
+ */
+export function portalOnMinimap(
+  dx: number,
+  dz: number,
+  alpha: number,
+  radius = VIEW_RADIUS,
+): { x: number; y: number; inView: boolean } {
+  const m = toMinimap(dx, dz, alpha);
+  const d = Math.hypot(m.x, m.y);
+  const rim = radius * 0.86;
+  if (d <= rim) return { ...m, inView: true };
+  return { x: (m.x / d) * rim, y: (m.y / d) * rim, inView: false };
+}
+
 /** Cell colour for the terrain picture, from its navgrid flags. */
 export function cellColor(flags: number): string {
   if (flags & NAV_FLAGS.water) return COLORS.water;
@@ -62,6 +86,7 @@ export class Minimap {
   private grid: NavGrid | null = null;
   private wait = 0;
   private last: { self: { x: number; z: number } | null; dots: MinimapDot[] } = { self: null, dots: [] };
+  private portals: MinimapPortal[] = [];
 
   constructor() {
     this.canvas = h("canvas", { class: "minimap-canvas" }) as HTMLCanvasElement;
@@ -105,6 +130,12 @@ export class Minimap {
     if (!this.fullOpen) return false;
     this.full.hidden = true;
     return true;
+  }
+
+  /** Warp gates of the zone: a gate icon on both maps (pinned to the minimap rim when out of view), labelled on the full map. */
+  setPortals(list: readonly MinimapPortal[]) {
+    this.portals = [...list];
+    this.wait = 0;
   }
 
   setZone(grid: NavGrid, name: string) {
@@ -162,6 +193,23 @@ export class Minimap {
       const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
       dot(ctx, p.x, p.y, px * (d.kind === "npc" ? 0.011 : 0.008), color);
     }
+    // Warp gates: the gate icon and a label saying where it leads, kept inside the picture.
+    ctx.font = `600 ${Math.round(px * 0.024)}px "Noto Serif Thai", "Noto Serif SC", serif`;
+    ctx.textBaseline = "middle";
+    for (const g2 of this.portals) {
+      const p = at(g2.x, g2.z);
+      gateIcon(ctx, p.x, p.y, px * 0.02);
+      const w = ctx.measureText(g2.label).width;
+      const pad = px * 0.012;
+      const lx = Math.min(Math.max(p.x - w / 2, pad), px - w - pad);
+      const below = p.y < px * 0.12;
+      const ly = p.y + (below ? 1 : -1) * px * 0.045;
+      ctx.fillStyle = "rgba(42, 33, 27, 0.82)";
+      roundRect(ctx, lx - pad * 0.7, ly - px * 0.02, w + pad * 1.4, px * 0.04, px * 0.008);
+      ctx.fill();
+      ctx.fillStyle = COLORS.portal;
+      ctx.fillText(g2.label, lx, ly);
+    }
     const me = this.last.self;
     if (me) {
       const p = at(me.x, me.z);
@@ -211,8 +259,11 @@ export class Minimap {
         const m = toMinimap(d.x - self.x, d.z - self.z, alpha);
         if (m.x * m.x + m.y * m.y > VIEW_RADIUS * VIEW_RADIUS) continue;
         const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
-        const size = d.kind === "portal" ? 0.04 : d.kind === "npc" ? 0.026 : 0.02;
-        dot(ctx, r + m.x * k, r + m.y * k, px * size, color);
+        dot(ctx, r + m.x * k, r + m.y * k, px * (d.kind === "npc" ? 0.026 : 0.02), color);
+      }
+      for (const g2 of this.portals) {
+        const m = portalOnMinimap(g2.x - self.x, g2.z - self.z, alpha);
+        gateIcon(ctx, r + m.x * k, r + m.y * k, px * (m.inView ? 0.05 : 0.04), !m.inView);
       }
       // You: an arrow pointing the way the camera faces.
       ctx.beginPath();
@@ -228,6 +279,34 @@ export class Minimap {
     }
     ctx.restore();
   }
+}
+
+/** Warp gate: a gold ring with a dark centre (dimmer when pinned to the minimap rim). */
+function gateIcon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, pinned = false) {
+  ctx.save();
+  ctx.globalAlpha = pinned ? 0.85 : 1;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#2a211b";
+  ctx.fill();
+  ctx.lineWidth = r * 0.45;
+  ctx.strokeStyle = COLORS.portal;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.35, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.portal;
+  ctx.fill();
+  ctx.restore();
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, hh: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + hh, r);
+  ctx.arcTo(x + w, y + hh, x, y + hh, r);
+  ctx.arcTo(x, y + hh, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
 }
 
 function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {

@@ -4,23 +4,34 @@ import type { Rng } from "./rng.ts";
 /**
  * GAME_SPEC 5.3.2 — summoning historical generals.
  *   base rates R 80% / SR 15% / SSR 4.4% / UR 0.6% (gacha_banners.json, published in game)
- *   pity: a pull of SSR or better at least every `pity.ssr` pulls; UR at the `pity.ur`-th pull without one,
- *   counted per banner and stored on the server (GachaPity).
+ *   pity, in tiers (การันตีเป็นขั้น): SR or better at least every `pity.sr` pulls (optional tier), SSR or better at
+ *   least every `pity.ssr` pulls, UR at the `pity.ur`-th pull without one; the highest tier that is due wins. Counted
+ *   per banner and stored on the server (GachaPity).
  * Shared by the server (authoritative rolls with a crypto RNG) and the client (rate display only).
  */
 
 export interface PityState {
+  /** Pulls since the last SR, SSR or UR. */
+  sinceSR: number;
   /** Pulls since the last SSR or UR. */
   sinceSSR: number;
   /** Pulls since the last UR. */
   sinceUR: number;
 }
 
+export type PityTier = "sr" | "ur" | "ssr";
+
+/** Fresh counters (a banner never pulled). */
+export const NO_PITY: Readonly<PityState> = Object.freeze({ sinceSR: 0, sinceSSR: 0, sinceUR: 0 });
+
 export interface PullResult {
   rarity: Rarity;
   generalId: string;
-  /** "ssr" / "ur" when the pity counter forced this pull (it then also grants a soul, see gacha_banners.json). */
-  forced: "ssr" | "ur" | null;
+  /**
+   * The pity tier that forced this pull, or null. A forced "ssr" / "ur" pull also grants a soul (gacha_banners.json
+   * soulOnPity); the frequent "sr" tier does not.
+   */
+  forced: PityTier | null;
   pity: PityState;
 }
 
@@ -35,24 +46,38 @@ export function rollRarity(rates: Record<Rarity, number>, rng: Rng): Rarity {
   return "R"; // only reachable through floating-point rounding when the rates sum to exactly 1
 }
 
-/** The rarity of the next pull given the pity counters. */
+/** Roll among `from` in proportion to their base rates (a forced pull of "X or better"). */
+function rollAmong(rates: Record<Rarity, number>, from: readonly Rarity[], rng: Rng): Rarity {
+  const total = from.reduce((t, k) => t + rates[k], 0);
+  const r = rng() * total;
+  let acc = 0;
+  for (const k of from) {
+    acc += rates[k];
+    if (r < acc) return k;
+  }
+  return from[from.length - 1]!;
+}
+
+const SR_PLUS: readonly Rarity[] = ["SR", "SSR", "UR"];
+const SSR_PLUS: readonly Rarity[] = ["SSR", "UR"];
+
+/** The rarity of the next pull given the pity counters (the highest tier that is due wins). */
 export function pullRarity(
   banner: Pick<GachaBanner, "rates" | "pity">,
   pity: PityState,
   rng: Rng,
-): { rarity: Rarity; forced: "ssr" | "ur" | null } {
+): { rarity: Rarity; forced: PityTier | null } {
   if (pity.sinceUR + 1 >= banner.pity.ur) return { rarity: "UR", forced: "ur" };
-  if (pity.sinceSSR + 1 >= banner.pity.ssr) {
-    // Guaranteed SSR or better, split by the base SSR:UR ratio.
-    const ssr = banner.rates.SSR;
-    const ur = banner.rates.UR;
-    return { rarity: rng() * (ssr + ur) < ssr ? "SSR" : "UR", forced: "ssr" };
-  }
+  if (pity.sinceSSR + 1 >= banner.pity.ssr)
+    return { rarity: rollAmong(banner.rates, SSR_PLUS, rng), forced: "ssr" };
+  if (banner.pity.sr !== undefined && pity.sinceSR + 1 >= banner.pity.sr)
+    return { rarity: rollAmong(banner.rates, SR_PLUS, rng), forced: "sr" };
   return { rarity: rollRarity(banner.rates, rng), forced: null };
 }
 
 export function nextPity(pity: PityState, rarity: Rarity): PityState {
   return {
+    sinceSR: rarity === "R" ? pity.sinceSR + 1 : 0,
     sinceSSR: rarity === "SSR" || rarity === "UR" ? 0 : pity.sinceSSR + 1,
     sinceUR: rarity === "UR" ? 0 : pity.sinceUR + 1,
   };
@@ -105,39 +130,55 @@ export function pull(
 
 /**
  * Long-run share of each rarity including pity (what a player actually gets on average), computed exactly from
- * the renewal structure: a cycle runs from one UR to the next; dp[s] is the chance of reaching the next pull of
- * the cycle with `s` pulls since the last SSR+. Rate = expected count per cycle / expected cycle length.
+ * the renewal structure: a cycle runs from one UR to the next; dp[r][s] is the chance of reaching the next pull of
+ * the cycle with `r` pulls since the last SR+ and `s` since the last SSR+. Rate = expected count per cycle / expected
+ * cycle length.
  */
 export function effectiveRates(banner: Pick<GachaBanner, "rates" | "pity">): Record<Rarity, number> {
   const { rates, pity } = banner;
+  const hasSr = pity.sr !== undefined;
+  const rows = hasSr ? pity.sr! : 1;
+  const cols = pity.ssr;
   const count: Record<Rarity, number> = { R: 0, SR: 0, SSR: 0, UR: 0 };
-  let dp = new Float64Array(pity.ssr);
+  const srShare = (k: Rarity) => rates[k] / (rates.SR + rates.SSR + rates.UR);
+  const ssrShare = (k: Rarity) => rates[k] / (rates.SSR + rates.UR);
+  let dp = new Float64Array(rows * cols);
   dp[0] = 1;
   let expectedLength = 0;
   for (let u = 0; u < pity.ur; u++) {
-    const next = new Float64Array(pity.ssr);
-    for (let s = 0; s < pity.ssr; s++) {
-      const p = dp[s]!;
-      if (p === 0) continue;
-      expectedLength += p;
-      if (u + 1 >= pity.ur) {
-        count.UR += p;
-        continue;
+    const next = new Float64Array(rows * cols);
+    const add = (r: number, s: number, p: number) => (next[r * cols + s] = next[r * cols + s]! + p);
+    for (let r = 0; r < rows; r++)
+      for (let s = 0; s < cols; s++) {
+        const p = dp[r * cols + s]!;
+        if (p === 0) continue;
+        expectedLength += p;
+        if (u + 1 >= pity.ur) {
+          count.UR += p;
+          continue;
+        }
+        if (s + 1 >= pity.ssr) {
+          count.UR += p * ssrShare("UR");
+          count.SSR += p * ssrShare("SSR");
+          add(0, 0, p * ssrShare("SSR"));
+          continue;
+        }
+        if (hasSr && r + 1 >= pity.sr!) {
+          count.SR += p * srShare("SR");
+          count.SSR += p * srShare("SSR");
+          count.UR += p * srShare("UR");
+          add(0, s + 1, p * srShare("SR"));
+          add(0, 0, p * srShare("SSR"));
+          continue;
+        }
+        count.R += p * rates.R;
+        count.SR += p * rates.SR;
+        count.SSR += p * rates.SSR;
+        count.UR += p * rates.UR;
+        add(hasSr ? r + 1 : 0, s + 1, p * rates.R);
+        add(0, s + 1, p * rates.SR);
+        add(0, 0, p * rates.SSR);
       }
-      if (s + 1 >= pity.ssr) {
-        const ur = rates.UR / (rates.SSR + rates.UR);
-        count.UR += p * ur;
-        count.SSR += p * (1 - ur);
-        next[0] = next[0]! + p * (1 - ur);
-        continue;
-      }
-      count.R += p * rates.R;
-      count.SR += p * rates.SR;
-      count.SSR += p * rates.SSR;
-      count.UR += p * rates.UR;
-      next[s + 1] = next[s + 1]! + p * (rates.R + rates.SR);
-      next[0] = next[0]! + p * rates.SSR;
-    }
     dp = next;
   }
   return {
@@ -152,7 +193,7 @@ export interface PublishedRates {
   base: Record<Rarity, number>;
   /** Including pity, long-run average. */
   effective: Record<Rarity, number>;
-  pity: { ssr: number; ur: number };
+  pity: { sr?: number; ssr: number; ur: number };
   /** Chance per pull of each general (base rates, pity excluded). */
   generals: { generalId: string; rarity: Rarity; rate: number; featured: boolean }[];
 }

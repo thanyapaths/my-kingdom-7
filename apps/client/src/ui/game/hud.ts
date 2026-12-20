@@ -51,10 +51,13 @@ export class Hud {
   readonly bagButton: HTMLButtonElement;
   readonly frame: HTMLElement;
   readonly events = h("ul", { class: "gui-events", "aria-label": "" });
+  /** Running EXP elixir / Insight Pill: "EXP ×10 · 14 min left" under the frame head, hidden when none runs. */
+  readonly boost = h("div", { class: "gui-boost", role: "status", hidden: true });
 
   private me: MeMsg | null = null;
   private silverValue: number | null = null;
   private rateEvents: RateEvent[] = [];
+  private expBoost: { until: number; multiplier: number } | null = null;
 
   constructor(onBag: () => void) {
     this.bagButton = h("button", { type: "button", class: "gui-bag-btn", onclick: onBag });
@@ -62,6 +65,7 @@ export class Hud {
       "section",
       { class: "gui-frame" },
       h("div", { class: "gui-frame-head" }, this.level, this.qi, this.silver),
+      this.boost,
       this.hp.el,
       this.mp.el,
       this.exp.el,
@@ -85,9 +89,34 @@ export class Hud {
     this.renderEvents(Date.now());
   }
 
-  /** Called periodically so finished events disappear and remaining time counts down. */
+  setExpBoost(boost: { until: number; multiplier: number } | null) {
+    this.expBoost = boost;
+    this.renderBoost(Date.now());
+  }
+
+  /** Called periodically so finished events and boosts disappear and remaining time counts down. */
   tick(now: number) {
     this.renderEvents(now);
+    this.renderBoost(now);
+  }
+
+  private renderBoost(now: number) {
+    const b = this.expBoost;
+    if (!b || b.until <= now) {
+      this.expBoost = null;
+      this.boost.hidden = true;
+      this.boost.replaceChildren();
+      return;
+    }
+    const left = remainingParts(b.until - now);
+    const time = t(left.key, left.vars);
+    this.boost.hidden = false;
+    this.boost.title = t("hud.boostTitle", { x: formatMultiplier(b.multiplier), time });
+    this.boost.replaceChildren(
+      h("span", { class: "gui-boost-seal", "aria-hidden": "true" }, t("event.seal")),
+      h("strong", {}, t("hud.boost", { x: formatMultiplier(b.multiplier) })),
+      h("span", { class: "gui-boost-left" }, t("event.left", { time })),
+    );
   }
 
   render() {
@@ -112,6 +141,7 @@ export class Hud {
     this.bagButton.title = t("inv.toggleHint");
     this.events.setAttribute("aria-label", t("event.label"));
     this.renderEvents(Date.now());
+    this.renderBoost(Date.now());
   }
 
   private renderEvents(now: number) {

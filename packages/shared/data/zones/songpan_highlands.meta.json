@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "zoneId": "songpan_highlands",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_waystation",
+      "x": 0,
+      "z": 49,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [
+    {
+      "id": "portal_min_river_fort",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "min_river_fort",
+      "radius": 2.5
+    }
+  ],
+  "areas": [
+    {
+      "id": "warlord_camp",
+      "x": 0,
+      "z": -43,
+      "radius": 12
+    }
+  ]
+}

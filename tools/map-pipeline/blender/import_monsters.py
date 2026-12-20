@@ -9,6 +9,11 @@ from his "Lowpoly Animated Farm Animal Pack" (both CC0). The source files are re
 <out_dir>/monsters/{wolf,boar}.glb (default out_dir: apps/client/public/assets) with the clips renamed to the
 game's idle/walk/run/attack/die and scaled to the size the client's look expects. The pig becomes a wild boar:
 dark bristly hide, black hooves and snout, and a pair of tusks skinned to the head bone.
+
+Mounts come from Horse.glb (or .gltf) of the same "Ultimate Animated Animals" pack and are written to
+<out_dir>/mounts/{horse,ferghana}.glb with idle/walk/run clips and a saddle skinned to the back. The ferghana
+("blood-sweating horse") is the same horse recoloured chestnut red with a gilded saddle. A model whose source
+file is not in the folder is skipped, so the mounts can be converted without the wolf and pig sources.
 """
 
 import itertools
@@ -72,6 +77,72 @@ def _flat_material(name, rgb):
     return m
 
 
+def _recolor(mesh, colors):
+    """Replace the base colour of the named materials of the horse mesh: {material name: rgb}."""
+    for i, m in enumerate(mesh.data.materials):
+        if m.name in colors:
+            mesh.data.materials[i] = _flat_material(f"{m.name}_{len(bpy.data.materials)}", colors[m.name])
+
+
+def _saddle(arm, seat, cloth, trim):
+    """A saddle and a hanging saddle cloth on the horse's back, weighted fully to the Torso2 bone.
+
+    Coordinates are in Blender world space of the imported horse (faces -Y, back top at z ≈ 3.42 around y = 0);
+    convert() scales everything afterwards.
+    """
+    import bmesh  # after bpy: the bpy module only provides it once bpy is loaded
+
+    horse = next(o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm)
+    me = horse.data
+    to_local = horse.matrix_world.inverted()
+    base = len(me.materials)
+    for m in (seat, cloth, trim):
+        me.materials.append(m)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    group = horse.vertex_groups["Torso2"].index
+    deform = bm.verts.layers.deform.verify()
+
+    def box(x0, x1, y0, y1, z0, z1, mat):
+        corners = [Vector((x, y, z)) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]
+        vs = []
+        for c in corners:
+            v = bm.verts.new(to_local @ c)
+            v[deform][group] = 1.0
+            vs.append(v)
+        for quad in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+            f = bm.faces.new([vs[i] for i in quad])
+            f.material_index = base + mat
+
+    # Saddle cloth draped over both flanks, then the seat with a raised pommel (front, -Y) and cantle (back).
+    box(-0.78, 0.78, -0.55, 0.75, 2.75, 3.38, 1)
+    box(-0.8, 0.8, -0.58, 0.78, 2.7, 2.78, 2)
+    box(-0.55, 0.55, -0.45, 0.65, 3.34, 3.52, 0)
+    box(-0.32, 0.32, -0.52, -0.3, 3.45, 3.8, 0)
+    box(-0.42, 0.42, 0.48, 0.68, 3.45, 3.72, 0)
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+
+
+def _horse(arm):
+    _saddle(arm, _flat_material("saddle_leather", (0.12, 0.05, 0.025)), _flat_material("saddle_cloth", (0.32, 0.03, 0.02)), _flat_material("saddle_trim", (0.55, 0.4, 0.1)))
+
+
+def _ferghana(arm):
+    horse = next(o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm)
+    _recolor(horse, {"Main": (0.3, 0.045, 0.015), "Main_Dark": (0.17, 0.025, 0.01), "Main_Light": (0.45, 0.09, 0.03), "Hair": (0.02, 0.008, 0.005)})
+    _saddle(arm, _flat_material("saddle_lacquer", (0.25, 0.02, 0.015)), _flat_material("saddle_brocade", (0.6, 0.42, 0.08)), _flat_material("saddle_gold", (0.85, 0.62, 0.15)))
+
+
+HORSE_CLIPS = {"Idle": "idle", "Walk": "walk", "Gallop": "run"}
+
+# Mounts: written to <out>/mounts/<kind>.glb. Same columns as MONSTERS; the source may be .gltf or .glb.
+MOUNTS = {
+    "horse": ("Horse", 0.48, HORSE_CLIPS, _horse),
+    "ferghana": ("Horse", 0.5, HORSE_CLIPS, _ferghana),
+}
+
 # source file, uniform scale, {source clip: game clip}, extra dressing
 MONSTERS = {
     "wolf": (
@@ -100,6 +171,8 @@ def convert(src, scale, clips, dress, out):
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     if dress:
         dress(arm)
+    # Some exports carry the pack's ×100 armature scale; the target size is relative to the imported model.
+    scale *= arm.scale.x
     arm.scale = (scale, scale, scale)
     bpy.context.view_layer.objects.active = arm
     for o in bpy.data.objects:
@@ -151,8 +224,14 @@ def main():
         sys.exit("usage: import_monsters.py -- <quaternius_gltf_dir> [out_dir]")
     src_dir = os.path.abspath(argv[0])
     out = os.path.abspath(argv[1] if len(argv) > 1 else "apps/client/public/assets")
-    for kind, (file, scale, clips, dress) in MONSTERS.items():
-        convert(os.path.join(src_dir, file), scale, clips, dress, os.path.join(out, "monsters", f"{kind}.glb"))
+    jobs = [("monsters", k, v) for k, v in MONSTERS.items()] + [("mounts", k, v) for k, v in MOUNTS.items()]
+    for folder, kind, (file, scale, clips, dress) in jobs:
+        stem = os.path.splitext(file)[0]
+        src = next((os.path.join(src_dir, stem + ext) for ext in (".gltf", ".glb") if os.path.exists(os.path.join(src_dir, stem + ext))), None)
+        if src is None:
+            print("skipped", kind, "(no", stem + ".gltf/.glb in", src_dir + ")")
+            continue
+        convert(src, scale, clips, dress, os.path.join(out, folder, f"{kind}.glb"))
 
 
 if __name__ == "__main__":

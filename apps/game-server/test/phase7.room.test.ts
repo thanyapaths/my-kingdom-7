@@ -294,4 +294,31 @@ describe("Item Mall over the WebSocket", () => {
     ).toBe(0);
     await room.leave();
   });
+
+  it("an Insight Pill ×10 multiplies kill EXP and its boost comes back on the next login", async () => {
+    const p = await makePlayer("Sage", 1000);
+    const first = await join(p);
+    first.room.send("mallBuy", {
+      productId: "exp_boost_x10",
+      quantity: 1,
+      idempotencyKey: "pill-x10-01",
+      pay: "jade",
+    });
+    await until(() => first.got.results.length === 1);
+    const it = await prisma.itemInstance.findFirstOrThrow({
+      where: { ownerId: p.character.id, itemDefId: "exp_boost_x10" },
+    });
+    first.room.send("useItem", { itemId: it.id });
+    await until(() => first.got.boost.length === 1);
+    expect(first.got.boost[0]).toMatchObject({ multiplier: 10 });
+    expect(first.got.boost[0]).not.toHaveProperty("resumed");
+    const live = [...liveRooms].find((r) => r.zone.def.id === "test_plain")!;
+    expect(live.mall.expMultiplier(p.character.id)).toBe(10);
+    await first.room.leave();
+
+    const again = await join(p);
+    await until(() => again.got.boost.length === 1);
+    expect(again.got.boost[0]).toEqual({ ...first.got.boost[0], resumed: true });
+    await again.room.leave();
+  });
 });

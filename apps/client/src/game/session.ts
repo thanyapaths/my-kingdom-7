@@ -29,7 +29,7 @@ import { INTERP_DELAY_MS } from "./interp.ts";
 import { Predictor } from "./prediction.ts";
 import { loadZoneData, type ZoneClientData } from "./zones.ts";
 import { Minimap } from "./minimap.ts";
-import { PortalMarkers, portalEntered } from "./portals.ts";
+import { PortalMarkers, portalEntered, portalLabel } from "./portals.ts";
 import type { ZonePortal } from "./zones.ts";
 
 const GAME_URL = import.meta.env.VITE_GAME_URL ?? "ws://localhost:2567";
@@ -126,6 +126,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     setPortals(list: readonly ZonePortal[]) {
       portals?.dispose();
       portals = list.length ? new PortalMarkers(game.scene, list) : null;
+      minimap.setPortals(list.map((p) => ({ x: p.x, z: p.z, label: portalLabel(p.targetZoneId) })));
     },
     /** Minimap: you, and every other living entity in view, turned to match the camera. */
     tickMinimap(dt: number, world: EntityWorld) {
@@ -134,7 +135,6 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       const dots = [...world.views.values()]
         .filter((v) => v !== world.self && v.alive)
         .map((v) => ({ kind: v.state.kind, x: v.anchor.position.x, z: v.anchor.position.z }));
-      for (const p of portals?.portals ?? []) dots.push({ kind: "portal", x: p.x, z: p.z });
       minimap.update(dt, me, dots, game.cam.camera.alpha);
     },
     tickHud(dt: number) {
@@ -371,7 +371,13 @@ export async function startOnline(
     },
   });
   // Warm the shared models while connecting.
-  for (const m of [...CHARACTER_MODELS, "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
+  for (const m of [
+    ...CHARACTER_MODELS,
+    "monsters/boar.glb",
+    "monsters/wolf.glb",
+    "monsters/dummy.glb",
+    "mounts/horse.glb",
+  ])
     void s.game.models.load(m);
   const client = new Client(GAME_URL.replace(/^ws/, "http"));
 
@@ -517,7 +523,8 @@ export async function startOnline(
 
     const cfg = gameData().config.movement;
     // Phase 2 has no slows: AGI and gear only make players faster than the base walk speed.
-    const predictor = new Predictor(zone.grid, cfg.walkSpeed, [cfg.walkSpeed, cfg.walkSpeed * 2]);
+    // AGI, gear, stance, buffs and a horse (up to +70%) only make players faster than the base walk speed.
+    const predictor = new Predictor(zone.grid, cfg.walkSpeed, [cfg.walkSpeed * 0.5, cfg.walkSpeed * 3.5]);
     let haveSelf = false;
     // The server sends the exact movement speed (base × AGI/gear), so prediction does not have to guess it.
     r.onMessage("me", (m: { speed?: number }) => {
@@ -796,6 +803,27 @@ function autoView(ui: GameUi, world: EntityWorld, spawn: { x: number; z: number 
   };
 }
 
+/** Sandbox stand-ins → the monsters a zone really spawns, matched by model (see startSandbox). */
+export function sandboxRecast(zoneId: string): Record<string, string> {
+  const data = gameData();
+  const here = (data.spawns[zoneId] ?? []).map((s) => data.monsterById.get(s.monsterId)).filter((m) => !!m);
+  if (zoneId === "changan_outskirts" || zoneId === "test_plain" || !here.length) return {};
+  const byModel = (model: string) => here.find((m) => m.model === model)?.id;
+  const out: Record<string, string> = {};
+  const want: Record<string, string> = {
+    wild_boar: "boar",
+    grey_wolf: "wolf",
+    bandit_scout: "bandit",
+    bandit_chief: "bandit_chief",
+    training_dummy: "deserter",
+  };
+  for (const [from, model] of Object.entries(want)) {
+    const to = byModel(model);
+    if (to) out[from] = to;
+  }
+  return out;
+}
+
 /**
  * Offline scene test: same scene, camera, models and movement code, simulated locally against the generated
  * navgrid. Used to check rendering and frame rate without running the servers. T cycles the weapon in hand.
@@ -871,18 +899,23 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       "other",
       base({ kind: "player", name: "Wanderer", level: 3, x: -3, z: -4, weapon: "weapons/spear.glb" }),
     ],
+    [
+      "rider",
+      base({
+        kind: "player",
+        name: "Rider",
+        level: 12,
+        x: -7,
+        z: -2,
+        facing: 1.2,
+        weapon: "",
+        mount: "ferghana",
+      }),
+    ],
   ]);
-  // The Qinling foothills preview their own Lv 10–20 cast in the same spots.
-  const recast: Record<string, string> =
-    zoneId === "qinling_foothills"
-      ? {
-          wild_boar: "tusked_boar",
-          grey_wolf: "black_wolf",
-          bandit_scout: "mountain_bandit",
-          bandit_chief: "bandit_captain",
-          training_dummy: "deserter_spearman",
-        }
-      : {};
+  // Field zones preview their own cast in the same spots: each test monster becomes the zone's monster with the
+  // same model (the boss stands in for the chief, a deserter for the dummy).
+  const recast = sandboxRecast(zoneId);
   for (const [id, st] of states) {
     if (id !== "self") {
       st.x += zone.spawn.x;
@@ -909,8 +942,19 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       s.markers.click(x, z, performance.now());
     },
   });
+  // Sandbox riding: R cycles on foot → camp horse → ferghana; mounts use the items' speed bonus.
+  const mounts = ["", ...gameData().items.flatMap((i) => (i.mount ? [i.mount.model] : []))];
+  let mountIndex = 0;
+  const mountSpeed = (m: string) =>
+    1 + (gameData().items.find((i) => i.mount?.model === m)?.mount?.speedPercent ?? 0);
   const onKey = (e: KeyboardEvent) => {
-    if (e.key.toLowerCase() !== "t") return;
+    const k = e.key.toLowerCase();
+    if (k === "r") {
+      mountIndex = (mountIndex + 1) % mounts.length;
+      states.get("self")!.mount = mounts[mountIndex]!;
+      return;
+    }
+    if (k !== "t") return;
     weaponIndex = (weaponIndex + 1) % weapons.length;
     states.get("self")!.weapon = weapons[weaponIndex]!;
   };
@@ -943,6 +987,9 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
         if (now >= nextSwing) {
           nextSwing = now + 1000;
           me.action++;
+          // Like the server: attacking gets you off the horse.
+          me.mount = "";
+          mountIndex = 0;
           const dmg = 5 + Math.floor(Math.random() * 10);
           const crit = Math.random() < 0.15;
           const miss = !crit && Math.random() < 0.1;
@@ -965,7 +1012,7 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       } else goal = null;
     }
     Object.assign(self, wish);
-    stepMovement(self, dt, speed, zone.grid);
+    stepMovement(self, dt, speed * mountSpeed(me.mount ?? ""), zone.grid);
     const gate = portalEntered(zone.portals, self, inPortal);
     inPortal = gate.inside;
     if (gate.entered) {

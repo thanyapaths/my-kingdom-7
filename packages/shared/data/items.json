@@ -200,5 +200,15 @@
     "stackable": true,
     "maxStack": 10,
     "sellPrice": 0
+  },
+  {
+    "id": "mount_camp_horse",
+    "name": { "th": "ม้าศึกค่ายฝึก", "en": "Camp Warhorse" },
+    "type": "special",
+    "grade": "green",
+    "levelReq": 5,
+    "stackable": false,
+    "mount": { "model": "horse", "speedPercent": 0.4 },
+    "sellPrice": 60
   }
 ]

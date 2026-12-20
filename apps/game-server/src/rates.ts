@@ -104,8 +104,9 @@ export class RatesService {
     return { now, zoneId, level, localMinutesOfDay: h! * 60 + m! };
   }
 
-  multiplier(key: RateKey, zoneId: string, level: number, now = new Date()): number {
-    return resolveMultiplier(key, this.rates, this.events, this.ctx(zoneId, level, now));
+  /** `personalBuff` (an EXP elixir / Insight Pill) is inside the cap, so pill × event never passes rates.json caps. */
+  multiplier(key: RateKey, zoneId: string, level: number, now = new Date(), personalBuff = 1): number {
+    return resolveMultiplier(key, this.rates, this.events, this.ctx(zoneId, level, now), personalBuff);
   }
 
   /** Events active right now for this zone and level (shown in the client HUD). */

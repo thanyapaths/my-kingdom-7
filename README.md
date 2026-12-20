@@ -144,16 +144,32 @@ locales/            ข้อความในเกม th.json / en.json
 | `MOCK_PAYMENT_WEBHOOK_SECRET`       | กุญแจ HMAC ที่ mock ใช้เซ็น webhook (≥ 32 ตัวอักษร สุ่มเอง ห้าม commit)                                     |
 | `PAYMENT_WEBHOOK_TOLERANCE_SECONDS` | webhook ที่ timestamp ห่างจากนาฬิกา server เกินนี้ถูกปฏิเสธ (กันส่งซ้ำ) ค่าเริ่มต้น 300                           |
 
+## ขี่ม้าและความเร็วเคลื่อนที่ (GAME_SPEC 9.4)
+
+- **ความเร็วเคลื่อนที่** = ความเร็วเดินพื้นฐาน 4 ม./วิ × (AGI สูงสุด +30%) × (ท่วงท่า + บัฟ/ดีบัฟ + ม้าที่ขี่) คำนวณฝั่ง server ทั้งหมด แสดงในหน้าต่างตัวละคร (C) เป็น "ม./วิ (+%)" พร้อมพาหนะที่ใช้อยู่
+- **ม้า** เป็นไอเทมในกระเป๋า (ไม่ต้องสวมใส่ ไม่หมดไปเมื่อใช้): ม้าศึกค่ายฝึก (Lv 5, +40%, ขายที่พ่อค้าค่ายฝึก 300 ตำลึง) และม้าเหงื่อโลหิตแห่งต้าหว่าน (+70%, ร้านหยก 1,280 หยก) — ค่าอยู่ใน `items.json` / `mall_items.json` ช่อง `mount: { model, speedPercent }`
+- ขึ้น/ลง: ดับเบิลคลิกม้าในกระเป๋า (หรือคลิกขวา → ขี่ม้า), ปุ่ม **R** (เลือกม้าที่เร็วที่สุดในกระเป๋า) หรือปุ่มในหน้าต่างตัวละคร — ขึ้นม้าไม่ได้ขณะต่อสู้ (5 วินาทีหลังตี/โดนตี), ตายหรือติดมึน; โจมตีหรือใช้สกิลแล้วลงจากม้าเอง (ขี่เข้าไปหามอนแล้วกระโดดลงฟันทีแรก), ตายก็ลง
+- ผู้เล่นคนอื่นเห็นม้าผ่านช่อง `mount` ของ entity; สถานะการขี่ไม่บันทึกข้ามการล็อกอิน/วาปโซน
+- `?sandbox`: กด R วนเดินเท้า → ม้าศึก → ม้าเหงื่อโลหิต และมีผู้เล่นตัวอย่างขี่ม้าอยู่ทางซ้าย
+
 ## โมเดลตัวละครและฉาก (ลายเส้นหมึก)
 
 โมเดลมาจากแพ็กฟรีไลเซนส์ CC0 (KayKit ของ Kay Lousberg และ Quaternius ดูรายชื่อใน `apps/client/public/assets/CREDITS.md`) แปลงด้วยสคริปต์ใน `tools/map-pipeline` ส่วนที่ยังสร้างเองด้วยสคริปต์ Blender คือหมูป่า หุ่นฟาง ทวน พัด และกอหญ้า ตัวแพ็กไม่ได้ commit เข้า repo มีแค่ไฟล์ที่แปลงแล้ว ไม่ใช้ asset ที่ริปมาจากเกมอื่น
 
 - **ตัวละคร** มาจาก KayKit Character Pack: Adventurers ของ Kay Lousberg (CC0 ดู `apps/client/public/assets/CREDITS.md`) แปลงด้วย `tools/map-pipeline/src/kaykit.ts` เป็น 5 ตัวบน rig เดียวกัน: `rogue.glb` (ผู้เล่น), `knight.glb` (ครูฝึก ทูต ทหารรับจ้าง ขุนพล), `mage.glb` ตัดหมวกแม่มดออกให้เป็นบัณฑิตมวยผม (อาจารย์สำนัก พ่อค้า ขุนพลที่ถือพัด), `barbarian.glb` (หัวหน้าโจร ช่างตีเหล็ก), `rogue_hooded.glb` (โจร) — เก็บแค่ท่า idle/walk/run/attack/die, ถอดอาวุธที่ติดมากับตัว, เพิ่มจุด `attach_hand_R` ที่ `handslot.r`; ตัวละครใช้ texture atlas จึงย้อมสีได้เฉพาะผ้าคลุมหลัง (วัสดุ `cloth`) ตาม NPC/สาย/ขุนพล
 - **มอน**: หมาป่า (Ultimate Animated Animals) และหมูป่า (หมูจาก Lowpoly Animated Farm Animal Pack ย้อมสีเข้มและเพิ่มเขี้ยว) มาจาก Quaternius (CC0) แปลงด้วย `blender/import_monsters.py`; หุ่นฟางยังสร้างใน `blender/make_models.py`
+- **ม้า (สัตว์ขี่)**: ม้าจาก Ultimate Animated Animals ของ Quaternius (CC0) แปลงด้วย `blender/import_monsters.py` เป็น `mounts/horse.glb` (ม้าศึกค่ายฝึก สีน้ำตาล อานหนังผ้าแดง) และ `mounts/ferghana.glb` (ม้าเหงื่อโลหิต ย้อมสีแดงเข้ม อานทอง) มีท่า idle/walk/run และอานที่ผูกกับกระดูกหลังม้า — ตัวละครนั่งบนอานโดยยกตัวขึ้นและงอขาด้วยโค้ดฝั่ง client (`entities.ts`) แล้วขยับขึ้นลงตามจังหวะม้าวิ่ง
 - **อาวุธ** (`src/kaykit.ts`): ดาบและหน้าไม้จาก KayKit, ทวนพู่แดงและพัดสร้างในสคริปต์ — ทุกชิ้นอยู่ในพิกัดของ `handslot.r` (ด้ามที่จุดกำเนิด ใบไปทาง +Y); ทวนกับพัดหมุนให้ตั้งตรงข้างตัวในท่า idle
 - **ฉาก** (`blender/scenes.py`, `blender/mk7_kaykit.py`): ใช้ชิ้นส่วนจาก [KayKit Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) ของ Kay Lousberg (CC0, ดู `apps/client/public/assets/CREDITS.md`) — บ้าน หอคอยประตูค่าย ค่ายบัญชาการ (barracks) เต็นท์ รั้วไม้ กำแพงหิน ธงสำนัก เป้าซ้อมยิง ชั้นวางอาวุธ บ่อน้ำ ถัง ลัง กระสอบ ต้นไม้ หิน พืชน้ำ และแนวป่า/ภูเขานอกขอบแผนที่ ปรับขนาดเป็นเมตร (ตัวละครสูง ~2 m บ้าน ~6 × 4.5 m) ใช้ texture atlas เดียวกันทั้งโซน; กอหญ้ายังเป็นแบบ procedural (`mk7_props.py`) — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
 - **โซนเชิงเขาฉินหลิง** (`qinling_foothills`, มอนแนะนำ Lv 10–20): จุดพักทางใต้ + ประตูวาปกลับชานเมืองฉางอาน, หมูป่าเขี้ยวเหล็ก Lv 11 (ทุ่งตะวันตกเฉียงใต้), โจรภูเขา Lv 13 (ป่าสนตะวันตกเฉียงเหนือ), หมาป่าดำ Lv 16 (เนินหินตะวันออกเฉียงเหนือ), ทหารหนีทัพถือทวน Lv 18 (ค่ายตะวันออก), นายกองโจรภูเขา Lv 20 (ค่ายไม้ทางเหนือ) — เข้าทางประตูวาปฝั่งตะวันออกของชานเมืองฉางอาน (58, 10)
-- **ประตูวาป** (`mk7_marker="portal"` ใน Blender → `meta.portals`): client วาดวงแหวนเรืองแสงพร้อมป้ายชื่อโซนปลายทาง/เลเวลแนะนำ เดินเข้าวงแล้ว client ส่ง `usePortal` — server ตรวจระยะเอง แล้วย้ายตัวละครไปยืนห่างประตูขากลับของโซนปลายทาง 5 m (บอทองครักษ์ไม่วาป); ใน `?sandbox` เดินเข้าวงจะโหลดฉากของโซนปลายทาง และใส่ `&x=..&z=..` เพื่อเริ่มที่จุดอื่นได้
+- **โซน Lv 20–50 สายเหลียงโจว** (`blender/scenes_liangzhou.py`, ขนาด 120 × 120 m เท่ากันทุกโซน: จุดพักทางใต้ + ประตูวาปกลับที่ (0, 56), ประตูไปโซนถัดไปที่ปลายถนนทางเหนือ (0, −56)) — ต่อจากเชิงเขาฉินหลิงทางประตูมุมตะวันออกเฉียงเหนือ (50, −54):
+  - **แอ่งฮั่นจง** (`hanzhong_basin`, Lv 20–26): แม่น้ำฮั่นกลางแผนที่มีจุดข้าม 2 จุด, หมูป่าหนองน้ำ 21 (นาข้าว), โจรสลัดแม่น้ำฮั่น 22 (ท่าเรือ), หมาป่าหนองอ้อ 24 (หนองน้ำ), กบฏโพกผ้าเหลือง 25 (ค่าย) + บอส หัวหน้ากบฏโพกผ้าเหลือง 26 (แท่นบูชา)
+  - **ด่านเจี้ยนเหมิน** (`jianmen_pass`, Lv 26–32): หน้าผาสองข้างบีบเป็นช่องเขา มีกำแพงด่านและประตูกลางหุบ, หมาป่าหน้าผา 27, โจรทางเลียบผา 28, หมูป่าเขี้ยวหิน 29, ทหารรักษาด่านทรยศ 31 + บอส ขุนพลทรยศแห่งเจี้ยนเหมิน 32 (ค่ายตะวันออกเฉียงเหนือ)
+  - **ป่าไผ่ปาสู่** (`bashu_bamboo_forest`, Lv 32–38): ป่าทึบมีลำธารและลานโล่ง, หมาป่าป่าไผ่ 33, มือสังหารป่าไผ่ 34, หมูป่ายักษ์ 35, พลหน้าไม้กบฏ 37 + บอส เจ้าสำนักมือสังหาร 38 (ศาลเจ้าร้างบนถนน)
+  - **ซากป้อมริมแม่น้ำหมิน** (`min_river_fort`, Lv 38–44): ป้อมพังกลางแผนที่ แม่น้ำหมินฝั่งตะวันออกมีจุดข้าม 2 จุด, โจรขุดสุสาน 39, หมาป่าซากเมือง 40, หมูป่าเขี้ยวทอง 41 (ฝั่งตรงข้ามแม่น้ำ), ทหารกบฏเกราะดำ 42 + บอส แม่ทัพกบฏเกราะดำ 44 (หน้าหอป้อม)
+  - **ที่ราบสูงซงพาน** (`songpan_highlands`, Lv 44–50, โซนสุดท้ายตอนนี้): ทะเลสาบกลางแผนที่, หมาป่าหิมะ 45, นักรบเผ่าเชียง 46, หมูป่าที่ราบสูง 47, ทหารปล้นทูโป๋ 48 + บอส จอมทัพทูโป๋ 50 (ค่ายกำแพงหินทางเหนือ)
+  - ค่าสถานะมอนไล่ตามเลเวล (HP ≈ 11.6·L^1.4, ATK ≈ 3·L, EXP ≈ 1.85·L^1.8 คือราว 60–70 ตัวต่อเลเวลตามสูตร EXP เดิม 100·L^1.8; บอส HP ×4, EXP ×4.5) เพดานเลเวลตัวละครคือ 120 อยู่แล้วจึงไม่ต้องแก้; ดรอปใช้ไอเทมที่มีอยู่ (หินตีบวกกลาง/สูง, ป้ายเลื่อนขั้นทองแดง/เงิน/ทอง ตามช่วงเลเวล)
+- **ประตูวาป** (`mk7_marker="portal"` ใน Blender → `meta.portals`): client วาดวงแหวนเรืองแสงพร้อมป้ายชื่อโซนปลายทาง/เลเวลแนะนำ และแสดงเป็นไอคอนวงทองบนมินิแมป (ประตูที่อยู่นอกระยะจะเกาะขอบมินิแมปตามทิศ) และบนแผนที่เต็ม (N) พร้อมป้ายชื่อโซนปลายทาง เดินเข้าวงแล้ว client ส่ง `usePortal` — server ตรวจระยะเอง แล้วย้ายตัวละครไปยืนห่างประตูขากลับของโซนปลายทาง 5 m (บอทองครักษ์ไม่วาป); ใน `?sandbox` เดินเข้าวงจะโหลดฉากของโซนปลายทาง และใส่ `&x=..&z=..` เพื่อเริ่มที่จุดอื่นได้
 - ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
 
 สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`) — ฉากต้องมีแพ็ก KayKit อยู่ใน `$MK7_KAYKIT_DIR` (ค่าเริ่มต้น `/tmp/kk`; ไม่ commit แพ็กเข้า repo มีแค่ไฟล์โซนที่สร้างแล้ว):
@@ -163,10 +179,11 @@ git clone --depth 1 https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexago
 # ตัวละครและอาวุธ: ดาวน์โหลด KayKit Character Pack: Adventurers 1.0 (https://kaylousberg.itch.io/kaykit-adventurers
 # หรือ github.com/KayKit-Game-Assets) แล้วชี้ไปที่โฟลเดอร์ที่แตกไฟล์ (ไม่ commit ตัวแพ็กเข้า repo)
 pnpm --filter @mk7/map-pipeline kaykit /abs/path/KayKit-Character-Pack-Adventures-1.0   # เขียนลง apps/client/public/assets
-# หมาป่า/หมูป่า: โฟลเดอร์ที่มี Wolf.gltf (Ultimate Animated Animals) และ Pig.gltf + Pig.bin (Lowpoly Animated Farm Animal Pack) ของ Quaternius
+# หมาป่า/หมูป่า/ม้า: โฟลเดอร์ที่มี Wolf.gltf และ Horse.gltf (หรือ .glb) จาก Ultimate Animated Animals และ Pig.gltf + Pig.bin
+# (Lowpoly Animated Farm Animal Pack) ของ Quaternius — ไฟล์ที่ไม่มีในโฟลเดอร์จะถูกข้าม
 python tools/map-pipeline/blender/import_monsters.py -- /abs/path/glTF apps/client/public/assets
 python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
-for z in test_plain changan_outskirts graduation_camp qinling_foothills; do
+for z in test_plain changan_outskirts graduation_camp qinling_foothills hanzhong_basin jianmen_pass bashu_bamboo_forest min_river_fort songpan_highlands; do
   python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb
   pnpm map:build $z
 done
