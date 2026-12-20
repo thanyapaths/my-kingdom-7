@@ -27,7 +27,8 @@
         { "itemId": "hp_potion_small", "chance": 0.15, "min": 1, "max": 1 },
         { "itemId": "padded_vest", "chance": 0.03, "min": 1, "max": 1 },
         { "itemId": "boar_leather_cap", "chance": 0.02, "min": 1, "max": 1 },
-        { "itemId": "scripture:recruit_whirlwind", "chance": 0.01, "min": 1, "max": 1 }
+        { "itemId": "scripture:recruit_whirlwind", "chance": 0.01, "min": 1, "max": 1 },
+        { "itemId": "exp_boost_x2", "chance": 0.01, "min": 1, "max": 1 }
       ]
     },
     "bandit_scout": {
@@ -40,7 +41,8 @@
         { "itemId": "bronze_jian", "chance": 0.02, "min": 1, "max": 1 },
         { "itemId": "scripture:recruit_whirlwind", "chance": 0.02, "min": 1, "max": 1 },
         { "itemId": "promotion_token_wood", "chance": 0.01, "min": 1, "max": 1 },
-        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 3 }
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "exp_boost_x2", "chance": 0.01, "min": 1, "max": 1 }
       ]
     },
     "grey_wolf": {
@@ -51,7 +53,8 @@
         { "pool": "path_all", "chance": 0.02, "min": 1, "max": 1 },
         { "itemId": "complete_scripture_set", "chance": 0.002, "min": 1, "max": 1 },
         { "itemId": "promotion_token_wood", "chance": 0.015, "min": 1, "max": 1 },
-        { "itemId": "hardwood", "chance": 0.2, "min": 1, "max": 2 }
+        { "itemId": "hardwood", "chance": 0.2, "min": 1, "max": 2 },
+        { "itemId": "exp_boost_x2", "chance": 0.015, "min": 1, "max": 1 }
       ]
     },
     "bandit_chief": {
@@ -66,7 +69,10 @@
         { "itemId": "talisman_protection", "chance": 0.03, "min": 1, "max": 1 },
         { "itemId": "catalyst_crit", "chance": 0.03, "min": 1, "max": 1 },
         { "itemId": "catalyst_str", "chance": 0.03, "min": 1, "max": 1 },
-        { "itemId": "option_lock", "chance": 0.02, "min": 1, "max": 1 }
+        { "itemId": "option_lock", "chance": 0.02, "min": 1, "max": 1 },
+        { "itemId": "exp_boost_x2", "chance": 0.1, "min": 1, "max": 1 },
+        { "itemId": "exp_boost_x5", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "exp_boost_x10", "chance": 0.01, "min": 1, "max": 1 }
       ]
     },
     "tusked_boar": {

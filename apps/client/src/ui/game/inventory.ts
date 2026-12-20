@@ -448,6 +448,10 @@ export class InventoryWindow {
         lines.push(h("span", {}, t("tip.healHp", { pct: Math.round(d.use.healHpPercent * 100) })));
       if (d.use?.healMpPercent)
         lines.push(h("span", {}, t("tip.healMp", { pct: Math.round(d.use.healMpPercent * 100) })));
+      if (d.use?.expBoost)
+        lines.push(
+          h("span", {}, t("tip.expBoost", { x: d.use.expBoost.multiplier, m: d.use.expBoost.minutes })),
+        );
       if (d.use)
         lines.push(h("span", { class: "gui-muted" }, t("tip.cooldown", { s: d.use.cooldownMs / 1000 })));
       if (d.mount) {

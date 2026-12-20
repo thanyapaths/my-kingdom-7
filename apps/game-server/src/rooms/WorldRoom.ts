@@ -742,8 +742,13 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       spawns: this.data.spawns[def.id] ?? [],
       rng: Math.random,
       rate: (key, p) =>
-        this.deps.rates.multiplier(key, def.id, p.level) *
-        (key === "exp" ? (this.mall?.expMultiplier(p.characterId) ?? 1) : 1), // phase 7: EXP elixir
+        this.deps.rates.multiplier(
+          key,
+          def.id,
+          p.level,
+          undefined,
+          key === "exp" ? (this.mall?.expMultiplier(p.characterId) ?? 1) : 1, // phase 7: EXP elixir / Insight Pill
+        ),
       areas: this.zone.meta.areas,
     });
     // ── phase 5: followers ──

@@ -146,6 +146,30 @@
       "boundJade": true,
       "effect": { "kind": "item", "itemId": "exp_elixir", "qty": 1 },
       "limit": { "max": 5, "period": "day" }
+    },
+    {
+      "id": "exp_boost_x2",
+      "category": "convenience",
+      "priceJade": 100,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_boost_x2", "qty": 1 },
+      "limit": { "max": 5, "period": "day" }
+    },
+    {
+      "id": "exp_boost_x5",
+      "category": "convenience",
+      "priceJade": 250,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_boost_x5", "qty": 1 },
+      "limit": { "max": 3, "period": "day" }
+    },
+    {
+      "id": "exp_boost_x10",
+      "category": "convenience",
+      "priceJade": 500,
+      "boundJade": true,
+      "effect": { "kind": "item", "itemId": "exp_boost_x10", "qty": 1 },
+      "limit": { "max": 1, "period": "day" }
     }
   ]
 }

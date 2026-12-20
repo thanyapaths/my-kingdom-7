@@ -548,9 +548,10 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       if (typeof m?.amount === "number")
         for (const spec of mallToasts({ t: "monthly", m }, loc())) toasts.push(spec);
     }),
-    room.onMessage("expBoost", (m: { until: number; multiplier: number }) => {
-      if (typeof m?.multiplier === "number")
-        for (const spec of mallToasts({ t: "boost", m }, loc())) toasts.push(spec);
+    room.onMessage("expBoost", (m: { until: number; multiplier: number; resumed?: boolean }) => {
+      if (typeof m?.multiplier !== "number" || typeof m.until !== "number") return;
+      hud.setExpBoost({ until: m.until, multiplier: m.multiplier });
+      if (!m.resumed) for (const spec of mallToasts({ t: "boost", m }, loc())) toasts.push(spec);
     }),
     room.onMessage("topupCredited", (m: TopupCreditedMsg) => {
       if (!m || typeof m.orderId !== "string") return;

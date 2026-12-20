@@ -52,7 +52,11 @@ export class MallController {
 
   async join(owner: MallOwner): Promise<void> {
     const boost = await this.store.expBoost(owner.player.characterId);
-    if (boost) this.boosts.set(owner.player.characterId, boost);
+    if (boost && boost.until > this.host.now()) {
+      this.boosts.set(owner.player.characterId, boost);
+      // A boost still running from an earlier session: the HUD shows it again (no "used" toast).
+      owner.client.send("expBoost", { ...boost, resumed: true });
+    }
     await this.sendWallet(owner);
   }
 
