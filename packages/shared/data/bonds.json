@@ -57,5 +57,61 @@
     "members": ["fu_hao", "lady_pingyang", "liang_hongyu", "qin_liangyu", "wu_zetian"],
     "min": 2,
     "effects": { "atkPercent": 0.1 }
+  },
+  {
+    "id": "pilgrims_west",
+    "name": { "th": "คณะจาริกสู่ตะวันตก", "en": "Pilgrims to the West" },
+    "desc": { "th": "ATK ทั้งทีม +15%", "en": "+15% ATK for the whole team" },
+    "members": ["tang_sanzang", "sun_wukong", "zhu_bajie", "sha_wujing", "bai_long_ma"],
+    "min": 3,
+    "effects": { "atkPercent": 0.15 }
+  },
+  {
+    "id": "bull_demon_family",
+    "name": { "th": "ครอบครัวราชาปีศาจวัว", "en": "The Bull Demon's Household" },
+    "desc": { "th": "HP ทั้งทีม +12%", "en": "+12% HP for the whole team" },
+    "members": ["niu_mowang", "tieshan_gongzhu", "hong_haier"],
+    "min": 2,
+    "effects": { "hpPercent": 0.12 }
+  },
+  {
+    "id": "heavenly_court",
+    "name": { "th": "ราชสำนักสวรรค์", "en": "The Heavenly Court" },
+    "desc": { "th": "ATK ทั้งทีม +12% และ HP +8%", "en": "+12% ATK and +8% HP for the whole team" },
+    "members": ["jade_emperor", "erlang_shen", "nezha", "taishang_laojun", "xiwangmu"],
+    "min": 2,
+    "effects": { "atkPercent": 0.12, "hpPercent": 0.08 }
+  },
+  {
+    "id": "moon_and_archer",
+    "name": { "th": "นักธนูกับเทพธิดาจันทร์", "en": "The Archer and the Moon" },
+    "desc": { "th": "HP ทั้งทีม +10%", "en": "+10% HP for the whole team" },
+    "members": ["hou_yi", "chang_e"],
+    "min": 2,
+    "effects": { "hpPercent": 0.1 }
+  },
+  {
+    "id": "great_emperors",
+    "name": { "th": "มหาจักรพรรดิแห่งแผ่นดิน", "en": "Great Emperors of the Realm" },
+    "desc": { "th": "ATK ทั้งทีม +10% และ DEF ทหาร +10%", "en": "+10% ATK for the team, +10% DEF for soldiers" },
+    "members": ["qin_shi_huang", "han_wudi", "tang_taizong", "hongwu", "kangxi", "wu_zetian", "liu_bang"],
+    "min": 2,
+    "effects": { "atkPercent": 0.1, "mercDefPercent": 0.1 }
+  },
+  {
+    "id": "ming_founders",
+    "name": { "th": "พ่อลูกผู้สร้างหมิง", "en": "Father and Son of the Ming" },
+    "desc": { "th": "DEF ทหาร +12%", "en": "+12% DEF for soldiers" },
+    "members": ["hongwu", "yongle", "zheng_he"],
+    "min": 2,
+    "effects": { "mercDefPercent": 0.12 }
+  },
+  {
+    "id": "kangqian",
+    "name": { "th": "ยุครุ่งเรืองคังเฉียน", "en": "The High Qing" },
+    "desc": { "th": "ATK ทั้งทีม +8%", "en": "+8% ATK for the whole team" },
+    "members": ["kangxi", "qianlong"],
+    "min": 2,
+    "effects": { "atkPercent": 0.08 }
   }
 ]

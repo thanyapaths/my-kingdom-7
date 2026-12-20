@@ -2300,10 +2300,21 @@ span.gui-cell.empty {
   color: #4a3200;
   font-weight: bold;
 }
+/* USR: the Heavenly Court's top tier, a cinnabar-to-jade sheen above UR's gold. */
+.gui-tag.rarity-USR {
+  background: linear-gradient(90deg, #c0281e, #f0cd5e 45%, #3aa58a);
+  color: #fffaf0;
+  font-weight: bold;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
 .gui-fol-results li.rarity-SSR,
 .gui-fol-results li.rarity-UR {
   font-weight: bold;
   color: #7b4aa8;
+}
+.gui-fol-results li.rarity-USR {
+  font-weight: bold;
+  color: var(--cinnabar);
 }
 .gui-fol-table {
   border-collapse: collapse;
@@ -2492,6 +2503,12 @@ button.gui-gen-tile:focus-visible {
 button.gui-gen-tile.rarity-UR {
   border-color: var(--imperial);
   box-shadow: inset 0 0 0 1px var(--imperial);
+}
+button.gui-gen-tile.rarity-USR {
+  border-color: var(--cinnabar);
+  box-shadow:
+    inset 0 0 0 1px #f0cd5e,
+    0 0 6px rgba(192, 40, 30, 0.45);
 }
 button.gui-gen-tile .gui-gen-portrait.thumb {
   width: 64px;
@@ -3353,7 +3370,8 @@ button.gui-gen-tile .gui-gen-portrait.thumb {
   --tint: var(--g-purple);
 }
 .gui-item-icon[data-rarity="SSR"],
-.gui-item-icon[data-rarity="UR"] {
+.gui-item-icon[data-rarity="UR"],
+.gui-item-icon[data-rarity="USR"] {
   --tint: var(--g-gold);
 }
 /* Bag cells: the icon fills the cell, the name is in the tooltip and the aria-label. */

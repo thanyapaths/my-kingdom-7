@@ -269,7 +269,7 @@ export interface FollowersMsg {
   jade: number;
   boundJade: number;
   /** bannerId → pity counters. */
-  pity: Record<string, { sinceSR: number; sinceSSR: number; sinceUR: number }>;
+  pity: Record<string, { sinceSR: number; sinceSSR: number; sinceUR: number; sinceUSR?: number }>;
   mode: FollowerMode;
   /** Active bond ids. */
   bonds: string[];
@@ -302,7 +302,7 @@ export interface SummonResultMsg {
   results: {
     generalId: string;
     rarity: string;
-    forced: "sr" | "ssr" | "ur" | null;
+    forced: "sr" | "ssr" | "ur" | "usr" | null;
     isNew: boolean;
     soulItemId?: string;
   }[];

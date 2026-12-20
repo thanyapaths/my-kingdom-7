@@ -7,7 +7,8 @@ import { ItemDef } from "./game.ts";
  * number lives in a data file validated here (GAME_SPEC 0.4 / 11).
  */
 
-export const RARITIES = ["R", "SR", "SSR", "UR"] as const;
+/** USR (ultra) sits above UR: only the premium Heavenly Court banner gives it (gacha_banners.json). */
+export const RARITIES = ["R", "SR", "SSR", "UR", "USR"] as const;
 export const Rarity = z.enum(RARITIES);
 export type Rarity = z.infer<typeof Rarity>;
 
@@ -236,9 +237,16 @@ export const ERAS = [
   "qin",
   "han",
   "three_kingdoms",
+  "sui",
   "tang",
   "song",
+  "yuan",
   "ming",
+  "qing",
+  /** Characters of the novel Journey to the West (ไซอิ๋ว). */
+  "journey_west",
+  /** Gods and immortals of Chinese myth and folk religion (เทพจีน). */
+  "celestial",
 ] as const;
 export const GeneralDef = z.object({
   id: z.string().min(1),
@@ -271,7 +279,7 @@ export const GeneralsFile = z.array(GeneralDef);
  * How far a general's story is recorded history. Generals are real people (data review); the Four Beauties are the
  * one exception the players asked for, so the profile says which parts come from legend or from the novel.
  */
-export const HISTORICITY = ["historical", "semi_legendary", "literary"] as const;
+export const HISTORICITY = ["historical", "semi_legendary", "literary", "mythological"] as const;
 
 /** A general's profile page: a period portrait (public domain or open licence, see CREDITS.md) and history. */
 export const GeneralLoreDef = z.object({
@@ -356,7 +364,8 @@ export const BondsFile = z.array(BondDef);
 export const GachaBanner = z.object({
   id: z.string(),
   name: LocalizedText,
-  kind: z.enum(["standard", "rate_up"]),
+  /** premium: the costly Heavenly Court banner (SSR or better on every pull, the only source of USR). */
+  kind: z.enum(["standard", "rate_up", "premium"]),
   /** Base rates per pull; must sum to 1 (GAME_SPEC 5.3.2, published in game). */
   rates: z.record(Rarity, Chance),
   pity: z.object({
@@ -364,8 +373,10 @@ export const GachaBanner = z.object({
     sr: z.number().int().positive().optional(),
     /** A pull of SSR or better is guaranteed at least every `ssr` pulls. */
     ssr: z.number().int().positive(),
-    /** UR guaranteed at the `ur`-th pull without one. */
+    /** UR or better guaranteed at the `ur`-th pull without one. */
     ur: z.number().int().positive(),
+    /** Top tier (optional): USR guaranteed at the `usr`-th pull without one. */
+    usr: z.number().int().positive().optional(),
   }),
   /** Generals that can come out; empty = every general of the standard pool. */
   pool: z.array(z.string()).default([]),

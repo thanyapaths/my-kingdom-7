@@ -130,7 +130,8 @@ export function validateFollowerData(
         `trait ${tr.id}: unknown exclude ${x}`,
       );
 
-  // Generals: real people only (data review), unique ids, known skills; bonds/banners reference them.
+  // Generals: historical people, plus the gods and Journey to the West characters (each with its historicity in
+  // general_lore.json), unique ids, known skills; bonds/banners reference them.
   for (const g of f.generals)
     for (const s of g.skills) need(f.skillById.has(s), `general ${g.id}: unknown skill ${s}`);
   for (const g of f.generals) need(f.loreById.has(g.id), `general ${g.id}: no entry in general_lore.json`);
@@ -144,12 +145,19 @@ export function validateFollowerData(
     const sum = RARITIES.reduce((s, r) => s + b.rates[r], 0);
     need(Math.abs(sum - 1) < 1e-9, `banner ${b.id}: rates sum to ${sum}, not 1`);
     need(b.pity.ssr < b.pity.ur, `banner ${b.id}: SSR pity must come before UR pity`);
+    if (b.pity.usr !== undefined) {
+      need(b.pity.ur < b.pity.usr, `banner ${b.id}: UR pity must come before USR pity`);
+      need(b.rates.USR > 0, `banner ${b.id}: a USR pity tier needs a USR rate`);
+    }
     if (b.pity.sr !== undefined)
       need(b.pity.sr < b.pity.ssr, `banner ${b.id}: SR pity must come before SSR pity`);
     for (const g of [...b.pool, ...(b.rateUp?.generals ?? [])])
       need(f.generalById.has(g), `banner ${b.id}: unknown general ${g}`);
     item(b.ticketItemId, `banner ${b.id}`);
-    for (const r of RARITIES)
+    // Every rarity the banner can give (a base rate, or a pity tier that forces it) needs a general.
+    const gives = (r: (typeof RARITIES)[number]) =>
+      b.rates[r] > 0 || r === "UR" || (r === "USR" && b.pity.usr !== undefined);
+    for (const r of RARITIES.filter(gives))
       need(
         f.generals.some((g) => g.rarity === r && (b.pool.length === 0 || b.pool.includes(g.id))),
         `banner ${b.id}: no ${r} general in the pool`,

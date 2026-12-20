@@ -436,6 +436,7 @@ model GachaPity {
   pullsSinceSR  Int    @default(0)
   pullsSinceSSR Int    @default(0)
   pullsSinceUR  Int    @default(0)
+  pullsSinceUSR Int    @default(0)
   totalPulls    Int    @default(0)
 
   character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)

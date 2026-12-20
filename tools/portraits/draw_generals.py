@@ -11,7 +11,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "apps/client/public/assets/portraits/game")
 INK = "#1a0f0a"
-FRAME = {"UR": ("#e8b33a", "#b8322a"), "SSR": ("#e0b84a", "#7a5a1a"), "SR": ("#c8d0d8", "#5a6470"), "R": ("#c08a5a", "#5a3a22")}
+FRAME = {"USR": ("#c0281e", "#f0cd5e"), "UR": ("#e8b33a", "#b8322a"), "SSR": ("#e0b84a", "#7a5a1a"), "SR": ("#c8d0d8", "#5a6470"), "R": ("#c08a5a", "#5a3a22")}
 BG = {
     "jade": ("#16241c", "#8fae7a"),
     "dusk": ("#2a0e0e", "#c0583a"),
@@ -22,6 +22,9 @@ BG = {
     "sand": ("#2e2416", "#d6b77e"),
     "night": ("#0f1424", "#5a6c9a"),
     "ember": ("#2a1608", "#d98a3a"),
+    "heaven": ("#1a2a4a", "#f0e0a0"),
+    "moon": ("#0f1a2e", "#dfe8f5"),
+    "flame": ("#3a0a08", "#f07a2a"),
 }
 
 
@@ -77,6 +80,26 @@ def weapon(kind, c):
                 *[f'<circle cx="{306 + dx}" cy="{206 + dy}" r="14" fill="{c}" stroke="#7a1b22" stroke-width="2"/>'
                   for dx, dy in ((0, -14), (13, -4), (8, 12), (-8, 12), (-13, -4))],
                 '<circle cx="306" cy="206" r="7" fill="#ffd36a"/>']
+    if kind == "staff":  # gold-banded iron staff (Ruyi Jingu Bang)
+        return [f'<path d="M282 480 L304 30" stroke="#2a2a30" stroke-width="13"/>',
+                f'<path d="M303 30 L305 62 M284 446 L286 478" stroke="#e8c050" stroke-width="15"/>']
+    if kind == "rake":
+        return [f'<path d="M282 480 L300 90" stroke="#6b4a2a" stroke-width="9"/>',
+                f'<path d="M262 92 L340 96" stroke="#cfd6dc" stroke-width="12" stroke-linecap="round"/>',
+                *[f'<path d="M{266 + i * 9} 98 L{264 + i * 9} 128" stroke="#cfd6dc" stroke-width="4"/>' for i in range(9)]]
+    if kind == "whisk":
+        return [f'<path d="M290 360 L316 200" stroke="#6b4a2a" stroke-width="7"/>',
+                *[f'<path d="M316 200 Q{330 + i * 6} 150 {320 + i * 9} 96" stroke="#f4efe6" stroke-width="3" fill="none"/>' for i in range(5)]]
+    if kind == "vase":  # Guanyin's vase of pure water with a willow sprig
+        return [f'<path d="M286 360 Q262 330 280 300 L280 270 Q292 262 304 270 L304 300 Q322 330 298 360Z" fill="#f4efe6" stroke="{INK}" stroke-width="3"/>',
+                f'<path d="M292 268 Q300 200 330 160" stroke="#3a6a3a" stroke-width="3" fill="none"/>',
+                *[f'<ellipse cx="{300 + i * 8}" cy="{230 - i * 18}" rx="4" ry="10" fill="#6f9a5a" transform="rotate(40 {300 + i * 8} {230 - i * 18})"/>' for i in range(4)]]
+    if kind == "ring":  # Nezha's universe ring and fire-tipped spear
+        return [f'<path d="M282 480 L300 60" stroke="#b8322a" stroke-width="9"/>',
+                f'<path d="M300 22 Q320 50 300 78 Q282 50 300 22Z" fill="#f07a2a" stroke="{INK}" stroke-width="3"/>',
+                f'<circle cx="300" cy="320" r="30" fill="none" stroke="#e8c050" stroke-width="10"/>']
+    if kind == "fire":
+        return [*[f'<path d="M{270 + i * 22} 400 Q{250 + i * 22} 300 {284 + i * 22} 220 Q{300 + i * 22} 300 {290 + i * 22} 400Z" fill="{c}" opacity=".85" stroke="#7a1b0a" stroke-width="2"/>' for i in range(3)]]
     return []
 
 
@@ -96,6 +119,9 @@ def svg(uid, p, rarity):
          f'<circle cx="{p.get("sunx", 84)}" cy="118" r="44" fill="#f4e4b0" opacity=".45"/>',
          '<path d="M0 300 L60 220 L110 270 L170 190 L240 280 L300 230 L360 290 L360 480 L0 480Z" fill="#000" opacity=".18"/>',
          '<path d="M0 340 L80 280 L150 330 L220 270 L300 330 L360 300 L360 480 L0 480Z" fill="#000" opacity=".22"/>']
+    if p.get("halo"):
+        o.append(f'<circle cx="180" cy="210" r="118" fill="none" stroke="{p["halo"]}" stroke-width="10" opacity=".8"/>')
+        o.append(f'<circle cx="180" cy="210" r="104" fill="{p["halo"]}" opacity=".18"/>')
     o += weapon(p.get("weapon"), p.get("accent", arm2))
     if f or p.get("longhair"):
         o.append(f'<path d="M{180 - w - 22} 170 Q{180 - w - 32} 300 {180 - w - 6} 370 L{180 + w + 6} 370 Q{180 + w + 32} 300 {180 + w + 22} 170Z" fill="{hair}"/>')
@@ -160,7 +186,17 @@ def svg(uid, p, rarity):
     if p.get("scar"):
         o.append(f'<path d="M206 220 L222 262" stroke="#8e2f27" stroke-width="3"/>')
     # Nose and mouth.
-    o.append(f'<path d="M180 248 L174 272 Q180 276 186 272" stroke="{INK}" stroke-width="3" fill="none"/>')
+    if p.get("muzzle"):  # monkey face: a light muzzle around nose and mouth
+        o.append(f'<ellipse cx="180" cy="278" rx="{w * 0.62}" ry="34" fill="{p["muzzle"]}" stroke="{INK}" stroke-width="2"/>')
+    if p.get("snout"):  # pig snout
+        o.append(f'<ellipse cx="180" cy="270" rx="26" ry="18" fill="#e9a3a8" stroke="{INK}" stroke-width="3"/>')
+        o.append(f'<ellipse cx="171" cy="270" rx="4" ry="6" fill="{INK}"/><ellipse cx="189" cy="270" rx="4" ry="6" fill="{INK}"/>')
+    elif not p.get("muzzle"):
+        o.append(f'<path d="M180 248 L174 272 Q180 276 186 272" stroke="{INK}" stroke-width="3" fill="none"/>')
+    else:
+        o.append(f'<path d="M174 262 L180 268 L186 262" stroke="{INK}" stroke-width="3" fill="none"/>')
+    if p.get("third_eye"):
+        o.append(f'<path d="M180 194 Q188 206 180 218 Q172 206 180 194Z" fill="#fff" stroke="{INK}" stroke-width="2.5"/><circle cx="180" cy="206" r="3.5" fill="#b8322a"/>')
     if f:
         o.append('<path d="M170 292 Q180 298 190 292 Q180 289 170 292Z" fill="#b8323a" stroke="#7a1b22" stroke-width="1.5"/>')
         if p.get("dot"):
@@ -195,7 +231,14 @@ def svg(uid, p, rarity):
         o.append(f'<path d="M156 288 Q170 276 180 284 Q190 276 204 288 Q190 284 180 290 Q170 284 156 288Z" fill="{bc}"/>')
     # Hair and headgear.
     hg = p.get("head", "helmet")
-    o.append(f'<path d="M{180 - w - 6} 210 Q{180 - w - 10} 150 180 140 Q{180 + w + 10} 150 {180 + w + 6} 210 Q{180 + w - 6} 176 180 172 Q{180 - w + 6} 176 {180 - w - 6} 210Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>')
+    if p.get("ears"):  # big floppy pig ears
+        for s in (-1, 1):
+            o.append(f'<path d="M{180 + s * (w - 6)} 178 Q{180 + s * (w + 50)} 160 {180 + s * (w + 40)} 236 Q{180 + s * (w + 10)} 214 {180 + s * (w - 2)} 196Z" fill="{skin}" stroke="{INK}" stroke-width="3"/>')
+    if p.get("horns"):
+        for s in (-1, 1):
+            o.append(f'<path d="M{180 + s * (w - 4)} 168 Q{180 + s * (w + 70)} 150 {180 + s * (w + 64)} 70 Q{180 + s * (w + 40)} 130 {180 + s * (w - 14)} 150Z" fill="#e9e2cf" stroke="{INK}" stroke-width="3"/>')
+    if not p.get("bald"):
+        o.append(f'<path d="M{180 - w - 6} 210 Q{180 - w - 10} 150 180 140 Q{180 + w + 10} 150 {180 + w + 6} 210 Q{180 + w - 6} 176 180 172 Q{180 - w + 6} 176 {180 - w - 6} 210Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>')
     hc = p.get("hat", arm2)
     if hg in ("helmet", "helmet_flaps"):
         if hg == "helmet_flaps":
@@ -259,6 +302,22 @@ def svg(uid, p, rarity):
         o.append(f'<path d="M{180 - w - 4} 184 Q{180 - w - 40} 200 {180 - w - 46} 250" stroke="{hc}" stroke-width="7" fill="none"/>')
         o.append(f'<path d="M196 100 Q250 20 330 44" stroke="{INK}" stroke-width="5" fill="none"/><path d="M196 100 Q250 20 330 44" stroke="#c9a24a" stroke-width="2" fill="none"/>')
         o.append('<circle cx="160" cy="104" r="8" fill="#d14" stroke="#7a1b22" stroke-width="2"/>')
+    elif hg == "circlet":  # golden fillet with two long pheasant feathers (Sun Wukong)
+        o.append(f'<path d="M{180 - w - 6} 186 Q180 160 {180 + w + 6} 186" stroke="#e8c050" stroke-width="12" fill="none"/>')
+        o.append('<circle cx="180" cy="172" r="8" fill="#b8322a" stroke="#7a1b22" stroke-width="2"/>')
+        for s in (-1, 1):
+            o.append(f'<path d="M{180 + s * 14} 170 Q{180 + s * 90} 30 {180 + s * 160} 60" stroke="{INK}" stroke-width="5" fill="none"/><path d="M{180 + s * 14} 170 Q{180 + s * 90} 30 {180 + s * 160} 60" stroke="#e8c050" stroke-width="2" fill="none"/>')
+    elif hg == "buddha_crown":  # five-buddha crown of a monk
+        for i in range(5):
+            x = 132 + i * 24
+            o.append(f'<path d="M{x} 170 L{x + 4} 122 Q{x + 12} 108 {x + 20} 122 L{x + 24} 170Z" fill="#e8c050" stroke="{INK}" stroke-width="3"/>')
+            o.append(f'<circle cx="{x + 12}" cy="140" r="5" fill="#b8322a"/>')
+    elif hg == "veil":  # a flowing white hood (Guanyin)
+        o.append(f'<path d="M100 330 Q88 120 180 100 Q272 120 260 330 Q250 190 180 168 Q110 190 100 330Z" fill="{hc}" stroke="{INK}" stroke-width="4"/>')
+        o.append('<circle cx="180" cy="150" r="10" fill="#e8c050" stroke="#7a5a1a" stroke-width="2"/>')
+    elif hg == "twin_buns":  # a child's two topknots
+        for s in (-1, 1):
+            o.append(f'<circle cx="{180 + s * 36}" cy="132" r="20" fill="{hair}" stroke="{INK}" stroke-width="3"/><path d="M{180 + s * 24} 140 L{180 + s * 48} 140" stroke="{hc}" stroke-width="6"/>')
     elif hg == "bronze":  # Shang bronze-and-jade headdress
         o.append(f'<path d="M120 180 Q118 120 180 112 Q242 120 240 180 Q220 150 180 150 Q140 150 120 180Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>')
         o.append('<path d="M118 168 Q180 140 242 168 L240 150 Q180 122 120 150Z" fill="#6f8a5a" stroke="#1a0f0a" stroke-width="3"/>')
@@ -267,6 +326,8 @@ def svg(uid, p, rarity):
     # Rarity frame.
     o.append(f'<rect x="6" y="6" width="348" height="468" fill="none" stroke="{fr}" stroke-width="8"/>')
     o.append(f'<rect x="14" y="14" width="332" height="452" fill="none" stroke="{fr2}" stroke-width="2"/>')
+    if rarity == "USR":  # the top tier gets a second, jade line
+        o.append('<rect x="20" y="20" width="320" height="440" fill="none" stroke="#3aa58a" stroke-width="3"/>')
     for cx, cy in ((6, 6), (354, 6), (6, 474), (354, 474)):
         o.append(f'<path d="M{cx - 12} {cy} L{cx} {cy - 12} L{cx + 12} {cy} L{cx} {cy + 12}Z" fill="{fr}" stroke="{fr2}" stroke-width="2"/>')
     o.append("</svg>")
@@ -330,6 +391,38 @@ GENERALS = {
     "zheng_he": dict(robe=True, armor=("#1f3a6a", "#e8c050"), head="futou", wings=92, calm=True, smile=True, jaw=1.08, bg="lake", weapon="compass"),
     "yu_dayou": dict(armor=("#3a2a1e", "#c9a24a"), head="helmet_flaps", hat="#5a3a22", plume="#2a2a30", beard="full", fierce=0.8, bg="sand", weapon="glaive"),
     "qin_liangyu": dict(female=True, armor=("#2a3a2a", "#c9a24a"), head="warrior_bun", hat="#b8322a", fierce=0.9, bg="jade", weapon="spear", accent="#b8322a", cape="#b8322a"),
+    # Journey to the West (ไซอิ๋ว)
+    "sun_wukong": dict(armor=("#c9a24a", "#7a1f1f"), head="circlet", hair="#b8862a", skin=("#c8903e", "#9a6a2a"), muzzle="#f1d2a8", fierce=0.9, smile=True, jaw=0.96, bg="heaven", weapon="staff", cape="#b8322a"),
+    "tang_sanzang": dict(robe=True, armor=("#b8322a", "#e8c050"), head="buddha_crown", bald=True, calm=True, smile=True, bg="sand", weapon="staff", halo="#f0e0a0"),
+    "zhu_bajie": dict(robe=True, armor=("#2a2a30", "#8a8a96"), head="none", skin=("#f0b8bc", "#d9959a"), hair="#2a2a30", snout=True, ears=True, bald=True, smile=True, jaw=1.16, bg="jade", weapon="rake"),
+    "sha_wujing": dict(robe=True, armor=("#3f5a7a", "#c9a24a"), head="none", bald=True, skin=DUSKY, beard="full", beardc="#8e2f27", fierce=0.6, bg="lake", weapon="spear"),
+    "bai_long_ma": dict(robe=True, armor=WHITE, head="topknot", hat="#e9e2cf", fierce=0.3, calm=True, jaw=0.92, bg="lake", weapon="jade"),
+    "niu_mowang": dict(armor=BLACK, head="none", horns=True, skin=DUSKY, beard="full", fierce=1.0, shout=True, jaw=1.18, bg="flame", weapon="halberd", cape="#2a2a30"),
+    "tieshan_gongzhu": dict(female=True, robe=True, armor=("#7a1f3d", "#e8c050"), head="bun", flower="#d14", bg="flame", weapon="fan", fierce=0.8),
+    "hong_haier": dict(armor=("#c0281e", "#e8c050"), head="twin_buns", hat="#e8c050", fierce=0.9, jaw=0.86, bg="flame", weapon="fire", accent="#f07a2a"),
+    "baigujing": dict(female=True, robe=True, armor=("#e9e2cf", "#9a9a9a"), head="bun", hair="#2a2a30", skin=("#f4ece0", "#d8cfc2"), flower="#e9e2cf", bg="night", weapon="flower", accent="#e9e2cf", fierce=0.7),
+    # Gods (เทพจีน)
+    "jade_emperor": dict(robe=True, armor=("#c9a24a", "#7a1f1f"), head="crown", beard="long", calm=True, bg="heaven", dragon=True, weapon="jade", halo="#f0e0a0"),
+    "guanyin": dict(female=True, robe=True, armor=("#f4efe6", "#c9a24a"), head="veil", hat="#f4efe6", calm=True, bg="lake", weapon="vase", halo="#f0e0a0", dot=True),
+    "erlang_shen": dict(armor=("#c8d0d8", "#c9a24a"), head="helmet", hat="#c9a24a", plume="#b03a2e", third_eye=True, fierce=0.8, jaw=0.94, bg="heaven", weapon="glaive", cape="#2a3a5a", halo="#f0e0a0"),
+    "nezha": dict(armor=("#c0281e", "#e8c050"), head="twin_buns", hat="#b8322a", fierce=0.8, jaw=0.86, bg="heaven", weapon="ring", cape="#d14"),
+    "hou_yi": dict(armor=BRONZE, head="headband", hat="#b8322a", beard="short", fierce=0.8, bg="ember", weapon="bow"),
+    "taishang_laojun": dict(robe=True, armor=("#4a5a3a", "#e9e2cf"), head="topknot", hair="#e9e2cf", beard="long", beardc="#f4efe6", old=True, calm=True, smile=True, bg="heaven", weapon="whisk", halo="#f0e0a0"),
+    "chang_e": dict(female=True, robe=True, armor=("#cfd8e6", "#7a9ac0"), head="bun", flower="#f4efe6", bg="moon", weapon="flower", accent="#f4efe6", dot=True),
+    "xiwangmu": dict(female=True, robe=True, armor=("#6a3a7a", "#e8c050"), head="bun", phoenix=True, flower="#f2a0b8", bg="plum", weapon="flower", accent="#f2a0b8", halo="#f0e0a0"),
+    "tudigong": dict(robe=True, armor=("#a0402a", "#e8c050"), head="scholar", hat="#2b2b33", beard="long", beardc="#f4efe6", hair="#e9e2cf", old=True, smile=True, bg="sand", weapon="staff"),
+    # Emperors of each era (ฮ่องเต้)
+    "qin_shi_huang": dict(robe=True, armor=("#1e1e24", "#b03a2e"), head="crown", beard="short", fierce=0.8, bg="night", dragon=True, weapon="sword", accent="#b03a2e"),
+    "han_wudi": dict(robe=True, armor=("#3a1a1a", "#c9a24a"), head="crown", beard="goatee", fierce=0.6, bg="sand", dragon=True, weapon="sword"),
+    "guangwu": dict(robe=True, armor=("#7a1f1f", "#c9a24a"), head="crown", beard="short", calm=True, bg="dusk", dragon=True, weapon="sword"),
+    "sui_wendi": dict(robe=True, armor=("#4a3a6a", "#c9a24a"), head="crown", beard="full", calm=True, bg="sky", dragon=True, weapon="jade"),
+    "tang_taizong": dict(robe=True, armor=("#c9a24a", "#7a1f1f"), head="futou", wings=60, beard="full", fierce=0.6, bg="gold", dragon=True, weapon="bow"),
+    "song_taizu": dict(robe=True, armor=("#d9b25a", "#7a1f1f"), head="futou", wings=130, beard="short", jaw=1.12, smile=True, bg="sky", dragon=True, weapon="spear"),
+    "kublai_khan": dict(robe=True, armor=("#e9e2cf", "#7a5a3a"), head="hood", hat="#7a5a3a", beard="stache", jaw=1.1, calm=True, bg="sand", weapon="bow"),
+    "hongwu": dict(robe=True, armor=("#d9b25a", "#b8322a"), head="futou", wings=70, beard="full", jaw=1.14, fierce=0.7, chin=8, bg="dusk", dragon=True, weapon="sword"),
+    "yongle": dict(robe=True, armor=("#d9b25a", "#b8322a"), head="futou", wings=70, beard="long", fierce=0.6, bg="lake", dragon=True, weapon="compass"),
+    "kangxi": dict(robe=True, armor=("#e8c050", "#2a3a5a"), head="helmet", hat="#2a2a30", plume="#b8322a", beard="stache", calm=True, jaw=0.94, bg="gold", dragon=True, weapon="bow"),
+    "qianlong": dict(robe=True, armor=("#e8c050", "#2a3a5a"), head="helmet", hat="#2a2a30", plume="#b8322a", beard="stache", smile=True, bg="jade", dragon=True, weapon="brush"),
 }
 
 if __name__ == "__main__":

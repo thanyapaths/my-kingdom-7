@@ -382,7 +382,7 @@ export function generalCombatStats(
     def: Math.round((def.baseStats.def + def.growthPerLevel.def * lv) * mul),
     hit: 95 + level * 0.5,
     eva: level * 0.3,
-    crit: 5 + (def.rarity === "UR" ? 5 : def.rarity === "SSR" ? 3 : 0),
+    crit: 5 + (def.rarity === "USR" ? 8 : def.rarity === "UR" ? 5 : def.rarity === "SSR" ? 3 : 0),
     lowHpAtkBonus: 0,
     lowHpThreshold: 0,
   };

@@ -1147,5 +1147,643 @@
       "en": "https://en.wikipedia.org/wiki/Qin_Liangyu"
     },
     "art": "portraits/art/qin_liangyu.webp"
+  },
+  {
+    "id": "sun_wukong",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ซุนหงอคงเป็นตัวเอกของนิยายไซอิ๋ว (ซีโหยวจี้) ที่เชื่อว่าอู๋เฉิงเอินเป็นผู้แต่งในสมัยราชวงศ์หมิง เขาเกิดจากหินบนเขาฮวาโก๋ เรียนวิชาจากปรมาจารย์สุภูติจนแปลงกายได้เจ็ดสิบสองแบบและตีลังกาเมฆได้ไกลหนึ่งแสนแปดพันลี้ แล้วอาละวาดบนสวรรค์จนเง็กเซียนฮ่องเต้ต้องขอให้พระพุทธเจ้าสยบไว้ใต้ภูเขาห้านิ้ว",
+        "ห้าร้อยปีต่อมาเจ้าแม่กวนอิมให้เขาเป็นศิษย์คนโตของพระถังซัมจั๋ง คุ้มครองพระอาจารย์ไปอัญเชิญพระไตรปิฎกที่ชมพูทวีป ตลอดทางเขาปราบปีศาจแปดสิบเอ็ดเคราะห์ด้วยกระบองวิเศษ จนได้เป็นพระพุทธเจ้าผู้ชนะศึก ซุนหงอคงเป็นตัวละครที่โด่งดังที่สุดของวรรณกรรมจีน"
+      ],
+      "en": [
+        "Sun Wukong is the hero of Journey to the West, the Ming novel attributed to Wu Cheng'en. Born from a stone on Flower Fruit Mountain, he learned the seventy-two transformations and a cloud somersault of 108,000 li, then rebelled against Heaven until the Buddha pinned him under Five Finger Mountain.",
+        "Five hundred years later Guanyin made him the senior disciple of Tang Sanzang, guarding the monk on the pilgrimage to India for the scriptures. Through eighty-one ordeals he beat demon after demon with his staff, and at the journey's end became the Victorious Fighting Buddha. He is the best-known character in Chinese literature."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Sun_Wukong"
+    }
+  },
+  {
+    "id": "tang_sanzang",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 602–664",
+      "en": "602–664"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "พระถังซัมจั๋งมีตัวตนจริงคือพระเสวียนจั้ง ภิกษุสมัยราชวงศ์ถัง ในปี ค.ศ. 629 ท่านลักลอบออกจากฉางอานเดินทางผ่านทะเลทรายและเทือกเขาไปยังอินเดีย ศึกษาที่มหาวิทยาลัยนาลันทาและกลับมาในปี ค.ศ. 645 พร้อมคัมภีร์กว่าหกร้อยผูก",
+        "ท่านใช้เวลาที่เหลือของชีวิตแปลคัมภีร์เป็นภาษาจีนและเขียนบันทึกการเดินทางสู่แดนตะวันตก ซึ่งต่อมากลายเป็นแรงบันดาลใจให้นิยายไซอิ๋ว ที่ท่านเป็นพระอาจารย์ใจดีผู้มีศิษย์สามตนและม้ามังกรขาวคุ้มกัน"
+      ],
+      "en": [
+        "Tang Sanzang is the real monk Xuanzang of the Tang dynasty. In 629 he slipped out of Chang'an against an imperial ban, crossed deserts and mountains to India, studied at Nalanda and came home in 645 with more than six hundred Buddhist texts.",
+        "He spent the rest of his life translating them into Chinese and wrote the Great Tang Records on the Western Regions. His journey inspired the novel Journey to the West, where he is the gentle master guarded by three disciples and a dragon horse."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Xuanzang"
+    }
+  },
+  {
+    "id": "zhu_bajie",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ตือโป๊ยก่ายเคยเป็นจอมพลเทียนเผิงผู้คุมกองทัพเรือแห่งทางช้างเผือก แต่ถูกเนรเทศลงมาเกิดในโลกมนุษย์เพราะเมาสุราแล้วไปลวนลามเทพธิดาฉางเอ๋อ เขาตกลงไปผิดครรภ์จนเกิดเป็นปีศาจหน้าหมู",
+        "ในไซอิ๋วเขาเป็นศิษย์คนที่สองของพระถังซัมจั๋ง ขี้เกียจ ตะกละ และชอบหญิงงาม แต่ก็แข็งแรงและแปลงกายได้สามสิบหกแบบ ท้ายเรื่องได้เป็นทูตชำระแท่นบูชา ตัวละครนี้เป็นตัวตลกที่คนจีนรักมากที่สุดตัวหนึ่ง"
+      ],
+      "en": [
+        "Zhu Bajie was once Marshal Tianpeng, commander of Heaven's river navy, until he drunkenly harassed the moon goddess Chang'e and was banished to the mortal world, where he fell into the womb of a sow.",
+        "In Journey to the West he is Tang Sanzang's second disciple: lazy, greedy and fond of women, yet strong and master of thirty-six transformations. At the end he becomes the Cleanser of the Altars, and remains one of the best-loved comic figures in China."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Zhu_Bajie"
+    }
+  },
+  {
+    "id": "sha_wujing",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ซัวเจ๋งเคยเป็นนายพลผู้ยกม่านในวังสวรรค์ แต่ทำถ้วยแก้วของพระแม่ซีหวังหมู่แตกในงานเลี้ยงลูกท้อ จึงถูกเฆี่ยนและเนรเทศไปเป็นปีศาจในแม่น้ำทรายไหล",
+        "เจ้าแม่กวนอิมให้เขาเป็นศิษย์คนที่สามของพระถังซัมจั๋ง ในการเดินทางเขาเป็นผู้แบกสัมภาระ เงียบขรึมและซื่อสัตย์ที่สุดในหมู่ศิษย์ ท้ายเรื่องได้เป็นพระอรหันต์ร่างทอง"
+      ],
+      "en": [
+        "Sha Wujing was the Curtain-raising General of the Celestial Palace until he broke a crystal goblet of the Queen Mother of the West at the Peach Banquet, for which he was flogged and exiled as a demon of the Flowing Sands River.",
+        "Guanyin made him Tang Sanzang's third disciple. On the journey he carries the luggage and is the quietest and most loyal of the three; at the end he becomes the Golden-bodied Arhat."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Sha_Wujing"
+    }
+  },
+  {
+    "id": "bai_long_ma",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ม้ามังกรขาวคือเจ้าชายองค์ที่สามของพญามังกรแห่งทะเลตะวันตก ซึ่งต้องโทษประหารเพราะเผาไข่มุกที่เง็กเซียนฮ่องเต้พระราชทาน เจ้าแม่กวนอิมช่วยไว้และให้รอพระถังซัมจั๋งที่ลำธารอิงโฉว",
+        "เขากินม้าของพระอาจารย์เข้าไปโดยไม่รู้ จึงต้องแปลงกายเป็นม้าขาวให้ท่านขี่ไปจนถึงชมพูทวีป ท้ายเรื่องได้เป็นพระโพธิสัตว์นาคเทพ"
+      ],
+      "en": [
+        "The White Dragon Horse is the third son of the Dragon King of the Western Sea, sentenced to death for burning a pearl the Jade Emperor had given his father. Guanyin saved him and told him to wait for Tang Sanzang at Yingchou Stream.",
+        "He ate the monk's horse without knowing whose it was, and so turned himself into a white horse and carried his master all the way to India. At the end he becomes a Dragon Bodhisattva."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/White_Dragon_Horse"
+    }
+  },
+  {
+    "id": "niu_mowang",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ราชาปีศาจวัวเป็นพี่ใหญ่ในเจ็ดราชาปีศาจที่สาบานเป็นพี่น้องกับซุนหงอคงตอนที่ยังเป็นราชันวานร เขามีพลังทัดเทียมหงอคงและแปลงกายได้เจ็ดสิบสองแบบเช่นกัน",
+        "เมื่อหงอคงต้องยืมพัดใบตาลจากภรรยาของเขาเพื่อดับไฟที่เขาไฟ ทั้งสองต่อสู้กันอย่างดุเดือด จนต้องใช้กองทัพสวรรค์และนาจามาช่วยปราบ ฉากนี้เป็นหนึ่งในตอนที่โด่งดังที่สุดของไซอิ๋ว"
+      ],
+      "en": [
+        "The Bull Demon King is the eldest of the seven demon kings who swore brotherhood with Sun Wukong in his Monkey King days. He is a match for Wukong in strength and also knows seventy-two transformations.",
+        "When Wukong has to borrow the palm-leaf fan from his wife to put out the Flaming Mountains, the two fight a long battle that Heaven's armies and Nezha must join to end. It is one of the best-known episodes of the novel."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Bull_Demon_King"
+    }
+  },
+  {
+    "id": "tieshan_gongzhu",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "เจ้าหญิงพัดเหล็กหรือนางรากษสเป็นภรรยาของราชาปีศาจวัวและเป็นแม่ของหงไห่เอ๋อ นางมีพัดใบตาลวิเศษที่ดับไฟเขาเปลวเพลิงได้ และโบกครั้งเดียวก็พัดคนปลิวไปไกลแปดหมื่นสี่พันลี้",
+        "นางแค้นซุนหงอคงที่ทำให้ลูกชายต้องไปเป็นศิษย์เจ้าแม่กวนอิม จึงไม่ยอมให้ยืมพัด หงอคงต้องแปลงเป็นแมลงเข้าไปในท้องของนางและใช้กลอุบายหลายครั้งกว่าจะได้พัดมา"
+      ],
+      "en": [
+        "Princess Iron Fan, also called Rakshasi, is the wife of the Bull Demon King and mother of Red Boy. Her magic palm-leaf fan can quench the Flaming Mountains, and one wave of it blows a man 84,000 li away.",
+        "She hates Sun Wukong for sending her son to serve Guanyin and refuses to lend the fan; Wukong has to turn into an insect inside her stomach and play several tricks before he gets it."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Princess_Iron_Fan"
+    }
+  },
+  {
+    "id": "hong_haier",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "หงไห่เอ๋อเป็นบุตรของราชาปีศาจวัวกับเจ้าหญิงพัดเหล็ก เขาฝึกตนในถ้ำเมฆไฟอยู่สามร้อยปีจนพ่นไฟสมาธิแท้ออกจากปากได้ ไฟนี้แรงจนน้ำดับไม่ได้ และเผาซุนหงอคงจนเกือบตาย",
+        "เขาจับพระถังซัมจั๋งไปหวังจะกินเนื้อเพื่อเป็นอมตะ หงอคงต้องไปขอให้เจ้าแม่กวนอิมช่วย นางปราบเขาด้วยแท่นบัวดาบ แล้วรับเป็นศิษย์ได้ชื่อว่ากุมารทอง"
+      ],
+      "en": [
+        "Red Boy is the son of the Bull Demon King and Princess Iron Fan. After three hundred years of training in Fire Cloud Cave he breathes the True Samadhi Fire, which water cannot put out and which nearly burns Sun Wukong to death.",
+        "He kidnaps Tang Sanzang to eat his flesh for immortality, and Wukong has to ask Guanyin for help. She subdues him on a lotus throne of blades and takes him as her disciple, the Golden Attendant."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Red_Boy"
+    }
+  },
+  {
+    "id": "baigujing",
+    "historicity": "literary",
+    "lived": {
+      "th": "ตัวละครในนิยาย ค.ศ. 1592",
+      "en": "character of a novel published in 1592"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ปีศาจกระดูกขาวเป็นโครงกระดูกที่บำเพ็ญจนกลายเป็นปีศาจ นางอยากกินเนื้อพระถังซัมจั๋งเพื่อเป็นอมตะ จึงแปลงกายเป็นหญิงสาว หญิงชรา และชายชรา หลอกพระอาจารย์ถึงสามครั้ง",
+        "ซุนหงอคงมองเห็นตัวจริงและตีนางทุกครั้ง แต่พระถังซัมจั๋งคิดว่าเขาฆ่าคนบริสุทธิ์จึงขับไล่เขาออกไป ตอน \"สามครั้งตีปีศาจกระดูกขาว\" เป็นหนึ่งในตอนที่ถูกนำมาเล่าซ้ำมากที่สุด"
+      ],
+      "en": [
+        "The White Bone Demon is a skeleton that became a demon through long cultivation. Wanting Tang Sanzang's flesh for immortality, she disguises herself as a young woman, an old woman and an old man to fool him three times.",
+        "Sun Wukong sees through each disguise and strikes her down, but the monk believes he has killed innocent people and banishes him. 'Thrice Beating the White Bone Demon' is one of the most retold episodes of the novel."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Baigujing"
+    }
+  },
+  {
+    "id": "jade_emperor",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพในความเชื่อพื้นบ้านจีน",
+      "en": "deity of Chinese folk religion"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "เง็กเซียนฮ่องเต้ (อวี้หวงต้าตี้) คือจักรพรรดิแห่งสวรรค์ในลัทธิเต๋าและความเชื่อพื้นบ้านจีน ทรงปกครองราชสำนักสวรรค์ซึ่งจัดระเบียบเหมือนราชสำนักของจักรพรรดิบนโลก มีขุนนางเทพคอยดูแลฝน ลม แม่น้ำ และชะตาของมนุษย์",
+        "ความเชื่อเรื่องพระองค์แพร่หลายมากในสมัยราชวงศ์ซ่ง เมื่อจักรพรรดิซ่งเจินจงถวายพระนามอย่างเป็นทางการ ในไซอิ๋วพระองค์ต้องรับมือกับซุนหงอคงที่อาละวาดสวรรค์ วันเกิดของพระองค์คือวันที่เก้าเดือนอ้ายตามปฏิทินจีน ซึ่งยังมีการไหว้กันทุกปี"
+      ],
+      "en": [
+        "The Jade Emperor is the ruler of Heaven in Taoism and Chinese folk religion. His celestial court is ordered like an earthly emperor's, with divine officials in charge of rain, wind, rivers and human fate.",
+        "His cult grew strong under the Song, when Emperor Zhenzong gave him formal titles. In Journey to the West he must deal with Sun Wukong's rampage through Heaven. His birthday, the ninth day of the first lunar month, is still celebrated."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Jade_Emperor"
+    }
+  },
+  {
+    "id": "guanyin",
+    "historicity": "mythological",
+    "lived": {
+      "th": "พระโพธิสัตว์ในพุทธศาสนามหายาน",
+      "en": "bodhisattva of Mahayana Buddhism"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "เจ้าแม่กวนอิม (กวนซื่ออิน) คือพระอวโลกิเตศวรโพธิสัตว์ในพุทธศาสนามหายาน ชื่อของนางแปลว่า \"ผู้สดับเสียงของโลก\" ในจีนพระองค์ค่อย ๆ ถูกวาดเป็นสตรีตั้งแต่ราวสมัยซ่ง ถือแจกันน้ำทิพย์และกิ่งหลิว",
+        "ในไซอิ๋วเจ้าแม่กวนอิมเป็นผู้เลือกพระถังซัมจั๋งและหาศิษย์ทั้งสามมาคุ้มกัน มอบห่วงรัดเกล้าให้ควบคุมซุนหงอคง และช่วยเหลือทุกครั้งที่คณะเดินทางเจอปีศาจที่ปราบไม่ได้ จนถึงวันนี้นางเป็นเทพที่คนจีนและคนไทยเชื้อสายจีนนับถือมากที่สุดองค์หนึ่ง"
+      ],
+      "en": [
+        "Guanyin is the bodhisattva Avalokitesvara of Mahayana Buddhism; her name means 'the one who perceives the sounds of the world'. In China she came to be shown as a woman from around the Song, holding a vase of pure water and a willow branch.",
+        "In Journey to the West she chooses Tang Sanzang, finds his three disciples, gives him the headband that tames Sun Wukong, and rescues the pilgrims whenever they meet a demon they cannot beat. She remains one of the most widely worshipped deities of the Chinese world."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Guanyin"
+    }
+  },
+  {
+    "id": "erlang_shen",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพในความเชื่อพื้นบ้านจีน",
+      "en": "deity of Chinese folk religion"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "เอ้อหลางเสินเป็นเทพนักรบผู้มีตาที่สามกลางหน้าผาก ถือทวนสามแฉกสองคมและมีสุนัขสวรรค์เซี่ยวเทียนเป็นคู่ใจ ความเชื่อเรื่องท่านอาจเริ่มจากหลี่ปิง ผู้สร้างระบบชลประทานตูเจียงเยี่ยนในเสฉวนเมื่อสองพันกว่าปีก่อน และลูกชายของเขา",
+        "ในไซอิ๋วเอ้อหลางเสินเป็นหลานของเง็กเซียนฮ่องเต้ ท่านเป็นเทพองค์เดียวที่สู้กับซุนหงอคงได้อย่างสูสี ทั้งสองแปลงกายไล่กันหลายสิบแบบจนเอ้อหลางเสินจับหงอคงได้ในที่สุด"
+      ],
+      "en": [
+        "Erlang Shen is a warrior god with a third eye in his forehead, a three-pointed double-edged blade and the celestial hound Xiaotian. His cult may go back to Li Bing, who built the Dujiangyan irrigation system in Sichuan over two thousand years ago, and to Li Bing's son.",
+        "In Journey to the West he is the Jade Emperor's nephew and the only god who fights Sun Wukong to a standstill; they chase each other through dozens of transformations until Erlang finally captures him."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Erlang_Shen"
+    }
+  },
+  {
+    "id": "nezha",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพในความเชื่อพื้นบ้านจีน",
+      "en": "deity of Chinese folk religion"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "นาจาเป็นเทพเด็กในลัทธิเต๋าและความเชื่อพื้นบ้าน มีต้นเค้ามาจากเทพนาฏกูพระในพุทธศาสนา บุตรของท้าวกุเวร ในนิยายห้องสินเขาเป็นบุตรคนที่สามของแม่ทัพหลี่จิ้ง ถือทวนปลายไฟ ห่วงฟ้าดิน ผ้าแพรแดง และเหยียบล้อไฟลม",
+        "ตำนานที่โด่งดังที่สุดเล่าว่าเขาฆ่าลูกชายพญามังกรทะเลตะวันออก แล้วยอมสละชีวิตเพื่อไม่ให้พ่อแม่เดือดร้อน อาจารย์ไท่อี่สร้างร่างใหม่ให้จากดอกบัว ในไซอิ๋วนาจาเป็นแม่ทัพสวรรค์ที่ร่วมรบกับซุนหงอคง"
+      ],
+      "en": [
+        "Nezha is a child god of Taoism and folk religion, derived from the Buddhist guardian Nalakubara, son of Vaisravana. In Investiture of the Gods he is the third son of the general Li Jing, armed with a fire-tipped spear, the universe ring and a red silk sash, and rides the wind-fire wheels.",
+        "In his best-known legend he kills the son of the Eastern Sea Dragon King and gives up his own life to spare his parents; his teacher Taiyi rebuilds him a body from lotus flowers. In Journey to the West he is one of Heaven's generals who fights Sun Wukong."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Nezha"
+    }
+  },
+  {
+    "id": "hou_yi",
+    "historicity": "mythological",
+    "lived": {
+      "th": "วีรบุรุษในตำนานจีนโบราณ",
+      "en": "hero of ancient Chinese myth"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ในยุคโบราณมีดวงอาทิตย์สิบดวงขึ้นพร้อมกันจนพืชผลไหม้และแม่น้ำแห้ง โฮ่วอี้ยิงดวงอาทิตย์ร่วงไปเก้าดวงด้วยคันธนูแดงที่เทพตี้จวินประทาน เหลือไว้ดวงเดียวให้แสงสว่างแก่โลก แล้วยังปราบสัตว์ร้ายอีกหลายตัว",
+        "พระแม่ซีหวังหมู่ประทานยาอายุวัฒนะให้เขา แต่ฉางเอ๋อภรรยาของเขากลืนยาเข้าไปแล้วลอยขึ้นไปอยู่บนดวงจันทร์ เรื่องนี้เป็นที่มาของการไหว้พระจันทร์ในเทศกาลไหว้พระจันทร์"
+      ],
+      "en": [
+        "In ancient times ten suns rose together, scorching the crops and drying the rivers. Hou Yi shot down nine of them with the red bow given by the god Di Jun, leaving one to light the world, and went on to kill many monsters.",
+        "The Queen Mother of the West gave him the elixir of immortality, but his wife Chang'e swallowed it and floated up to the Moon, a story remembered at every Mid-Autumn Festival."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Hou_Yi"
+    }
+  },
+  {
+    "id": "taishang_laojun",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพในลัทธิเต๋า",
+      "en": "deity of Taoism"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ไท่ซ่างเหล่าจวินคือเหล่าจื่อ นักปราชญ์ผู้เขียนคัมภีร์เต้าเต๋อจิง ที่ได้รับการบูชาเป็นเทพสูงสุดองค์หนึ่งของลัทธิเต๋า ราชวงศ์ถังซึ่งมีแซ่หลี่เหมือนท่านยกย่องท่านเป็นบรรพบุรุษของราชวงศ์",
+        "ในไซอิ๋วท่านเป็นผู้กลั่นยาอายุวัฒนะ ซุนหงอคงแอบกินยาทั้งน้ำเต้า ท่านจึงขังหงอคงไว้ในเตาแปดทิศสี่สิบเก้าวัน แต่ไฟกลับทำให้หงอคงได้ดวงตาไฟทองที่มองเห็นปีศาจทุกตน"
+      ],
+      "en": [
+        "Taishang Laojun is Laozi, the sage of the Tao Te Ching, worshipped as one of the highest gods of Taoism. The Tang emperors, who shared his surname Li, honoured him as their ancestor.",
+        "In Journey to the West he brews the elixir of immortality. Sun Wukong eats a whole gourd of it, so Laojun shuts him in the Eight Trigrams Furnace for forty-nine days; instead of dying, Wukong comes out with the fiery golden eyes that see through every demon."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Laozi"
+    }
+  },
+  {
+    "id": "chang_e",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพธิดาในตำนานจีนโบราณ",
+      "en": "goddess of ancient Chinese myth"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ฉางเอ๋อเป็นภรรยาของโฮ่วอี้ นักธนูผู้ยิงดวงอาทิตย์ร่วง ตำนานส่วนใหญ่เล่าว่านางกลืนยาอายุวัฒนะที่พระแม่ซีหวังหมู่ประทานให้สามี แล้วตัวเบาลอยขึ้นไปอยู่บนดวงจันทร์ อยู่ในวังกว่างหานกับกระต่ายหยกที่ตำยาอยู่ไม่หยุด",
+        "ทุกคืนวันเพ็ญเดือนแปดตามปฏิทินจีน ผู้คนไหว้พระจันทร์และกินขนมไหว้พระจันทร์เพื่อระลึกถึงนาง ชื่อของนางยังถูกใช้ตั้งชื่อโครงการสำรวจดวงจันทร์ของจีนด้วย"
+      ],
+      "en": [
+        "Chang'e is the wife of Hou Yi, the archer who shot down the suns. In most versions she swallows the elixir of immortality the Queen Mother of the West gave her husband, grows light and floats up to the Moon, where she lives in the Guanghan Palace with the Jade Rabbit forever pounding medicine.",
+        "On every full moon of the eighth lunar month people make offerings to the Moon and eat mooncakes in her memory, and China's lunar exploration programme is named after her."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Chang%27e"
+    }
+  },
+  {
+    "id": "xiwangmu",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพในความเชื่อจีนโบราณ",
+      "en": "deity of ancient Chinese religion"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "พระแม่ซีหวังหมู่เป็นเทพธิดาที่เก่าแก่ที่สุดองค์หนึ่งของจีน มีชื่อปรากฏตั้งแต่จารึกกระดูกเสี่ยงทายสมัยซาง ในสมัยฮั่นมีการบูชานางอย่างกว้างขวางในฐานะผู้ประทานความเป็นอมตะ นางประทับอยู่บนเขาคุนหลุนทางตะวันตก",
+        "ในไซอิ๋วนางเป็นเจ้าของสวนลูกท้อเซียนที่ออกผลทุกสามพันปี และจัดงานเลี้ยงลูกท้อให้เทพทั้งสวรรค์ ซุนหงอคงซึ่งได้รับมอบหมายให้เฝ้าสวนแอบกินลูกท้อจนหมดและทำงานเลี้ยงพัง"
+      ],
+      "en": [
+        "The Queen Mother of the West is one of the oldest goddesses of China, possibly named already in Shang oracle bones. Under the Han she was widely worshipped as the giver of immortality, dwelling on Mount Kunlun in the far west.",
+        "In Journey to the West she owns the orchard of immortal peaches that ripen once every three thousand years and holds the Peach Banquet for all of Heaven. Sun Wukong, set to guard the orchard, eats the peaches and wrecks the banquet."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Queen_Mother_of_the_West"
+    }
+  },
+  {
+    "id": "tudigong",
+    "historicity": "mythological",
+    "lived": {
+      "th": "เทพในความเชื่อพื้นบ้านจีน",
+      "en": "deity of Chinese folk religion"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "ถู่ตี้กงหรือเจ้าที่เป็นเทพผู้ดูแลผืนดินของหมู่บ้าน ทุ่งนา หรือย่านใดย่านหนึ่ง มักวาดเป็นชายชราใจดีเคราขาว ถือไม้เท้า ศาลเล็ก ๆ ของท่านพบได้ทั่วไปทั้งในจีน ไต้หวัน และในบ้านคนไทยเชื้อสายจีน",
+        "ในไซอิ๋วซุนหงอคงมักกระทืบพื้นเรียกเจ้าที่ออกมาเพื่อถามว่าปีศาจในถิ่นนั้นเป็นใครและมีจุดอ่อนอะไร ท่านจึงเป็นผู้ช่วยตัวเล็ก ๆ ที่สำคัญของคณะเดินทาง"
+      ],
+      "en": [
+        "Tudigong is the god of the soil of a single village, field or neighbourhood, usually shown as a kindly white-bearded old man with a staff. His small shrines are everywhere in China, Taiwan and Chinese communities abroad.",
+        "In Journey to the West Sun Wukong keeps stamping on the ground to summon the local earth god and ask which demon rules the place and what its weakness is, making him a small but vital helper of the pilgrims."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Tudigong"
+    }
+  },
+  {
+    "id": "qin_shi_huang",
+    "historicity": "historical",
+    "lived": {
+      "th": "259–210 ปีก่อน ค.ศ.",
+      "en": "259–210 BC"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "อิ๋งเจิ้งขึ้นเป็นกษัตริย์แคว้นฉินเมื่ออายุสิบสามปี และใช้เวลาราวสิบปีพิชิตอีกหกแคว้นจนรวมแผ่นดินได้ในปี 221 ก่อน ค.ศ. แล้วตั้งตำแหน่ง \"หวงตี้\" ขึ้นใหม่ เรียกตนเองว่าฉินสื่อหวงตี้ หรือจักรพรรดิองค์แรก",
+        "พระองค์รวมตัวอักษร มาตราชั่งตวงวัด และความกว้างของเพลาเกวียนให้เป็นแบบเดียวกัน เชื่อมกำแพงเมืองจีน และสร้างสุสานที่มีทหารดินเผากว่าแปดพันตัว ซึ่งขุดพบในปี ค.ศ. 1974 แต่ก็ขึ้นชื่อเรื่องการปกครองที่โหดร้ายและการเผาตำรา"
+      ],
+      "en": [
+        "Ying Zheng became king of Qin at thirteen and in about ten years conquered the other six states, unifying China in 221 BC. He created the title huangdi and called himself Qin Shi Huang, the First Emperor.",
+        "He standardised the script, weights and measures and cart axles, linked the early Great Wall, and built a tomb guarded by more than eight thousand terracotta soldiers, found in 1974. He is also remembered for harsh rule and the burning of books."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Qin_Shi_Huang"
+    }
+  },
+  {
+    "id": "han_wudi",
+    "historicity": "historical",
+    "lived": {
+      "th": "156–87 ปีก่อน ค.ศ.",
+      "en": "156–87 BC"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "หลิวเช่อหรือฮั่นอู่ตี้ครองราชย์ 54 ปี (141–87 ปีก่อน ค.ศ.) ยาวนานที่สุดในราชวงศ์ฮั่น พระองค์ส่งแม่ทัพเว่ยชิงและฮั่วชวี่ปิ้งออกตีชนเผ่าซงหนูจนถอยไปทางเหนือ และขยายดินแดนไปถึงเกาหลี เวียดนาม และระเบียงเหอซี",
+        "พระองค์ส่งจางเชียนไปยังเอเชียกลาง ซึ่งเป็นจุดเริ่มต้นของเส้นทางสายไหม และยกลัทธิขงจื๊อเป็นแนวคิดหลักของรัฐ แต่สงครามที่ยาวนานก็ทำให้ท้องพระคลังร่อยหรอและราษฎรลำบาก"
+      ],
+      "en": [
+        "Liu Che, Emperor Wu, reigned for 54 years (141–87 BC), the longest of the Han. His generals Wei Qing and Huo Qubing drove the Xiongnu north, and his armies reached Korea, Vietnam and the Hexi Corridor.",
+        "He sent Zhang Qian to Central Asia, opening the way for the Silk Road, and made Confucianism the doctrine of the state, though his long wars drained the treasury and burdened the people."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Emperor_Wu_of_Han"
+    }
+  },
+  {
+    "id": "guangwu",
+    "historicity": "historical",
+    "lived": {
+      "th": "5 ปีก่อน ค.ศ. – ค.ศ. 57",
+      "en": "5 BC – AD 57"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "หลิวซิ่วเป็นเชื้อพระวงศ์ห่าง ๆ ของราชวงศ์ฮั่นที่ทำนาอยู่ในหนานหยาง เมื่อหวังหม่างยึดบัลลังก์ตั้งราชวงศ์ซิน หลิวซิ่วร่วมก่อกบฏ และในศึกคุนหยางปี ค.ศ. 23 เขานำทหารไม่กี่พันคนตีทัพซินที่ใหญ่กว่าหลายสิบเท่าจนแตกพ่าย",
+        "ในปี ค.ศ. 25 เขาขึ้นครองราชย์ ตั้งเมืองหลวงที่ลั่วหยาง และใช้เวลากว่าสิบปีรวมแผ่นดินกลับมาเป็นราชวงศ์ฮั่นตะวันออก นักประวัติศาสตร์ยกย่องว่าเขาเป็นจักรพรรดิที่ปฏิบัติต่อขุนพลผู้ร่วมก่อตั้งอย่างดีที่สุดพระองค์หนึ่ง"
+      ],
+      "en": [
+        "Liu Xiu was a distant member of the Han house farming in Nanyang when Wang Mang seized the throne. He joined the rebellion, and at Kunyang in AD 23 a few thousand men under him routed a Xin army many times their size.",
+        "Proclaimed emperor in 25, he made Luoyang his capital and spent more than ten years reuniting the realm as the Eastern Han. Historians praise him as one of the emperors who treated his founding generals best."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Emperor_Guangwu_of_Han"
+    }
+  },
+  {
+    "id": "sui_wendi",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 541–604",
+      "en": "541–604"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "หยางเจียนเป็นขุนนางใหญ่ของราชวงศ์โจวเหนือ ในปี ค.ศ. 581 เขายึดบัลลังก์และตั้งราชวงศ์สุย แล้วในปี ค.ศ. 589 ส่งทัพข้ามแม่น้ำแยงซีพิชิตราชวงศ์เฉินทางใต้ รวมแผ่นดินจีนที่แตกแยกมาตั้งแต่ปลายราชวงศ์จิ้นเกือบสามร้อยปี",
+        "พระองค์วางระบบสามกรมหกกระทรวง ประกาศใช้ประมวลกฎหมายไคฮวง และเริ่มการสอบคัดเลือกขุนนาง ซึ่งราชวงศ์ถังที่ตามมาได้รับสืบทอดไปเกือบทั้งหมด"
+      ],
+      "en": [
+        "Yang Jian was a leading minister of the Northern Zhou who took the throne in 581 and founded the Sui. In 589 his armies crossed the Yangtze and conquered the Chen in the south, reuniting a China divided for nearly three hundred years.",
+        "He set up the Three Departments and Six Ministries, issued the Kaihuang Code and began recruiting officials by examination, institutions the Tang would inherit almost whole."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Emperor_Wen_of_Sui"
+    }
+  },
+  {
+    "id": "tang_taizong",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 598–649",
+      "en": "598–649"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "หลี่ซื่อหมินเป็นบุตรคนที่สองของหลี่ยวนผู้ก่อตั้งราชวงศ์ถัง เขาเป็นแม่ทัพที่ปราบคู่แข่งคนสำคัญ เช่น โต้วเจี้ยนเต๋อ และหวังซื่อชง จนราชวงศ์ถังครองแผ่นดินได้ ในปี ค.ศ. 626 เขาสังหารพี่ชายและน้องชายที่ประตูเสวียนอู่ แล้วขึ้นครองราชย์",
+        "รัชสมัยเจินกวนของพระองค์ถือเป็นยุคทองของการปกครองจีน พระองค์รับฟังคำทัดทานของเว่ยเจิงอย่างเปิดใจ ปราบเติร์กตะวันออก และได้รับยกย่องจากชนเผ่าทางเหนือเป็น \"ข่านแห่งสวรรค์\" ในไซอิ๋วพระองค์เป็นผู้ส่งพระถังซัมจั๋งไปอัญเชิญพระไตรปิฎก"
+      ],
+      "en": [
+        "Li Shimin was the second son of Li Yuan, founder of the Tang. As a general he defeated the main rivals, among them Dou Jiande and Wang Shichong, winning the realm for his family; in 626 he killed his brothers at the Xuanwu Gate and took the throne.",
+        "His Zhenguan reign is held up as a model of Chinese government: he listened to the blunt advice of Wei Zheng, crushed the Eastern Turks and was hailed by the steppe peoples as Heavenly Khan. In Journey to the West he is the emperor who sends Tang Sanzang for the scriptures."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Emperor_Taizong_of_Tang"
+    }
+  },
+  {
+    "id": "song_taizu",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 927–976",
+      "en": "927–976"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "เจ้าควงอิ้นเป็นผู้บัญชาการทหารรักษาพระองค์ของราชวงศ์โจวหลัง ในปี ค.ศ. 960 ทหารของเขาที่เฉินเฉียวนำเสื้อคลุมสีเหลืองมาสวมให้และยกเขาขึ้นเป็นจักรพรรดิ เขาจึงตั้งราชวงศ์ซ่ง และใช้เวลาที่เหลือรวมแคว้นทางใต้เข้ามา",
+        "พระองค์เลี้ยงสุราแม่ทัพคนสนิทแล้วขอให้พวกเขาวางอำนาจทหารด้วยความเต็มใจ เพื่อไม่ให้ใครยึดอำนาจได้แบบที่พระองค์ทำ จากนั้นจึงให้ขุนนางฝ่ายพลเรือนเป็นผู้ปกครองแทน ราชวงศ์ซ่งจึงกลายเป็นยุคที่ศิลปะและการค้ารุ่งเรือง"
+      ],
+      "en": [
+        "Zhao Kuangyin commanded the palace army of the Later Zhou. In 960 his troops at Chenqiao threw a yellow robe over him and proclaimed him emperor; he founded the Song and spent the rest of his reign bringing in the southern states.",
+        "Over wine he persuaded his leading generals to give up their commands willingly, so no one could repeat his own coup, and handed government to civil officials. The Song became an age of flourishing art and trade."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Emperor_Taizu_of_Song"
+    }
+  },
+  {
+    "id": "kublai_khan",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 1215–1294",
+      "en": "1215–1294"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "กุบไลเป็นหลานของเจงกิสข่าน ได้เป็นข่านใหญ่ของจักรวรรดิมองโกลในปี ค.ศ. 1260 หลังชิงอำนาจกับน้องชาย ในปี ค.ศ. 1271 พระองค์ตั้งชื่อราชวงศ์แบบจีนว่าหยวน และสร้างเมืองหลวงต้าตูซึ่งก็คือปักกิ่งในปัจจุบัน",
+        "หลังล้อมเมืองเซียงหยางอยู่หกปี ทัพหยวนก็พิชิตราชวงศ์ซ่งใต้ได้ในปี ค.ศ. 1279 ทำให้จีนทั้งแผ่นดินอยู่ใต้การปกครองของชาวต่างชาติเป็นครั้งแรก มาร์โค โปโลเล่าถึงราชสำนักของพระองค์ไว้อย่างละเอียด"
+      ],
+      "en": [
+        "Kublai, grandson of Genghis Khan, became Great Khan of the Mongol Empire in 1260 after a struggle with his brother. In 1271 he gave his dynasty the Chinese name Yuan and built his capital Dadu, today's Beijing.",
+        "After a six-year siege of Xiangyang his armies conquered the Southern Song in 1279, putting all of China under foreign rule for the first time. Marco Polo left a detailed account of his court."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Kublai_Khan"
+    }
+  },
+  {
+    "id": "hongwu",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 1328–1398",
+      "en": "1328–1398"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "จูหยวนจางเกิดในครอบครัวชาวนายากจน พ่อแม่และพี่น้องเสียชีวิตจากโรคระบาดและความอดอยาก เขาจึงบวชเป็นพระและออกขอทาน ก่อนจะเข้าร่วมกบฏโพกผ้าแดงและไต่เต้าขึ้นเป็นผู้นำ ในศึกทะเลสาบผัวหยางปี ค.ศ. 1363 เขาชนะเฉินโหย่วเลี่ยงคู่แข่งคนสำคัญ",
+        "ในปี ค.ศ. 1368 เขาตั้งราชวงศ์หมิงและขับไล่ราชวงศ์หยวนออกจากปักกิ่ง ใช้ชื่อรัชศกว่าหงอู่ พระองค์ลดภาษีให้ชาวนาและฟื้นฟูการเกษตร แต่ก็ระแวงและสังหารขุนนางไปหลายหมื่นคน"
+      ],
+      "en": [
+        "Zhu Yuanzhang was born to a poor farming family; when plague and famine killed his parents and brothers he became a monk and a beggar, then joined the Red Turban rebels and rose to lead them. At Lake Poyang in 1363 he defeated his chief rival Chen Youliang.",
+        "In 1368 he founded the Ming and drove the Yuan out of Beijing, reigning as the Hongwu Emperor. He cut taxes on farmers and rebuilt agriculture, but his suspicion led to purges that killed tens of thousands of officials."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Hongwu_Emperor"
+    }
+  },
+  {
+    "id": "yongle",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 1360–1424",
+      "en": "1360–1424"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "จูตี้เป็นบุตรของจักรพรรดิหงอู่ ได้เป็นเจ้าผู้ครองแคว้นเยียนที่ปักกิ่ง ในปี ค.ศ. 1399 เขาก่อการกบฏต่อหลานชายคือจักรพรรดิเจี้ยนเหวิน และยึดหนานจิงได้ในปี ค.ศ. 1402 แล้วขึ้นครองราชย์ในรัชศกหย่งเล่อ",
+        "พระองค์ย้ายเมืองหลวงไปปักกิ่ง สร้างพระราชวังต้องห้าม ให้รวบรวมสารานุกรมหย่งเล่อที่ยาวกว่าหนึ่งหมื่นเล่ม และส่งเจิ้งเหอนำกองเรือมหาสมบัติไปถึงอินเดีย อาหรับ และแอฟริกาตะวันออก รวมถึงแวะกรุงศรีอยุธยาด้วย"
+      ],
+      "en": [
+        "Zhu Di, a son of the Hongwu Emperor, was Prince of Yan in Beijing. In 1399 he rebelled against his nephew the Jianwen Emperor, took Nanjing in 1402 and reigned as the Yongle Emperor.",
+        "He moved the capital to Beijing and built the Forbidden City, commissioned the Yongle Encyclopedia of over ten thousand volumes, and sent Zheng He's treasure fleets to India, Arabia and East Africa, calling at Ayutthaya on the way."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Yongle_Emperor"
+    }
+  },
+  {
+    "id": "kangxi",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 1654–1722",
+      "en": "1654–1722"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "เสวียนเย่ขึ้นครองราชย์เมื่ออายุเจ็ดชันษาในปี ค.ศ. 1661 และครองราชย์ 61 ปี ยาวนานที่สุดในประวัติศาสตร์จีน เมื่ออายุสิบหกพระองค์จับกุมอ๋าวไป้ขุนนางผู้กุมอำนาจ จากนั้นปราบกบฏสามเจ้าศักดินาทางใต้ ยึดไต้หวัน และทำสนธิสัญญาเนียร์ชินสค์กับรัสเซีย",
+        "พระองค์สนใจวิทยาศาสตร์ ดาราศาสตร์ และคณิตศาสตร์ที่มิชชันนารีชาวยุโรปนำมา ให้รวบรวมพจนานุกรมคังซี และเสด็จประพาสทางใต้หกครั้ง รัชสมัยของพระองค์เป็นจุดเริ่มต้นของยุครุ่งเรืองคังเฉียน"
+      ],
+      "en": [
+        "Xuanye came to the throne at seven in 1661 and reigned for 61 years, the longest in Chinese history. At sixteen he arrested the overmighty regent Oboi; he then crushed the Revolt of the Three Feudatories, took Taiwan and signed the Treaty of Nerchinsk with Russia.",
+        "Curious about the science, astronomy and mathematics brought by European missionaries, he commissioned the Kangxi Dictionary and made six southern tours. His reign opened the prosperous High Qing era."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Kangxi_Emperor"
+    }
+  },
+  {
+    "id": "qianlong",
+    "historicity": "historical",
+    "lived": {
+      "th": "ค.ศ. 1711–1799",
+      "en": "1711–1799"
+    },
+    "portrait": null,
+    "history": {
+      "th": [
+        "หงลี่เป็นหลานของจักรพรรดิคังซี ครองราชย์ปี ค.ศ. 1735–1796 แล้วสละราชสมบัติเพื่อไม่ให้ยาวนานกว่าปู่ แต่ยังกุมอำนาจต่อจนสิ้นพระชนม์ พระองค์ภูมิใจใน \"สิบมหาสงคราม\" ซึ่งรวมการพิชิตซินเจียงที่ทำให้จีนมีดินแดนกว้างที่สุด",
+        "พระองค์เป็นนักสะสมศิลปะ แต่งบทกวีกว่าสี่หมื่นบท และให้รวบรวมสี่คลังตำราซึ่งเป็นหนังสือชุดที่ใหญ่ที่สุดในประวัติศาสตร์จีน แต่ปลายรัชกาลการคอร์รัปชันของเหอเซินก็ทำให้ราชวงศ์ชิงเริ่มเสื่อมลง"
+      ],
+      "en": [
+        "Hongli, grandson of the Kangxi Emperor, reigned from 1735 to 1796, then abdicated so as not to outlast his grandfather while keeping power until his death. He was proud of his Ten Great Campaigns, among them the conquest of Xinjiang that gave the empire its greatest extent.",
+        "A great art collector who wrote over forty thousand poems, he commissioned the Complete Library of the Four Treasuries, the largest compilation in Chinese history; but the corruption of his favourite Heshen began the Qing decline."
+      ]
+    },
+    "wiki": {
+      "en": "https://en.wikipedia.org/wiki/Qianlong_Emperor"
+    }
   }
 ]

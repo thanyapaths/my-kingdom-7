@@ -1507,5 +1507,1014 @@
       "th": "แม่ทัพหญิงแห่งหมิงผู้นำ \"ทัพทวนด้ามขาว\" และเป็นแม่ทัพหญิงคนเดียวที่มีชีวประวัติในประวัติศาสตร์ทางการ",
       "en": "Ming general of the White Staff Army, the only woman with her own biography as a general in the official history"
     }
+  },
+  {
+    "id": "sun_wukong",
+    "name": {
+      "th": "ซุนหงอคง",
+      "en": "Sun Wukong"
+    },
+    "era": "journey_west",
+    "rarity": "USR",
+    "requiredRank": 4,
+    "baseStats": {
+      "atk": 36,
+      "def": 15,
+      "hp": 400
+    },
+    "growthPerLevel": {
+      "atk": 5.8,
+      "def": 2.9,
+      "hp": 42
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.8,
+    "skills": ["gen_sun_wukong_ruyi_staff", "gen_sun_wukong_seventy_two"],
+    "commandBuff": {
+      "atk": 0.18,
+      "speed": 0.1
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#c8901e",
+    "bio": {
+      "th": "ราชันวานรแห่งเขาฮวาโก๋ ผู้อาละวาดสวรรค์ด้วยกระบองวิเศษหนักหนึ่งหมื่นสามพันหกร้อยชั่ง",
+      "en": "Monkey King of Flower Fruit Mountain, who wrecked Heaven with a staff of 13,500 catties"
+    }
+  },
+  {
+    "id": "tang_sanzang",
+    "name": {
+      "th": "พระถังซัมจั๋ง",
+      "en": "Tang Sanzang"
+    },
+    "era": "journey_west",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_tang_sanzang_heart_sutra", "gen_tang_sanzang_headband_spell"],
+    "commandBuff": {
+      "morale": 0.12,
+      "def": 0.06
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#b5651d",
+    "bio": {
+      "th": "พระภิกษุสมัยถังผู้เดินทางไปอัญเชิญพระไตรปิฎกจากชมพูทวีป ต้นแบบของอาจารย์ในไซอิ๋ว",
+      "en": "Tang monk who walked to India for the scriptures, the master of Journey to the West"
+    }
+  },
+  {
+    "id": "zhu_bajie",
+    "name": {
+      "th": "ตือโป๊ยก่าย",
+      "en": "Zhu Bajie"
+    },
+    "era": "journey_west",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_zhu_bajie_nine_tooth_rake", "gen_zhu_bajie_thirty_six"],
+    "commandBuff": {
+      "def": 0.06,
+      "troopCapacity": 0.05
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#d07a8a",
+    "bio": {
+      "th": "จอมพลแห่งทางช้างเผือกที่ถูกเนรเทศมาเกิดเป็นหมู ศิษย์คนที่สองของพระถังซัมจั๋ง ใช้คราดเก้าซี่",
+      "en": "Marshal of the Heavenly Canopy reborn as a pig, the second disciple, armed with a nine-toothed rake"
+    }
+  },
+  {
+    "id": "sha_wujing",
+    "name": {
+      "th": "ซัวเจ๋ง",
+      "en": "Sha Wujing"
+    },
+    "era": "journey_west",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_sha_wujing_demon_staff", "gen_sha_wujing_flowing_sands"],
+    "commandBuff": {
+      "def": 0.1
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#3f5a7a",
+    "bio": {
+      "th": "นายพลม่านม่านที่ถูกเนรเทศไปอยู่แม่น้ำทรายไหล ศิษย์คนที่สามผู้ซื่อสัตย์ที่สุด",
+      "en": "Curtain-raising General exiled to the Flowing Sands River, the most loyal of the three disciples"
+    }
+  },
+  {
+    "id": "bai_long_ma",
+    "name": {
+      "th": "ม้ามังกรขาว",
+      "en": "White Dragon Horse"
+    },
+    "era": "journey_west",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_bai_long_ma_dragon_gallop", "gen_bai_long_ma_sea_pearl"],
+    "commandBuff": {
+      "speed": 0.12
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#e6e6e0",
+    "bio": {
+      "th": "เจ้าชายมังกรแห่งทะเลตะวันตกที่แปลงเป็นม้าขาวให้พระถังซัมจั๋งขี่ไปตลอดทาง",
+      "en": "Third prince of the Western Sea dragon king, turned into the white horse Tang Sanzang rides"
+    }
+  },
+  {
+    "id": "niu_mowang",
+    "name": {
+      "th": "ราชาปีศาจวัว",
+      "en": "Bull Demon King"
+    },
+    "era": "journey_west",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_niu_mowang_iron_horns", "gen_niu_mowang_demon_alliance"],
+    "commandBuff": {
+      "atk": 0.12,
+      "troopCapacity": 0.08
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#5a2a1a",
+    "bio": {
+      "th": "พี่ร่วมสาบานของซุนหงอคงที่กลายเป็นศัตรู ราชาปีศาจผู้ยิ่งใหญ่แห่งเขาไฟ",
+      "en": "Sun Wukong's sworn brother turned foe, the mightiest demon king of the Flaming Mountains"
+    }
+  },
+  {
+    "id": "tieshan_gongzhu",
+    "name": {
+      "th": "เจ้าหญิงพัดเหล็ก",
+      "en": "Princess Iron Fan"
+    },
+    "era": "journey_west",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_tieshan_gongzhu_palm_leaf_fan", "gen_tieshan_gongzhu_flaming_mountains"],
+    "commandBuff": {
+      "atk": 0.06,
+      "siegeDamage": 0.08
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#7a1f3d",
+    "bio": {
+      "th": "ภรรยาของราชาปีศาจวัว เจ้าของพัดใบตาลที่โบกครั้งเดียวพัดคนไปไกลแปดหมื่นสี่พันลี้",
+      "en": "Wife of the Bull Demon King, whose palm-leaf fan blows a man 84,000 li away"
+    }
+  },
+  {
+    "id": "hong_haier",
+    "name": {
+      "th": "หงไห่เอ๋อ",
+      "en": "Red Boy"
+    },
+    "era": "journey_west",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_hong_haier_samadhi_fire", "gen_hong_haier_fire_tipped_spear"],
+    "commandBuff": {
+      "atk": 0.08
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#c0281e",
+    "bio": {
+      "th": "บุตรของราชาปีศาจวัว ผู้ฝึกไฟสมาธิสามแดนอยู่สามร้อยปี ต่อมาเป็นกุมารทองของเจ้าแม่กวนอิม",
+      "en": "Son of the Bull Demon King, master of the True Samadhi Fire, later Guanyin's golden attendant"
+    }
+  },
+  {
+    "id": "baigujing",
+    "name": {
+      "th": "ปีศาจกระดูกขาว",
+      "en": "White Bone Demon"
+    },
+    "era": "journey_west",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_baigujing_three_disguises", "gen_baigujing_bone_mist"],
+    "commandBuff": {
+      "morale": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#d9d4c7",
+    "bio": {
+      "th": "ปีศาจโครงกระดูกที่แปลงกายสามครั้งหลอกพระถังซัมจั๋ง จนพระอาจารย์ขับไล่ซุนหงอคง",
+      "en": "Skeleton demon whose three disguises tricked Tang Sanzang into banishing Sun Wukong"
+    }
+  },
+  {
+    "id": "jade_emperor",
+    "name": {
+      "th": "เง็กเซียนฮ่องเต้",
+      "en": "Jade Emperor"
+    },
+    "era": "celestial",
+    "rarity": "USR",
+    "requiredRank": 4,
+    "baseStats": {
+      "atk": 36,
+      "def": 15,
+      "hp": 400
+    },
+    "growthPerLevel": {
+      "atk": 5.8,
+      "def": 2.9,
+      "hp": 42
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.8,
+    "skills": ["gen_jade_emperor_heavenly_decree", "gen_jade_emperor_heavenly_host"],
+    "commandBuff": {
+      "atk": 0.15,
+      "def": 0.15,
+      "morale": 0.15,
+      "troopCapacity": 0.15
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#e0b83a",
+    "bio": {
+      "th": "จักรพรรดิแห่งสวรรค์ ผู้ปกครองเทพเซียนทั้งปวงในความเชื่อพื้นบ้านจีน",
+      "en": "Emperor of Heaven, ruler of all gods and immortals in Chinese folk religion"
+    }
+  },
+  {
+    "id": "guanyin",
+    "name": {
+      "th": "เจ้าแม่กวนอิม",
+      "en": "Guanyin"
+    },
+    "era": "celestial",
+    "rarity": "USR",
+    "requiredRank": 4,
+    "baseStats": {
+      "atk": 36,
+      "def": 15,
+      "hp": 400
+    },
+    "growthPerLevel": {
+      "atk": 5.8,
+      "def": 2.9,
+      "hp": 42
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.8,
+    "skills": ["gen_guanyin_willow_nectar", "gen_guanyin_thousand_arms"],
+    "commandBuff": {
+      "def": 0.15,
+      "morale": 0.2
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#f2efe6",
+    "bio": {
+      "th": "พระโพธิสัตว์แห่งความเมตตา ผู้ได้ยินเสียงร้องทุกข์ของสรรพสัตว์ และผู้วางแผนการเดินทางไปชมพูทวีป",
+      "en": "Bodhisattva of compassion who hears the world's cries, and who set the pilgrimage in motion"
+    }
+  },
+  {
+    "id": "erlang_shen",
+    "name": {
+      "th": "เอ้อหลางเสิน",
+      "en": "Erlang Shen"
+    },
+    "era": "celestial",
+    "rarity": "USR",
+    "requiredRank": 4,
+    "baseStats": {
+      "atk": 36,
+      "def": 15,
+      "hp": 400
+    },
+    "growthPerLevel": {
+      "atk": 5.8,
+      "def": 2.9,
+      "hp": 42
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.8,
+    "skills": ["gen_erlang_shen_three_pointed_blade", "gen_erlang_shen_celestial_hound"],
+    "commandBuff": {
+      "atk": 0.2,
+      "siegeDamage": 0.1
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#3a4a6b",
+    "bio": {
+      "th": "เทพสามตาผู้ถือทวนสามแฉกสองคม พร้อมสุนัขสวรรค์ เทพองค์เดียวที่สู้ซุนหงอคงได้อย่างสูสี",
+      "en": "Three-eyed god with a three-pointed blade and a celestial hound, the one god who fought Sun Wukong to a standstill"
+    }
+  },
+  {
+    "id": "nezha",
+    "name": {
+      "th": "นาจา",
+      "en": "Nezha"
+    },
+    "era": "celestial",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_nezha_wind_fire_wheels", "gen_nezha_universe_ring"],
+    "commandBuff": {
+      "atk": 0.12,
+      "speed": 0.08
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#d23a2a",
+    "bio": {
+      "th": "เทพเด็กผู้ถือทวนปลายไฟ ห่วงฟ้าดินและล้อไฟลม ผู้ปราบมังกรทะเลตะวันออก",
+      "en": "Child god of the fire-tipped spear, the cosmic ring and the wind-fire wheels, who fought the Eastern Sea dragon"
+    }
+  },
+  {
+    "id": "hou_yi",
+    "name": {
+      "th": "โฮ่วอี้",
+      "en": "Hou Yi"
+    },
+    "era": "celestial",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_hou_yi_nine_suns", "gen_hou_yi_red_bow"],
+    "commandBuff": {
+      "atk": 0.15
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#8a5a2a",
+    "bio": {
+      "th": "เทพธนูผู้ยิงดวงอาทิตย์ร่วงเก้าดวงเพื่อช่วยโลกจากความร้อน สามีของฉางเอ๋อ",
+      "en": "Divine archer who shot down nine of the ten suns to save the world, husband of Chang'e"
+    }
+  },
+  {
+    "id": "taishang_laojun",
+    "name": {
+      "th": "ไท่ซ่างเหล่าจวิน",
+      "en": "Taishang Laojun"
+    },
+    "era": "celestial",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_taishang_laojun_eight_trigrams_furnace", "gen_taishang_laojun_golden_elixir"],
+    "commandBuff": {
+      "def": 0.12,
+      "morale": 0.08
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#6a7a4a",
+    "bio": {
+      "th": "เหล่าจื่อในร่างเทพ ผู้กลั่นยาอายุวัฒนะในเตาแปดทิศ ที่ซุนหงอคงถูกขังอยู่สี่สิบเก้าวัน",
+      "en": "Laozi deified, who brews the elixir in the Eight Trigrams Furnace where Sun Wukong burned for 49 days"
+    }
+  },
+  {
+    "id": "chang_e",
+    "name": {
+      "th": "ฉางเอ๋อ",
+      "en": "Chang'e"
+    },
+    "era": "celestial",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_chang_e_moon_palace", "gen_chang_e_jade_rabbit"],
+    "commandBuff": {
+      "morale": 0.1
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#cfd8e6",
+    "bio": {
+      "th": "เทพธิดาแห่งดวงจันทร์ผู้กลืนยาอายุวัฒนะแล้วลอยขึ้นไปอยู่บนวังจันทร์กับกระต่ายหยก",
+      "en": "Moon goddess who swallowed the elixir and rose to the Moon Palace with the Jade Rabbit"
+    }
+  },
+  {
+    "id": "xiwangmu",
+    "name": {
+      "th": "พระแม่ซีหวังหมู่",
+      "en": "Queen Mother of the West"
+    },
+    "era": "celestial",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "healer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_xiwangmu_peach_banquet", "gen_xiwangmu_kunlun_jade"],
+    "commandBuff": {
+      "troopCapacity": 0.08
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#8a4a9a",
+    "bio": {
+      "th": "เทพมารดาแห่งเขาคุนหลุน เจ้าของสวนลูกท้อแห่งความเป็นอมตะที่ออกผลทุกสามพันปี",
+      "en": "Mother goddess of Mount Kunlun, keeper of the peaches of immortality that ripen every 3,000 years"
+    }
+  },
+  {
+    "id": "tudigong",
+    "name": {
+      "th": "ถู่ตี้กง (เจ้าที่)",
+      "en": "Tudigong"
+    },
+    "era": "celestial",
+    "rarity": "SR",
+    "requiredRank": 8,
+    "baseStats": {
+      "atk": 22,
+      "def": 8,
+      "hp": 240
+    },
+    "growthPerLevel": {
+      "atk": 3.6,
+      "def": 1.8,
+      "hp": 26
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_tudigong_land_blessing", "gen_tudigong_village_shrine"],
+    "commandBuff": {
+      "def": 0.05
+    },
+    "weaponModel": "weapons/fan.glb",
+    "tint": "#7a6a3a",
+    "bio": {
+      "th": "เทพเจ้าที่ผู้ดูแลผืนดินของแต่ละหมู่บ้าน ที่ซุนหงอคงชอบเรียกออกมาถามทาง",
+      "en": "God of the local soil in every village, whom Sun Wukong keeps summoning to ask the way"
+    }
+  },
+  {
+    "id": "qin_shi_huang",
+    "name": {
+      "th": "จิ๋นซีฮ่องเต้",
+      "en": "Qin Shi Huang"
+    },
+    "era": "qin",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_qin_shi_huang_unify_six_states", "gen_qin_shi_huang_terracotta_army"],
+    "commandBuff": {
+      "atk": 0.1,
+      "troopCapacity": 0.15
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#1f1f1f",
+    "bio": {
+      "th": "ปฐมจักรพรรดิผู้รวมแผ่นดินจีนเป็นหนึ่งเดียวเมื่อ 221 ปีก่อน ค.ศ. และสร้างกองทัพทหารดินเผา",
+      "en": "First Emperor, who unified China in 221 BC and was buried with the Terracotta Army"
+    }
+  },
+  {
+    "id": "han_wudi",
+    "name": {
+      "th": "ฮั่นอู่ตี้",
+      "en": "Emperor Wu of Han"
+    },
+    "era": "han",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_han_wudi_silk_road", "gen_han_wudi_strike_xiongnu"],
+    "commandBuff": {
+      "atk": 0.12,
+      "morale": 0.08
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#7a1a1a",
+    "bio": {
+      "th": "จักรพรรดิผู้ครองราชย์ 54 ปี ส่งเว่ยชิงและฮั่วชวี่ปิ้งตีซงหนู และเปิดเส้นทางสายไหม",
+      "en": "Reigned 54 years, sent Wei Qing and Huo Qubing against the Xiongnu and opened the Silk Road"
+    }
+  },
+  {
+    "id": "guangwu",
+    "name": {
+      "th": "ฮั่นกวงอู่ตี้",
+      "en": "Emperor Guangwu of Han"
+    },
+    "era": "han",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_guangwu_battle_of_kunyang", "gen_guangwu_han_restored"],
+    "commandBuff": {
+      "atk": 0.06,
+      "morale": 0.06
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#9a2a1a",
+    "bio": {
+      "th": "หลิวซิ่ว ผู้ชนะศึกคุนหยางและฟื้นฟูราชวงศ์ฮั่นขึ้นใหม่เป็นฮั่นตะวันออก",
+      "en": "Liu Xiu, victor of Kunyang, who restored the Han as the Eastern Han"
+    }
+  },
+  {
+    "id": "sui_wendi",
+    "name": {
+      "th": "สุยเหวินตี้",
+      "en": "Emperor Wen of Sui"
+    },
+    "era": "sui",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_sui_wendi_kaihuang_code", "gen_sui_wendi_cross_the_yangtze"],
+    "commandBuff": {
+      "troopCapacity": 0.1
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#4a3a6a",
+    "bio": {
+      "th": "หยางเจียน ผู้รวมแผ่นดินจีนอีกครั้งหลังแตกแยกเกือบสามร้อยปี และวางระบบสามกรมหกกระทรวง",
+      "en": "Yang Jian, who reunited China after nearly three centuries of division"
+    }
+  },
+  {
+    "id": "tang_taizong",
+    "name": {
+      "th": "ถังไท่จง",
+      "en": "Emperor Taizong of Tang"
+    },
+    "era": "tang",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_tang_taizong_zhenguan_reign", "gen_tang_taizong_six_steeds"],
+    "commandBuff": {
+      "atk": 0.1,
+      "def": 0.06,
+      "morale": 0.06
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#b8862a",
+    "bio": {
+      "th": "หลี่ซื่อหมิน ผู้นำทัพปราบคู่แข่งจนตั้งราชวงศ์ถังได้ และปกครองยุคเจินกวนที่รุ่งเรือง",
+      "en": "Li Shimin, who won the Tang its empire in battle and ruled the golden Zhenguan era"
+    }
+  },
+  {
+    "id": "song_taizu",
+    "name": {
+      "th": "ซ่งไท่จู่",
+      "en": "Emperor Taizu of Song"
+    },
+    "era": "song",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "melee",
+    "attackRange": 3,
+    "attackIntervalMs": 1500,
+    "moveSpeed": 4.6,
+    "skills": ["gen_song_taizu_yellow_robe", "gen_song_taizu_cup_of_wine"],
+    "commandBuff": {
+      "def": 0.08,
+      "morale": 0.04
+    },
+    "weaponModel": "weapons/spear.glb",
+    "tint": "#5a6a8a",
+    "bio": {
+      "th": "เจ้าควงอิ้น แม่ทัพที่ถูกทหารสวมเสื้อคลุมเหลืองให้ที่เฉินเฉียว แล้วตั้งราชวงศ์ซ่ง",
+      "en": "Zhao Kuangyin, the general his troops robed in yellow at Chenqiao, founder of the Song"
+    }
+  },
+  {
+    "id": "kublai_khan",
+    "name": {
+      "th": "กุบไลข่าน",
+      "en": "Kublai Khan"
+    },
+    "era": "yuan",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_kublai_khan_mongol_horse_archers", "gen_kublai_khan_great_yuan"],
+    "commandBuff": {
+      "speed": 0.08,
+      "siegeDamage": 0.08
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#4a6a8a",
+    "bio": {
+      "th": "หลานของเจงกิสข่าน ผู้ตั้งราชวงศ์หยวนและพิชิตราชวงศ์ซ่งใต้ รวมจีนทั้งแผ่นดิน",
+      "en": "Grandson of Genghis Khan, founder of the Yuan, who conquered the Southern Song"
+    }
+  },
+  {
+    "id": "hongwu",
+    "name": {
+      "th": "จูหยวนจาง",
+      "en": "Hongwu Emperor"
+    },
+    "era": "ming",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "melee",
+    "attackRange": 2.2,
+    "attackIntervalMs": 1400,
+    "moveSpeed": 4.6,
+    "skills": ["gen_hongwu_red_turbans", "gen_hongwu_lake_poyang"],
+    "commandBuff": {
+      "atk": 0.08,
+      "troopCapacity": 0.12
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#a01e1e",
+    "bio": {
+      "th": "จากเด็กเลี้ยงวัวและพระขอทาน สู่ผู้นำกบฏโพกผ้าแดงที่ขับไล่ราชวงศ์หยวนและตั้งราชวงศ์หมิง",
+      "en": "From cowherd and begging monk to the Red Turban leader who drove out the Yuan and founded the Ming"
+    }
+  },
+  {
+    "id": "yongle",
+    "name": {
+      "th": "จักรพรรดิหย่งเล่อ",
+      "en": "Yongle Emperor"
+    },
+    "era": "ming",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_yongle_forbidden_city", "gen_yongle_treasure_fleet"],
+    "commandBuff": {
+      "atk": 0.06,
+      "siegeDamage": 0.1
+    },
+    "weaponModel": "weapons/sword.glb",
+    "tint": "#c0402a",
+    "bio": {
+      "th": "ผู้ย้ายเมืองหลวงไปปักกิ่ง สร้างพระราชวังต้องห้าม และส่งเจิ้งเหอล่องทะเลตะวันตก",
+      "en": "Moved the capital to Beijing, built the Forbidden City and sent Zheng He to the Western Ocean"
+    }
+  },
+  {
+    "id": "kangxi",
+    "name": {
+      "th": "จักรพรรดิคังซี",
+      "en": "Kangxi Emperor"
+    },
+    "era": "qing",
+    "rarity": "UR",
+    "requiredRank": 5,
+    "baseStats": {
+      "atk": 30,
+      "def": 12,
+      "hp": 320
+    },
+    "growthPerLevel": {
+      "atk": 4.8,
+      "def": 2.4,
+      "hp": 34
+    },
+    "role": "buffer",
+    "attackRange": 9,
+    "attackIntervalMs": 1800,
+    "moveSpeed": 4.6,
+    "skills": ["gen_kangxi_three_feudatories", "gen_kangxi_kangxi_dictionary"],
+    "commandBuff": {
+      "atk": 0.08,
+      "def": 0.08,
+      "morale": 0.08
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#d4a21e",
+    "bio": {
+      "th": "จักรพรรดิที่ครองราชย์ยาวนานที่สุดของจีน 61 ปี ผู้ปราบกบฏสามเจ้าศักดินาและวางรากฐานราชวงศ์ชิง",
+      "en": "China's longest-reigning emperor, 61 years, who crushed the Three Feudatories and secured the Qing"
+    }
+  },
+  {
+    "id": "qianlong",
+    "name": {
+      "th": "จักรพรรดิเฉียนหลง",
+      "en": "Qianlong Emperor"
+    },
+    "era": "qing",
+    "rarity": "SSR",
+    "requiredRank": 7,
+    "baseStats": {
+      "atk": 26,
+      "def": 10,
+      "hp": 280
+    },
+    "growthPerLevel": {
+      "atk": 4.2,
+      "def": 2.1,
+      "hp": 30
+    },
+    "role": "ranged",
+    "attackRange": 12,
+    "attackIntervalMs": 1700,
+    "moveSpeed": 4.6,
+    "skills": ["gen_qianlong_ten_great_campaigns", "gen_qianlong_four_treasuries"],
+    "commandBuff": {
+      "morale": 0.1
+    },
+    "weaponModel": "weapons/crossbow.glb",
+    "tint": "#e0b040",
+    "bio": {
+      "th": "หลานของคังซี ผู้ขยายดินแดนจีนกว้างที่สุดในประวัติศาสตร์ด้วยสิบมหาสงคราม",
+      "en": "Kangxi's grandson, whose Ten Great Campaigns took the empire to its greatest extent"
+    }
   }
 ]

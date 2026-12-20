@@ -46,6 +46,20 @@
       "effect": { "kind": "item", "itemId": "summon_ticket", "qty": 10 }
     },
     {
+      "id": "heaven_summon_ticket_1",
+      "category": "summon",
+      "priceJade": 1500,
+      "boundJade": false,
+      "effect": { "kind": "item", "itemId": "heaven_summon_ticket", "qty": 1 }
+    },
+    {
+      "id": "heaven_summon_ticket_10",
+      "category": "summon",
+      "priceJade": 14000,
+      "boundJade": false,
+      "effect": { "kind": "item", "itemId": "heaven_summon_ticket", "qty": 10 }
+    },
+    {
       "id": "summon_ticket_10_newyear",
       "name": { "th": "ตั๋วอัญเชิญขุนพล ×10 ฉลองปีใหม่", "en": "New Year Summon Tickets ×10" },
       "category": "summon",
