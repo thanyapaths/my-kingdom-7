@@ -16,7 +16,7 @@ export function generalLore(id: string): GeneralLoreDef | undefined {
   return fd().loreById.get(id);
 }
 
-/** The portrait as an <img>, or a cinnabar name seal when no period likeness survives. */
+/** The portrait as an <img>, or a silhouette icon when no period likeness survives. */
 export function generalPortrait(id: string, size: "thumb" | "full" = "thumb"): HTMLElement {
   const lore = generalLore(id);
   const def = fd().generalById.get(id);
@@ -29,10 +29,11 @@ export function generalPortrait(id: string, size: "thumb" | "full" = "thumb"): H
       loading: "lazy",
       decoding: "async",
     });
+  // No likeness survives: a silhouette on a seal-red ground (the UI shows no Chinese script).
   return h(
     "span",
     { class: `gui-gen-portrait ${size} seal`, role: "img", "aria-label": alt },
-    ...[...(lore?.hanzi ?? alt).slice(0, size === "thumb" ? 2 : 4)].map((c) => h("span", {}, c)),
+    h("span", { class: "gui-gen-seal-icon" }),
   );
 }
 
@@ -143,7 +144,7 @@ export class GeneralProfileWindow extends GameWindow {
           "div",
           { class: "gui-gen-id" },
           h("h3", {}, def.name[loc]),
-          h("p", { class: "gui-gen-alt" }, `${def.name[other]}${lore ? ` · ${lore.hanzi}` : ""}`),
+          h("p", { class: "gui-gen-alt" }, def.name[other]),
           h(
             "p",
             { class: "gui-fol-title" },

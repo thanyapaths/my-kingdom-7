@@ -277,8 +277,6 @@ export const HISTORICITY = ["historical", "semi_legendary", "literary"] as const
 export const GeneralLoreDef = z.object({
   id: z.string().min(1),
   historicity: z.enum(HISTORICITY),
-  /** Chinese name as written in the sources. */
-  hanzi: z.string().min(1),
   /** Life span or active years, as text ("229–257 BC", "fl. 1200 BC"). */
   lived: LocalizedText,
   portrait: z

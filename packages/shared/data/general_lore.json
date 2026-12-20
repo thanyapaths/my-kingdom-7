@@ -2,7 +2,6 @@
   {
     "id": "fu_hao",
     "historicity": "historical",
-    "hanzi": "婦好",
     "lived": {
       "th": "สิ้นพระชนม์ราว 1200 ปีก่อน ค.ศ.",
       "en": "died c. 1200 BC"
@@ -25,7 +24,6 @@
   {
     "id": "xi_shi",
     "historicity": "semi_legendary",
-    "hanzi": "西施",
     "lived": {
       "th": "ปลายยุคชุนชิว (ราวศตวรรษที่ 5 ก่อน ค.ศ.)",
       "en": "late Spring and Autumn period (5th century BC)"
@@ -33,11 +31,11 @@
     "portrait": null,
     "history": {
       "th": [
-        "ไซซีเป็นหญิงงามคนแรกในสี่ยอดหญิงงามของจีน เล่ากันว่าเป็นหญิงชาวบ้านแคว้นเยว่ที่ซักแพรอยู่ริมธารหวนซา งามจนปลาในน้ำลืมว่ายจมลงก้นธาร จึงได้สมญาว่า \"มัจฉาจมวารี\" (沉魚)",
+        "ไซซีเป็นหญิงงามคนแรกในสี่ยอดหญิงงามของจีน เล่ากันว่าเป็นหญิงชาวบ้านแคว้นเยว่ที่ซักแพรอยู่ริมธารหวนซา งามจนปลาในน้ำลืมว่ายจมลงก้นธาร จึงได้สมญาว่า \"มัจฉาจมวารี\"",
         "ฟ่านหลี่ขุนนางแคว้นเยว่พบนาง แล้วพระเจ้าโกวเจี้ยนส่งนางไปถวายพระเจ้าฟูไชแห่งแคว้นอู๋ เพื่อให้หลงจนละเลยราชการ จนแคว้นอู๋ล่มสลายในปี 473 ก่อน ค.ศ. แต่เรื่องของไซซีปรากฏครั้งแรกในหนังสือที่เขียนหลังเหตุการณ์ราวห้าร้อยปี และไม่มีในพงศาวดารยุคก่อนอย่างสื่อจี้ นักประวัติศาสตร์จึงถือว่าเป็นตำนานเป็นส่วนใหญ่"
       ],
       "en": [
-        "Xi Shi is the first of the Four Beauties of ancient China. She is said to have been a village girl of Yue who washed silk in the Huansha stream, so lovely that the fish forgot to swim and sank, which gave her the epithet \"sinking fish\" (沉魚).",
+        "Xi Shi is the first of the Four Beauties of ancient China. She is said to have been a village girl of Yue who washed silk in the Huansha stream, so lovely that the fish forgot to swim and sank, which gave her the epithet \"sinking fish\".",
         "The Yue minister Fan Li found her, and King Goujian of Yue presented her to King Fuchai of Wu to distract him, which helped bring Wu down in 473 BC. Her story first appears some five centuries later and is absent from earlier histories such as the Records of the Grand Historian, so much of it is legend."
       ]
     },
@@ -49,12 +47,20 @@
   {
     "id": "bai_qi",
     "historicity": "historical",
-    "hanzi": "白起",
     "lived": {
       "th": "ราว 332 – 257 ปีก่อน ค.ศ.",
       "en": "c. 332 – 257 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/bai_qi.jpg",
+      "caption": {
+        "th": "ภาพวาดไป๋ฉี่ ฝีมือจิตรกรสมัยหมิง",
+        "en": "Bai Qi, painted in the Ming dynasty"
+      },
+      "artist": "Unknown Ming painter",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bai_Qi.jpg"
+    },
     "history": {
       "th": [
         "ไป๋ฉี่เป็นแม่ทัพแคว้นฉินในยุคจั้นกั๋ว คุมทัพฉินอยู่กว่า 30 ปี สื่อจี้บันทึกว่ายึดเมืองของหกแคว้นได้กว่า 73 เมือง และไม่มีบันทึกว่าเคยแพ้แม้แต่ครั้งเดียว",
@@ -73,7 +79,6 @@
   {
     "id": "meng_tian",
     "historicity": "historical",
-    "hanzi": "蒙恬",
     "lived": {
       "th": "ราว 250 – 210 ปีก่อน ค.ศ.",
       "en": "c. 250 – 210 BC"
@@ -97,7 +102,6 @@
   {
     "id": "li_si",
     "historicity": "historical",
-    "hanzi": "李斯",
     "lived": {
       "th": "ราว 280 – 208 ปีก่อน ค.ศ.",
       "en": "c. 280 – 208 BC"
@@ -121,7 +125,6 @@
   {
     "id": "zhang_han",
     "historicity": "historical",
-    "hanzi": "章邯",
     "lived": {
       "th": "? – 205 ปีก่อน ค.ศ.",
       "en": "? – 205 BC"
@@ -138,18 +141,26 @@
       ]
     },
     "wiki": {
-      "en": "https://en.wikipedia.org/wiki/Zhang_Han"
+      "en": "https://en.wikipedia.org/wiki/Zhang_Han_(Qin_dynasty)"
     }
   },
   {
     "id": "xiang_yu",
     "historicity": "historical",
-    "hanzi": "項羽",
     "lived": {
       "th": "ราว 232 – 202 ปีก่อน ค.ศ.",
       "en": "c. 232 – 202 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/xiang_yu.jpg",
+      "caption": {
+        "th": "ภาพเซี่ยงอวี่ จากสารานุกรม ซานไฉถูฮุ่ย (ค.ศ. 1609)",
+        "en": "Xiang Yu, from the Sancai Tuhui encyclopedia (1609)"
+      },
+      "artist": "Wang Qi, Sancai Tuhui",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xiangyuxiang.png"
+    },
     "history": {
       "th": [
         "เซี่ยงอวี่หรือฌ้อปาอ๋อง เป็นขุนนางเชื้อสายแคว้นฉู่ที่ลุกขึ้นต่อต้านฉินร่วมกับเซี่ยงเหลียงผู้เป็นอา ในปี 207 ก่อน ค.ศ. เขานำทัพฉู่ที่น้อยกว่าเอาชนะทัพฉินของจางหานที่ศึกจฺวี้ลู่",
@@ -168,20 +179,28 @@
   {
     "id": "han_xin",
     "historicity": "historical",
-    "hanzi": "韓信",
     "lived": {
       "th": "231 – 196 ปีก่อน ค.ศ.",
       "en": "231 – 196 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/han_xin.jpg",
+      "caption": {
+        "th": "ภาพหานซิ่น สมัยชิง",
+        "en": "Han Xin, Qing dynasty"
+      },
+      "artist": "Unknown Qing painter",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%B1%89%E6%B7%AE%E9%98%B4%E4%BE%AF%E9%9F%A9%E4%BF%A1.jpg"
+    },
     "history": {
       "th": [
         "หานซิ่นเป็นแม่ทัพของหลิวปังในสงครามฉู่ฮั่น และเป็นหนึ่งใน \"สามวีรบุรุษต้นราชวงศ์ฮั่น\" ร่วมกับจางเหลียงและเซียวเหอ ได้รับยกย่องว่าเป็นยอดนักการทหารคนหนึ่งในประวัติศาสตร์จีน",
-        "เขาใช้กลลวง การเคลื่อนทัพ และจิตวิทยาสนามรบ จนกลายเป็นสำนวนจีนหลายสำนวน เช่น \"ตั้งทัพหันหลังให้แม่น้ำ\" ไม่เคยแพ้ในศึกที่คุมเอง จนได้ฉายา \"เซียนแห่งสงคราม\" (兵仙) แต่ภายหลังถูกระแวงและถูกประหาร"
+        "เขาใช้กลลวง การเคลื่อนทัพ และจิตวิทยาสนามรบ จนกลายเป็นสำนวนจีนหลายสำนวน เช่น \"ตั้งทัพหันหลังให้แม่น้ำ\" ไม่เคยแพ้ในศึกที่คุมเอง จนได้ฉายา \"เซียนแห่งสงคราม\" แต่ภายหลังถูกระแวงและถูกประหาร"
       ],
       "en": [
         "Han Xin served Liu Bang in the Chu–Han Contention and is one of the \"Three Heroes of the early Han\" with Zhang Liang and Xiao He. He is remembered as one of the most brilliant commanders in Chinese history.",
-        "His use of deception, manoeuvre and battlefield psychology gave rise to lasting idioms such as fighting with one's back to the river. Undefeated in the battles he commanded, he was called the \"Immortal of War\" (兵仙), but he later fell under suspicion and was executed."
+        "His use of deception, manoeuvre and battlefield psychology gave rise to lasting idioms such as fighting with one's back to the river. Undefeated in the battles he commanded, he was called the \"Immortal of War\", but he later fell under suspicion and was executed."
       ]
     },
     "wiki": {
@@ -192,7 +211,6 @@
   {
     "id": "zhang_liang",
     "historicity": "historical",
-    "hanzi": "張良",
     "lived": {
       "th": "ราว 251 – 189 ปีก่อน ค.ศ.",
       "en": "c. 251 – 189 BC"
@@ -216,12 +234,20 @@
   {
     "id": "liu_bang",
     "historicity": "historical",
-    "hanzi": "劉邦",
     "lived": {
       "th": "256 หรือ 247 – 195 ปีก่อน ค.ศ.",
       "en": "256 or 247 – 195 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/liu_bang.jpg",
+      "caption": {
+        "th": "ภาพจักรพรรดิฮั่นเกาจู่ จากสารานุกรม ซานไฉถูฮุ่ย",
+        "en": "Emperor Gaozu of Han, from the Sancai Tuhui"
+      },
+      "artist": "Wang Qi, Sancai Tuhui",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E4%B8%89%E6%89%8D%E5%9C%96%E6%9C%83_%E6%BC%A2%E9%AB%98%E7%A5%96%E5%8A%89%E9%82%A6%E7%9B%B8.jpg"
+    },
     "history": {
       "th": [
         "หลิวปังหรือจักรพรรดิฮั่นเกาจู่ เป็นผู้สถาปนาราชวงศ์ฮั่น ครองราชย์ 202–195 ปีก่อน ค.ศ. เป็นจักรพรรดิผู้สถาปนาไม่กี่พระองค์ที่เกิดในครอบครัวชาวนา เดิมเป็นเจ้าหน้าที่ชั้นผู้น้อยของฉินในอำเภอเพ่ย",
@@ -240,12 +266,20 @@
   {
     "id": "xiao_he",
     "historicity": "historical",
-    "hanzi": "蕭何",
     "lived": {
       "th": "257 – 193 ปีก่อน ค.ศ.",
       "en": "257 – 193 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/xiao_he.jpg",
+      "caption": {
+        "th": "ภาพเซียวเหอ จากสารานุกรม ซานไฉถูฮุ่ย",
+        "en": "Xiao He, from the Sancai Tuhui"
+      },
+      "artist": "Wang Qi, Sancai Tuhui",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xiao_he2.png"
+    },
     "history": {
       "th": [
         "เซียวเหอเป็นเพื่อนร่วมบ้านเกิดของหลิวปัง ติดตามตั้งแต่ลุกฮือต่อต้านฉินจนถึงสงครามฉู่ฮั่น ระหว่างศึกเขาดูแลแนวหลัง ส่งเสบียงและกำลังพลไม่ขาด และเป็นผู้แนะนำหานซิ่นให้หลิวปัง",
@@ -264,12 +298,20 @@
   {
     "id": "huo_qubing",
     "historicity": "historical",
-    "hanzi": "霍去病",
     "lived": {
       "th": "140 – 117 ปีก่อน ค.ศ.",
       "en": "140 – 117 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/huo_qubing.jpg",
+      "caption": {
+        "th": "ฮั่วชวี่ปิ้งข้ามแม่น้ำรับการยอมจำนน ภาพวาดของหม่าไท่ (ค.ศ. 1928)",
+        "en": "Huo Qubing crossing the river to accept a surrender, by Ma Tai (1928)"
+      },
+      "artist": "Ma Tai",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E6%B8%A1%E6%B2%B3%E5%8F%97%E6%AC%BE.jpg"
+    },
     "history": {
       "th": [
         "ฮั่วชวี่ปิ้งเป็นแม่ทัพราชวงศ์ฮั่นตะวันตกสมัยฮั่นอู่ตี้ เป็นหลานของแม่ทัพเว่ยชิง ได้เป็นแม่ทัพตั้งแต่อายุสิบเจ็ด และนำทหารม้าบุกลึกเข้าดินแดนซฺงหนูหลายครั้ง",
@@ -288,7 +330,6 @@
   {
     "id": "fan_kuai",
     "historicity": "historical",
-    "hanzi": "樊噲",
     "lived": {
       "th": "ราว 242 – 189 ปีก่อน ค.ศ.",
       "en": "c. 242 – 189 BC"
@@ -311,7 +352,6 @@
   {
     "id": "zhou_bo",
     "historicity": "historical",
-    "hanzi": "周勃",
     "lived": {
       "th": "? – ราว 169 ปีก่อน ค.ศ.",
       "en": "? – c. 169 BC"
@@ -335,7 +375,6 @@
   {
     "id": "wang_zhaojun",
     "historicity": "historical",
-    "hanzi": "王昭君",
     "lived": {
       "th": "ราว 51 – 15 ปีก่อน ค.ศ.",
       "en": "c. 51 – 15 BC"
@@ -344,11 +383,11 @@
     "history": {
       "th": [
         "หวังเจาจวิน ชื่อจริงหวังเฉียง เป็นหนึ่งในสี่ยอดหญิงงาม เกิดที่อำเภอจือกุย (มณฑลหูเป่ยปัจจุบัน) และเป็นนางในของฮั่นหยวนตี้ เมื่อชานอวีฮูหานเสียแห่งซฺงหนูขอผูกสัมพันธ์ด้วยการแต่งงาน นางได้รับเลือกให้ไปเป็นชายา และการสมรสนี้นำสันติภาพมาสู่ชายแดนหลายสิบปี",
-        "ตำนานเล่าว่าระหว่างเดินทางขึ้นเหนือ นางดีดผีผาเพลงเศร้าบนหลังม้า ฝูงห่านป่าที่บินผ่านเห็นความงามและได้ยินเสียงเพลงจนลืมกระพือปีกร่วงลงมา นางจึงได้สมญาว่า \"ห่านป่าร่วงฟ้า\" (落雁)"
+        "ตำนานเล่าว่าระหว่างเดินทางขึ้นเหนือ นางดีดผีผาเพลงเศร้าบนหลังม้า ฝูงห่านป่าที่บินผ่านเห็นความงามและได้ยินเสียงเพลงจนลืมกระพือปีกร่วงลงมา นางจึงได้สมญาว่า \"ห่านป่าร่วงฟ้า\""
       ],
       "en": [
         "Wang Zhaojun, born Wang Qiang, is one of the Four Beauties. Born in Zigui (in today's Hubei), she was a palace lady of Emperor Yuan of Han and was sent to marry Chanyu Huhanye of the Xiongnu; the marriage kept peace on the border for decades.",
-        "Legend says that on the journey north she played sad tunes on the pipa from the saddle, and geese flying south forgot to beat their wings and fell, which gave her the epithet \"falling geese\" (落雁)."
+        "Legend says that on the journey north she played sad tunes on the pipa from the saddle, and geese flying south forgot to beat their wings and fell, which gave her the epithet \"falling geese\"."
       ]
     },
     "wiki": {
@@ -359,7 +398,6 @@
   {
     "id": "zhuge_liang",
     "historicity": "historical",
-    "hanzi": "諸葛亮",
     "lived": {
       "th": "ค.ศ. 181 – 234",
       "en": "181 – 234"
@@ -383,7 +421,6 @@
   {
     "id": "guan_yu",
     "historicity": "historical",
-    "hanzi": "關羽",
     "lived": {
       "th": "? – ค.ศ. 220",
       "en": "? – 220"
@@ -407,7 +444,6 @@
   {
     "id": "zhao_yun",
     "historicity": "historical",
-    "hanzi": "趙雲",
     "lived": {
       "th": "? – ค.ศ. 229",
       "en": "? – 229"
@@ -431,7 +467,6 @@
   {
     "id": "lu_bu",
     "historicity": "historical",
-    "hanzi": "呂布",
     "lived": {
       "th": "? – ค.ศ. 199",
       "en": "? – 199"
@@ -455,7 +490,6 @@
   {
     "id": "cao_cao",
     "historicity": "historical",
-    "hanzi": "曹操",
     "lived": {
       "th": "ราว ค.ศ. 155 – 220",
       "en": "c. 155 – 220"
@@ -479,7 +513,6 @@
   {
     "id": "sun_quan",
     "historicity": "historical",
-    "hanzi": "孫權",
     "lived": {
       "th": "ค.ศ. 182 – 252",
       "en": "182 – 252"
@@ -503,7 +536,6 @@
   {
     "id": "zhou_yu",
     "historicity": "historical",
-    "hanzi": "周瑜",
     "lived": {
       "th": "ค.ศ. 175 – 210",
       "en": "175 – 210"
@@ -527,7 +559,6 @@
   {
     "id": "liu_bei",
     "historicity": "historical",
-    "hanzi": "劉備",
     "lived": {
       "th": "ค.ศ. 161 – 223",
       "en": "161 – 223"
@@ -551,7 +582,6 @@
   {
     "id": "zhang_fei",
     "historicity": "historical",
-    "hanzi": "張飛",
     "lived": {
       "th": "? – ค.ศ. 221",
       "en": "? – 221"
@@ -575,7 +605,6 @@
   {
     "id": "xu_huang",
     "historicity": "historical",
-    "hanzi": "徐晃",
     "lived": {
       "th": "? – ค.ศ. 227",
       "en": "? – 227"
@@ -599,7 +628,6 @@
   {
     "id": "gan_ning",
     "historicity": "historical",
-    "hanzi": "甘寧",
     "lived": {
       "th": "ราวต้นทศวรรษ 170 – ราว ค.ศ. 220",
       "en": "c. early 170s – c. 220"
@@ -623,7 +651,6 @@
   {
     "id": "wei_yan",
     "historicity": "historical",
-    "hanzi": "魏延",
     "lived": {
       "th": "? – ค.ศ. 234",
       "en": "? – 234"
@@ -647,7 +674,6 @@
   {
     "id": "diao_chan",
     "historicity": "literary",
-    "hanzi": "貂蟬",
     "lived": {
       "th": "ปลายราชวงศ์ฮั่นตะวันออก (ในนิยาย)",
       "en": "late Eastern Han (in the novel)"
@@ -655,11 +681,11 @@
     "portrait": null,
     "history": {
       "th": [
-        "เตียวเสี้ยนเป็นหนึ่งในสี่ยอดหญิงงาม และเป็นตัวละครที่โด่งดังจากนิยายสามก๊ก (ศตวรรษที่ 14) ในเรื่อง อ้องอุ้นใช้ \"กลห่วงโซ่\" ส่งนางไปยั่วทั้งลิโป้และตั๋งโต๊ะ จนลิโป้สังหารตั๋งโต๊ะผู้เป็นพ่อบุญธรรม เล่ากันว่าแม้ดวงจันทร์ยังหลบโฉม นางจึงได้สมญาว่า \"จันทร์หลบโฉม\" (閉月)",
+        "เตียวเสี้ยนเป็นหนึ่งในสี่ยอดหญิงงาม และเป็นตัวละครที่โด่งดังจากนิยายสามก๊ก (ศตวรรษที่ 14) ในเรื่อง อ้องอุ้นใช้ \"กลห่วงโซ่\" ส่งนางไปยั่วทั้งลิโป้และตั๋งโต๊ะ จนลิโป้สังหารตั๋งโต๊ะผู้เป็นพ่อบุญธรรม เล่ากันว่าแม้ดวงจันทร์ยังหลบโฉม นางจึงได้สมญาว่า \"จันทร์หลบโฉม\"",
         "ในพงศาวดารจริงไม่มีชื่อเตียวเสี้ยน มีเพียงบันทึกว่าลิโป้แอบมีสัมพันธ์กับสาวใช้ของตั๋งโต๊ะ นักเขียนรุ่นหลังจึงสร้างตัวละครนี้ขึ้นจากเรื่องนั้น ในเกมนี้นางเป็นตัวพิเศษจากวรรณกรรม"
       ],
       "en": [
-        "Diaochan is one of the Four Beauties and is best known from the 14th-century novel Romance of the Three Kingdoms, where Wang Yun's \"chain stratagem\" uses her to seduce both Lü Bu and Dong Zhuo until Lü Bu kills his adoptive father. Even the moon was said to hide its face before her, hence \"the moon hides\" (閉月).",
+        "Diaochan is one of the Four Beauties and is best known from the 14th-century novel Romance of the Three Kingdoms, where Wang Yun's \"chain stratagem\" uses her to seduce both Lü Bu and Dong Zhuo until Lü Bu kills his adoptive father. Even the moon was said to hide its face before her, hence \"the moon hides\".",
         "The histories do not name her; they only say Lü Bu had an affair with one of Dong Zhuo's maids, and later writers built the character from that. In this game she is a special literary character."
       ]
     },
@@ -671,7 +697,6 @@
   {
     "id": "sun_shangxiang",
     "historicity": "historical",
-    "hanzi": "孫夫人",
     "lived": {
       "th": "มีบทบาท ค.ศ. 180s – 211",
       "en": "fl. 180s – 211"
@@ -695,7 +720,6 @@
   {
     "id": "li_jing",
     "historicity": "historical",
-    "hanzi": "李靖",
     "lived": {
       "th": "ค.ศ. 571 – 649",
       "en": "571 – 649"
@@ -719,7 +743,6 @@
   {
     "id": "qin_qiong",
     "historicity": "historical",
-    "hanzi": "秦瓊",
     "lived": {
       "th": "? – ค.ศ. 638",
       "en": "? – 638"
@@ -742,7 +765,6 @@
   {
     "id": "wu_zetian",
     "historicity": "historical",
-    "hanzi": "武則天",
     "lived": {
       "th": "ค.ศ. 624 – 705",
       "en": "624 – 705"
@@ -766,7 +788,6 @@
   {
     "id": "cheng_zhijie",
     "historicity": "historical",
-    "hanzi": "程知節",
     "lived": {
       "th": "ค.ศ. 589 – 665",
       "en": "589 – 665"
@@ -789,7 +810,6 @@
   {
     "id": "yang_guifei",
     "historicity": "historical",
-    "hanzi": "楊貴妃",
     "lived": {
       "th": "ค.ศ. 719 – 756",
       "en": "719 – 756"
@@ -797,11 +817,11 @@
     "portrait": null,
     "history": {
       "th": [
-        "หยางอวี้หวน หรือหยางกุ้ยเฟย (กุ้ยเฟยคือตำแหน่งพระสนมสูงสุดในยุคนั้น) เป็นพระสนมเอกที่ถังเสวียนจงโปรดปรานที่สุดในบั้นปลายรัชกาล และเป็นหนึ่งในสี่ยอดหญิงงาม เล่ากันว่าเมื่อนางชมสวน ดอกไม้ยังหุบกลีบด้วยความอาย จึงได้สมญาว่า \"บุปผาละอาย\" (羞花)",
+        "หยางอวี้หวน หรือหยางกุ้ยเฟย (กุ้ยเฟยคือตำแหน่งพระสนมสูงสุดในยุคนั้น) เป็นพระสนมเอกที่ถังเสวียนจงโปรดปรานที่สุดในบั้นปลายรัชกาล และเป็นหนึ่งในสี่ยอดหญิงงาม เล่ากันว่าเมื่อนางชมสวน ดอกไม้ยังหุบกลีบด้วยความอาย จึงได้สมญาว่า \"บุปผาละอาย\"",
         "เมื่อเกิดกบฏอานลู่ซานในปี ค.ศ. 756 ระหว่างที่จักรพรรดิหนีจากฉางอันไปเฉิงตู ทหารองครักษ์ที่สถานีหม่าเหวยก่อการและเรียกร้องให้ประหารนาง โดยโทษว่าตระกูลหยาง โดยเฉพาะหยางกั๋วจงผู้เป็นญาติ ทำให้บ้านเมืองเสื่อม จักรพรรดิจำต้องยอม เรื่องรักของทั้งสองเป็นอมตะในกวีนิพนธ์ \"เพลงโศกนิรันดร์\" ของไป๋จวีอี้"
       ],
       "en": [
-        "Yang Yuhuan, known as Yang Guifei (guifei being the highest rank of consort), was the beloved consort of Emperor Xuanzong of Tang in his later years and one of the Four Beauties. Flowers were said to close their petals in shame before her, hence \"flowers shy away\" (羞花).",
+        "Yang Yuhuan, known as Yang Guifei (guifei being the highest rank of consort), was the beloved consort of Emperor Xuanzong of Tang in his later years and one of the Four Beauties. Flowers were said to close their petals in shame before her, hence \"flowers shy away\".",
         "During the An Lushan Rebellion in 756, as the court fled from Chang'an to Chengdu, the guards mutinied at Mawei and demanded her death, blaming the Yang family, above all her cousin Yang Guozhong. The emperor gave in. Bai Juyi's poem Song of Everlasting Regret made their love story immortal."
       ]
     },
@@ -813,7 +833,6 @@
   {
     "id": "lady_pingyang",
     "historicity": "historical",
-    "hanzi": "平陽昭公主",
     "lived": {
       "th": "? – ค.ศ. 623",
       "en": "? – 623"
@@ -821,11 +840,11 @@
     "portrait": null,
     "history": {
       "th": [
-        "องค์หญิงผิงหยางเป็นพระธิดาองค์เดียวของหลี่หยวน (ถังเกาจู่) กับจักรพรรดินีไท่มู่ เมื่อพระบิดาลุกขึ้นต่อต้านราชวงศ์สุยในปี ค.ศ. 617 นางขายทรัพย์สินรวบรวมผู้คน และเกลี้ยกล่อมกองกำลังท้องถิ่นจนได้ทัพนับหมื่น เรียกกันว่า \"กองทัพนางพญา\" (娘子軍)",
+        "องค์หญิงผิงหยางเป็นพระธิดาองค์เดียวของหลี่หยวน (ถังเกาจู่) กับจักรพรรดินีไท่มู่ เมื่อพระบิดาลุกขึ้นต่อต้านราชวงศ์สุยในปี ค.ศ. 617 นางขายทรัพย์สินรวบรวมผู้คน และเกลี้ยกล่อมกองกำลังท้องถิ่นจนได้ทัพนับหมื่น เรียกกันว่า \"กองทัพนางพญา\"",
         "นางนำทัพนี้ช่วยตีนครฉางอัน เมืองหลวงของสุย และเป็นแม่ทัพหญิงคนแรกของราชวงศ์ถัง เมื่อนางสิ้นพระชนม์ในปี ค.ศ. 623 ถังเกาจู่ให้จัดพิธีศพแบบทหาร พร้อมกลองและแตรศึก เป็นเกียรติที่ไม่เคยมีสตรีคนใดได้รับ"
       ],
       "en": [
-        "Princess Pingyang was the only daughter of Li Yuan (Emperor Gaozu of Tang) and Empress Taimu. When her father rose against the Sui in 617 she sold her property, rallied local forces and raised an army of tens of thousands, the \"Army of the Lady\" (娘子軍).",
+        "Princess Pingyang was the only daughter of Li Yuan (Emperor Gaozu of Tang) and Empress Taimu. When her father rose against the Sui in 617 she sold her property, rallied local forces and raised an army of tens of thousands, the \"Army of the Lady\".",
         "She led it in the capture of the Sui capital Chang'an and was the first woman general of the Tang. When she died in 623 her father gave her a military funeral with drums and horns, an honour no woman had received before."
       ]
     },
@@ -837,7 +856,6 @@
   {
     "id": "yue_fei",
     "historicity": "historical",
-    "hanzi": "岳飛",
     "lived": {
       "th": "ค.ศ. 1103 – 1142",
       "en": "1103 – 1142"
@@ -861,7 +879,6 @@
   {
     "id": "yang_ye",
     "historicity": "historical",
-    "hanzi": "楊業",
     "lived": {
       "th": "? – ค.ศ. 986",
       "en": "? – 986"
@@ -885,7 +902,6 @@
   {
     "id": "yang_yanzhao",
     "historicity": "historical",
-    "hanzi": "楊延昭",
     "lived": {
       "th": "ราว ค.ศ. 958 – 1014",
       "en": "c. 958 – 1014"
@@ -908,7 +924,6 @@
   {
     "id": "di_qing",
     "historicity": "historical",
-    "hanzi": "狄青",
     "lived": {
       "th": "ค.ศ. 1008 – 1057",
       "en": "1008 – 1057"
@@ -932,7 +947,6 @@
   {
     "id": "liang_hongyu",
     "historicity": "historical",
-    "hanzi": "梁紅玉",
     "lived": {
       "th": "ศตวรรษที่ 12",
       "en": "12th century"
@@ -940,11 +954,11 @@
     "portrait": null,
     "history": {
       "th": [
-        "เหลียงหงอวี้เป็นแม่ทัพหญิงราชวงศ์ซ่ง และภรรยาของหานซื่อจง แม่ทัพที่ต้านทัพจินร่วมกับงักฮุย พงศาวดารเรียกนางเพียงว่า \"นางเหลียง\" (梁氏) ส่วนชื่อ \"หงอวี้\" (หยกแดง) มาจากตำนานรุ่นหลัง",
+        "เหลียงหงอวี้เป็นแม่ทัพหญิงราชวงศ์ซ่ง และภรรยาของหานซื่อจง แม่ทัพที่ต้านทัพจินร่วมกับงักฮุย พงศาวดารเรียกนางเพียงว่า \"นางเหลียง\" ส่วนชื่อ \"หงอวี้\" (หยกแดง) มาจากตำนานรุ่นหลัง",
         "ในศึกหวงเทียนตั้งปี ค.ศ. 1130 นางตีกลองศึกด้วยตนเองเพื่อสั่งการทัพเรือซ่ง ปิดล้อมทัพจินของอู้จู๋ไว้ในแม่น้ำแยงซีถึง 48 วัน เรื่องราวนี้กลายเป็นบทงิ้วที่มีชื่อเสียง"
       ],
       "en": [
-        "Liang Hongyu was a Song general and the wife of Han Shizhong, who fought the Jin alongside Yue Fei. The official history calls her only \"Lady Liang\" (梁氏); the name Hongyu, \"Red Jade\", comes from later legend.",
+        "Liang Hongyu was a Song general and the wife of Han Shizhong, who fought the Jin alongside Yue Fei. The official history calls her only \"Lady Liang\"; the name Hongyu, \"Red Jade\", comes from later legend.",
         "At the Battle of Huangtiandang in 1130 she beat the war drums herself to direct the Song fleet, which trapped Wuzhu's Jin army on the Yangtze for 48 days. The story became a famous opera."
       ]
     },
@@ -955,7 +969,6 @@
   {
     "id": "qi_jiguang",
     "historicity": "historical",
-    "hanzi": "戚繼光",
     "lived": {
       "th": "ค.ศ. 1528 – 1588",
       "en": "1528 – 1588"
@@ -979,7 +992,6 @@
   {
     "id": "zheng_he",
     "historicity": "historical",
-    "hanzi": "鄭和",
     "lived": {
       "th": "ค.ศ. 1371 – 1433/1435",
       "en": "1371 – 1433/1435"
@@ -1003,7 +1015,6 @@
   {
     "id": "yu_dayou",
     "historicity": "historical",
-    "hanzi": "俞大猷",
     "lived": {
       "th": "ค.ศ. 1503 – 1579",
       "en": "1503 – 1579"
@@ -1012,11 +1023,11 @@
     "history": {
       "th": [
         "ยวี่ต้าโหยว ชื่อรองจื้อฝู่ เป็นแม่ทัพ นักศิลปะการต่อสู้ และนักเขียนราชวงศ์หมิง มีชื่อจากการปราบโจรสลัดวอโค่วตามชายฝั่งตะวันออกเฉียงใต้ในรัชกาลเจียจิ้ง",
-        "เขาร่วมรบกับชีจี้กวง คนยุคนั้นเรียกทั้งสองว่า \"มังกรยวี่ พยัคฆ์ชี\" (俞龍戚虎) และเขายังเขียนตำราวิชากระบี่และกระบองที่มีอิทธิพลต่อวิชาการต่อสู้รุ่นหลัง"
+        "เขาร่วมรบกับชีจี้กวง คนยุคนั้นเรียกทั้งสองว่า \"มังกรยวี่ พยัคฆ์ชี\" และเขายังเขียนตำราวิชากระบี่และกระบองที่มีอิทธิพลต่อวิชาการต่อสู้รุ่นหลัง"
       ],
       "en": [
         "Yu Dayou, courtesy name Zhifu, was a Ming general, martial artist and writer, best known for fighting the wokou pirates on the south-east coast under the Jiajing Emperor.",
-        "He fought alongside Qi Jiguang, the pair known in their day as \"Yu the dragon, Qi the tiger\" (俞龍戚虎), and wrote manuals on sword and staff fighting that shaped later martial arts."
+        "He fought alongside Qi Jiguang, the pair known in their day as \"Yu the dragon, Qi the tiger\", and wrote manuals on sword and staff fighting that shaped later martial arts."
       ]
     },
     "wiki": {
@@ -1026,7 +1037,6 @@
   {
     "id": "qin_liangyu",
     "historicity": "historical",
-    "hanzi": "秦良玉",
     "lived": {
       "th": "ค.ศ. 1574 – 1648",
       "en": "1574 – 1648"
@@ -1034,11 +1044,11 @@
     "portrait": null,
     "history": {
       "th": [
-        "ฉินเหลียงอวี้ ชื่อรองเจินซู่ เป็นแม่ทัพหญิงราชวงศ์หมิงจากเสฉวน เมื่อสามีเสียชีวิตนางรับตำแหน่งผู้นำทัพแทน และนำ \"ทัพทวนด้ามขาว\" (白杆兵) ที่ขึ้นชื่อเรื่องวินัยออกรบหลายครั้ง",
+        "ฉินเหลียงอวี้ ชื่อรองเจินซู่ เป็นแม่ทัพหญิงราชวงศ์หมิงจากเสฉวน เมื่อสามีเสียชีวิตนางรับตำแหน่งผู้นำทัพแทน และนำ \"ทัพทวนด้ามขาว\" ที่ขึ้นชื่อเรื่องวินัยออกรบหลายครั้ง",
         "นางปราบกบฏในภาคตะวันตกเฉียงใต้ และนำทัพไปช่วยป้องกันแผ่นดินจากราชวงศ์จินตอนปลาย (แมนจู) ทางเหนือ พงศาวดารหมิงบันทึกชีวประวัติของนางไว้ร่วมกับเหล่าขุนนางและแม่ทัพ ไม่ใช่ในหมวดสตรีอย่างที่เคยเป็นมา"
       ],
       "en": [
-        "Qin Liangyu, courtesy name Zhensu, was a Ming general from Sichuan. When her husband died she took over his command and led the disciplined \"White Staff Army\" (白杆兵) on many campaigns.",
+        "Qin Liangyu, courtesy name Zhensu, was a Ming general from Sichuan. When her husband died she took over his command and led the disciplined \"White Staff Army\" on many campaigns.",
         "She put down rebellions in the south-west and marched north to defend the Ming against the Manchu Later Jin. The History of Ming gives her a biography among the officials and generals rather than in the chapter on women."
       ]
     },

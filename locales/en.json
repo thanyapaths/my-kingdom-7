@@ -764,7 +764,7 @@
   "gen.codex.hint": "All {n} generals — tap a portrait to read their history",
   "gen.profile.title": "General's history",
   "gen.profile.none": "No such general",
-  "gen.profile.noPortrait": "No period likeness survives — the name is shown as a seal instead",
+  "gen.profile.noPortrait": "No period likeness of this general survives",
   "gen.profile.history": "History",
   "gen.profile.skills": "Skills: {names}",
   "gen.profile.bonds": "Bonds: {names}",

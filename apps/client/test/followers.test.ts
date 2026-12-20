@@ -261,7 +261,7 @@ describe("follower windows (jsdom)", () => {
     const profile = root.querySelector<HTMLElement>(".gui-gen-profile")!;
     expect(profile.hidden).toBe(false);
     const lore = f.loreById.get(general().generalDefId)!;
-    expect(profile.textContent).toContain(lore.hanzi);
+    expect(profile.textContent).not.toMatch(/\p{Script=Han}/u);
     expect(profile.textContent).toContain(lore.history.en[0]);
     expect(profile.querySelector<HTMLAnchorElement>(`a[href="${lore.wiki.en}"]`)).not.toBeNull();
 
@@ -271,7 +271,7 @@ describe("follower windows (jsdom)", () => {
     expect(summon.querySelectorAll(".gui-gen-tile")).toHaveLength(f.generals.length);
     summon.querySelector<HTMLButtonElement>('[data-key="codex:diao_chan"]')!.click();
     expect(profile.textContent).toContain("Literary character");
-    expect(profile.textContent).toContain("貂蟬");
+    expect(profile.textContent).not.toMatch(/\p{Script=Han}/u);
     ui.dispose();
   });
 

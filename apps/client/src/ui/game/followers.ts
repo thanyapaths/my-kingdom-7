@@ -646,7 +646,6 @@ export class BarracksWindow extends FollowerWindow {
         "div",
         { class: "gui-fol-title" },
         h("h3", {}, generalName(g.generalDefId, loc)),
-        lore ? h("span", { class: "gui-gen-alt" }, lore.hanzi) : null,
         h("span", { class: `gui-tag rarity-${def?.rarity ?? "R"}` }, def?.rarity ?? ""),
         h("span", { class: "gui-tag" }, stars(g.stars)),
         g.deployed ? h("span", { class: "gui-tag done" }, t("fol.deployed")) : null,

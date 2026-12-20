@@ -2344,25 +2344,21 @@ button.gui-gen-thumb:focus-visible {
   object-fit: contain;
 }
 .gui-gen-portrait.seal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #fff7e8;
-  background: var(--cinnabar);
+  position: relative;
+  background: radial-gradient(ellipse at 50% 90%, rgba(0, 0, 0, 0.25), transparent 60%), var(--cinnabar);
   border: 3px double #fff7e8;
-  font-family: "Noto Serif SC", "Songti SC", serif;
-  font-weight: bold;
-  line-height: 1.1;
   box-sizing: border-box;
 }
-.gui-gen-portrait.thumb.seal {
-  font-size: 1.05rem;
+.gui-gen-seal-icon {
+  position: absolute;
+  inset: 14% 18% 8%;
+  background: #fff7e8;
+  opacity: 0.9;
+  -webkit-mask: url("assets/icons/items/swordman.svg") center / contain no-repeat;
+  mask: url("assets/icons/items/swordman.svg") center / contain no-repeat;
 }
 .gui-gen-portrait.full.seal {
   height: 220px;
-  font-size: 2.6rem;
-  letter-spacing: 0.1em;
 }
 .gui-fol-results li .gui-gen-thumb .gui-gen-portrait.thumb {
   width: 36px;
@@ -3081,7 +3077,6 @@ button.gui-fol-figure.portrait:hover {
 }
 .gui-fol-figure .gui-gen-portrait.full.seal {
   height: 180px;
-  font-size: 2rem;
 }
 .gui-fol-slot {
   grid-template-columns: 1fr;
