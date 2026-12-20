@@ -32,7 +32,7 @@ export function generalPortrait(id: string, size: "thumb" | "full" = "thumb"): H
   return h(
     "span",
     { class: `gui-gen-portrait ${size} seal`, role: "img", "aria-label": alt },
-    (lore?.hanzi ?? alt).slice(0, size === "thumb" ? 2 : 4),
+    ...[...(lore?.hanzi ?? alt).slice(0, size === "thumb" ? 2 : 4)].map((c) => h("span", {}, c)),
   );
 }
 

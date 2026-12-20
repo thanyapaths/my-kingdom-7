@@ -2345,9 +2345,9 @@ button.gui-gen-thumb:focus-visible {
 }
 .gui-gen-portrait.seal {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  writing-mode: vertical-rl;
   color: #fff7e8;
   background: var(--cinnabar);
   border: 3px double #fff7e8;
@@ -2450,6 +2450,7 @@ button.gui-gen-tile {
   border-radius: 4px;
   cursor: pointer;
   font-size: 0.75rem;
+  color: var(--ink);
 }
 button.gui-gen-tile:hover,
 button.gui-gen-tile:focus-visible {
