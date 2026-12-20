@@ -261,6 +261,8 @@ export interface FollowersMsg {
   barracks: { used: number; capacity: number; max: number; nextExpandCost: number | null };
   /** ช่องขุนพล: generals held / slots; more slots are sold in the Item Mall. */
   generalRoster: { used: number; capacity: number; max: number };
+  /** รวมดาวอัตโนมัติ: duplicates merge as soon as they are obtained. */
+  autoMerge: boolean;
   slots: { openWorld: number; dungeon: number; maxGenerals: number; inInstance: boolean };
   summonPoints: number;
   /** Jade balances for the summon window (phase 7: also pushed on their own as "wallet", see schemas/mall.ts). */
@@ -306,6 +308,8 @@ export interface SummonResultMsg {
   }[];
   pointsGained: number;
   paidWith: "jade" | "bound_jade" | "ticket";
+  /** Generals that auto-merged after this summon, with their new stars (one entry per general kept). */
+  autoMerged: { generalId: string; stars: number }[];
 }
 
 /** "followerGrowth": a mercenary levelled up and rolled its stats (green numbers, gold for a leap). */

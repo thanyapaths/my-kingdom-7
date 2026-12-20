@@ -80,6 +80,7 @@ interface FollowerState {
   loyalty: Map<string, number>;
   capacity: number;
   generalCapacity: number;
+  autoMerge: boolean;
   summonPoints: number;
   jade: number;
   boundJade: number;
@@ -112,6 +113,7 @@ type FollowerMsgType =
   | "summonGenerals"
   | "mergeGenerals"
   | "releaseGeneral"
+  | "setAutoMerge"
   | "summonShopBuy"
   | "useGeneralExpManual";
 
@@ -139,6 +141,7 @@ export const FOLLOWER_MESSAGES = [
   "summonGenerals",
   "mergeGenerals",
   "releaseGeneral",
+  "setAutoMerge",
   "summonShopBuy",
   "useGeneralExpManual",
 ] as const satisfies readonly FollowerMsgType[];
@@ -192,6 +195,7 @@ export class FollowerController {
       loyalty: new Map(),
       capacity: roster.barracksCapacity,
       generalCapacity: roster.generalCapacity,
+      autoMerge: roster.autoMerge,
       summonPoints: roster.summonPoints,
       jade: roster.jade,
       boundJade: roster.boundJade,
@@ -336,6 +340,7 @@ export class FollowerController {
     st.generals = generals;
     st.capacity = r.barracksCapacity;
     st.generalCapacity = r.generalCapacity;
+    st.autoMerge = r.autoMerge;
     st.summonPoints = r.summonPoints;
     st.jade = r.jade;
     st.boundJade = r.boundJade;
@@ -644,6 +649,7 @@ export class FollowerController {
         capacity: st.generalCapacity,
         max: this.f.config.generalRoster.max,
       },
+      autoMerge: st.autoMerge,
       slots: { ...lim.all, inInstance: this.host.inInstance },
       summonPoints: st.summonPoints,
       jade: st.jade,
@@ -847,6 +853,7 @@ export class FollowerController {
           this.store.summon(s.player.characterId, m.bannerId, m.count, m.pay, this.host.now(), this.host.rng),
         {
           inventory: true,
+          authoritative: (v) => v.autoMerged.map((x) => x.rowId),
           then: (st, v) => {
             const msg: SummonResultMsg = {
               bannerId: m.bannerId,
@@ -859,6 +866,7 @@ export class FollowerController {
               })),
               pointsGained: v.pointsGained,
               paidWith: v.paidWith,
+              autoMerged: v.autoMerged.map((x) => ({ generalId: x.generalId, stars: x.stars })),
             };
             st.owner.client.send("summonResult", msg);
           },
@@ -876,6 +884,16 @@ export class FollowerController {
             manuals: v.manuals,
           };
           st.owner.client.send("followerEvent", ev);
+        },
+      }),
+    setAutoMerge: (s, m) =>
+      this.op(s, () => this.store.setAutoMerge(s.player.characterId, m.enabled), {
+        authoritative: (v) => v.map((x) => x.rowId),
+        then: (st, v) => {
+          for (const x of v) {
+            const ev: FollowerEventMsg = { kind: "merged", generalId: x.rowId, stars: x.stars, manuals: 0 };
+            st.owner.client.send("followerEvent", ev);
+          }
         },
       }),
     releaseGeneral: (s, m) =>
