@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d postgres redis",
     "db:migrate": "pnpm --filter @mk7/db migrate:dev",
-    "db:deploy": "pnpm --filter @mk7/db migrate:deploy",
+    "db:deploy": "pnpm --filter @mk7/db migrate:deploy && pnpm db:generate",
+    "db:generate": "pnpm --filter @mk7/db generate",
     "map:build": "pnpm --filter @mk7/map-pipeline build-map",
     "loadtest": "pnpm --filter @mk7/loadtest loadtest"
   },
