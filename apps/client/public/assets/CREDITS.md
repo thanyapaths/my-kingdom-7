@@ -54,7 +54,8 @@ licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were ta
 ## General portraits
 
 The game-style portraits in `portraits/game/*.svg` are original art for this project, drawn from simple shapes by
-`tools/portraits/draw_generals.py` (no outside images).
+`tools/portraits/draw_generals.py` (no outside images). The painted portraits in `portraits/art/*.webp` were
+made for this project with Google Gemini from the prompts in `tools/portraits/PROMPTS.md`.
 
 ### Period paintings
 

@@ -19,7 +19,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Fu_Hao"
-    }
+    },
+    "art": "portraits/art/fu_hao.webp"
   },
   {
     "id": "xi_shi",
@@ -42,7 +43,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ไซซี",
       "en": "https://en.wikipedia.org/wiki/Xi_Shi"
-    }
+    },
+    "art": "portraits/art/xi_shi.webp"
   },
   {
     "id": "bai_qi",
@@ -74,7 +76,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ไป๋_ฉี่",
       "en": "https://en.wikipedia.org/wiki/Bai_Qi"
-    }
+    },
+    "art": "portraits/art/bai_qi.webp"
   },
   {
     "id": "meng_tian",
@@ -174,7 +177,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ฌ้อปาอ๋อง",
       "en": "https://en.wikipedia.org/wiki/Xiang_Yu"
-    }
+    },
+    "art": "portraits/art/xiang_yu.webp"
   },
   {
     "id": "han_xin",
@@ -206,7 +210,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/หาน_ซิ่น",
       "en": "https://en.wikipedia.org/wiki/Han_Xin"
-    }
+    },
+    "art": "portraits/art/han_xin.webp"
   },
   {
     "id": "zhang_liang",
@@ -402,7 +407,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/หวัง_เจาจฺวิน",
       "en": "https://en.wikipedia.org/wiki/Wang_Zhaojun"
-    }
+    },
+    "art": "portraits/art/wang_zhaojun.webp"
   },
   {
     "id": "zhuge_liang",
@@ -425,7 +431,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/จูกัดเหลียง",
       "en": "https://en.wikipedia.org/wiki/Zhuge_Liang"
-    }
+    },
+    "art": "portraits/art/zhuge_liang.webp"
   },
   {
     "id": "guan_yu",
@@ -457,7 +464,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/กวนอู",
       "en": "https://en.wikipedia.org/wiki/Guan_Yu"
-    }
+    },
+    "art": "portraits/art/guan_yu.webp"
   },
   {
     "id": "zhao_yun",
@@ -489,7 +497,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เตียวจูล่ง",
       "en": "https://en.wikipedia.org/wiki/Zhao_Yun"
-    }
+    },
+    "art": "portraits/art/zhao_yun.webp"
   },
   {
     "id": "lu_bu",
@@ -521,7 +530,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ลิโป้",
       "en": "https://en.wikipedia.org/wiki/L%C3%BC_Bu"
-    }
+    },
+    "art": "portraits/art/lu_bu.webp"
   },
   {
     "id": "cao_cao",
@@ -585,7 +595,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ซุนกวน",
       "en": "https://en.wikipedia.org/wiki/Sun_Quan"
-    }
+    },
+    "art": "portraits/art/sun_quan.webp"
   },
   {
     "id": "zhou_yu",
@@ -617,7 +628,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/จิวยี่",
       "en": "https://en.wikipedia.org/wiki/Zhou_Yu"
-    }
+    },
+    "art": "portraits/art/zhou_yu.webp"
   },
   {
     "id": "liu_bei",
@@ -672,7 +684,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เตียวหุย",
       "en": "https://en.wikipedia.org/wiki/Zhang_Fei"
-    }
+    },
+    "art": "portraits/art/zhang_fei.webp"
   },
   {
     "id": "xu_huang",
@@ -764,7 +777,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เตียวเสียน",
       "en": "https://en.wikipedia.org/wiki/Diaochan"
-    }
+    },
+    "art": "portraits/art/diao_chan.webp"
   },
   {
     "id": "sun_shangxiang",
@@ -787,7 +801,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/ซุนฮูหยิน",
       "en": "https://en.wikipedia.org/wiki/Lady_Sun"
-    }
+    },
+    "art": "portraits/art/sun_shangxiang.webp"
   },
   {
     "id": "li_jing",
@@ -855,7 +870,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/บูเช็กเทียน",
       "en": "https://en.wikipedia.org/wiki/Wu_Zetian"
-    }
+    },
+    "art": "portraits/art/wu_zetian.webp"
   },
   {
     "id": "cheng_zhijie",
@@ -900,7 +916,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/หยางกุ้ยเฟย์",
       "en": "https://en.wikipedia.org/wiki/Yang_Guifei"
-    }
+    },
+    "art": "portraits/art/yang_guifei.webp"
   },
   {
     "id": "lady_pingyang",
@@ -923,7 +940,8 @@
     "wiki": {
       "th": "https://th.wikipedia.org/wiki/เจ้าหญิงผิงหยาง",
       "en": "https://en.wikipedia.org/wiki/Princess_Pingyang"
-    }
+    },
+    "art": "portraits/art/lady_pingyang.webp"
   },
   {
     "id": "yue_fei",
@@ -1036,7 +1054,8 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Liang_Hongyu"
-    }
+    },
+    "art": "portraits/art/liang_hongyu.webp"
   },
   {
     "id": "qi_jiguang",
@@ -1126,6 +1145,7 @@
     },
     "wiki": {
       "en": "https://en.wikipedia.org/wiki/Qin_Liangyu"
-    }
+    },
+    "art": "portraits/art/qin_liangyu.webp"
   }
 ]
