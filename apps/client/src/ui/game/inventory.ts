@@ -1,6 +1,7 @@
 import { EQUIP_SLOTS, gameData, type EquipSlot, type ItemDef } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { makeDraggable } from "./drag.ts";
 import { equipmentTipTexts } from "./forge.ts"; // phase 5: equipment
 import {
   bagAction,
@@ -41,6 +42,7 @@ export class InventoryWindow {
   private inv: InventoryMsg | null = null;
   private level = 1;
   private restoreFocus: HTMLElement | null = null;
+  private readonly drag: { place(): void };
 
   constructor(private readonly actions: InventoryActions) {
     this.closeBtn = h("button", { type: "button", class: "gui-close", onclick: () => this.close() }, "×");
@@ -50,6 +52,7 @@ export class InventoryWindow {
       h("header", { class: "gui-window-head" }, this.title, this.closeBtn),
       this.body,
     );
+    this.drag = makeDraggable(this.el, this.el.querySelector("header")!, "inv");
     this.render();
   }
 
@@ -61,6 +64,7 @@ export class InventoryWindow {
     if (this.isOpen) return;
     this.restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.el.hidden = false;
+    this.drag.place();
     this.actions.request();
     this.render();
     this.closeBtn.focus();

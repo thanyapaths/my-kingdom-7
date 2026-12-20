@@ -42,9 +42,10 @@ interface SceneHooks {
 function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, hooks: SceneHooks) {
   canvas.style.display = "block";
   const game = new GameScene(canvas);
-  // Small frame counter in the bottom-right corner; the top bar holds the level and the menu.
+  // Small frame counter in the bottom-right corner.
   const fps = h("span", { class: "fps", "aria-hidden": "true" }, "-- fps");
-  const topSlot = h("div", { class: "hud-top-slot" });
+  // Top-left column: the game UI puts the player box (HP/MP/EXP) here with the menu on the row below.
+  const topSlot = h("div", { class: "hud-left" });
   const notice = h("p", { class: "notice", role: "status" });
   const rotate = h("input", { type: "checkbox" }) as HTMLInputElement;
   rotate.checked = game.cam.rotationEnabled;
@@ -63,11 +64,11 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       "div",
       { class: "hud-top" },
       h("strong", {}, title),
-      topSlot,
       h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
       h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
       h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
     ),
+    topSlot,
     h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
     notice,
     fps,
@@ -75,15 +76,17 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
   // The in-game UI (bars, inventory, toasts) mounts here; the world overlay (damage numbers) lives in the HUD.
   const uiRoot = h("div", { class: "game-ui" });
   mount(ui, hud, uiRoot);
-  // Panels below the top bar (windows, tracker, banners) start at --hud-top, so a wrapped bar pushes them down.
+  // Panels below the top HUD start at --hud-top (under the player box + menu) or --hud-right-top (under the
+  // settings bar, right column), so a taller or wrapped HUD pushes them down.
   const topBar = hud.querySelector<HTMLElement>(".hud-top")!;
-  const syncTop = () =>
-    document.documentElement.style.setProperty(
-      "--hud-top",
-      `${Math.ceil(topBar.getBoundingClientRect().bottom) + 8}px`,
-    );
+  const syncTop = () => {
+    const css = document.documentElement.style;
+    css.setProperty("--hud-top", `${Math.ceil(topSlot.getBoundingClientRect().bottom) + 8}px`);
+    css.setProperty("--hud-right-top", `${Math.ceil(topBar.getBoundingClientRect().bottom) + 8}px`);
+  };
   const topObserver = new ResizeObserver(syncTop);
   topObserver.observe(topBar);
+  topObserver.observe(topSlot);
   const fx = new FloatingText(hud, game.scene, canvas);
   const markers = new WorldMarkers(game.scene);
   const input = new Input((key) => {
@@ -114,6 +117,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     dispose() {
       topObserver.disconnect();
       document.documentElement.style.removeProperty("--hud-top");
+      document.documentElement.style.removeProperty("--hud-right-top");
       input.dispose();
       canvas.removeEventListener("wheel", onWheel);
       fx.dispose();

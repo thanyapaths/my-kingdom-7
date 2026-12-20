@@ -1,6 +1,7 @@
 import type { BotMsg, CampMsg, CraftingMsg, ProgressMsg, QuestsMsg, SkillsMsg } from "@mk7/shared";
 import { t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { makeDraggable } from "./drag.ts";
 import type { InventoryMsg, MeMsg } from "./logic.ts";
 import { ServerClock } from "./progression.ts";
 
@@ -84,6 +85,7 @@ export abstract class GameWindow {
   private readonly title: HTMLElement;
   private readonly closeBtn: HTMLButtonElement;
   private restoreFocus: HTMLElement | null = null;
+  private readonly drag: { place(): void };
   /** Called after open/close so the owner can track the window stack (Esc closes the latest). */
   onToggle: ((w: GameWindow, open: boolean) => void) | null = null;
 
@@ -106,6 +108,7 @@ export abstract class GameWindow {
       h("header", { class: "gui-window-head" }, this.title, this.closeBtn),
       this.body,
     );
+    this.drag = makeDraggable(this.el, this.el.querySelector("header")!, id);
   }
 
   get isOpen() {
@@ -116,6 +119,7 @@ export abstract class GameWindow {
     if (this.isOpen) return;
     this.restoreFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.el.hidden = false;
+    this.drag.place();
     this.onOpen();
     this.render();
     this.closeBtn.focus();

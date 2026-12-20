@@ -193,9 +193,11 @@ button.small {
   align-items: end;
 }
 
-/* Bottom edge of the top HUD bar (+ a gap); session.ts keeps it in step when the bar wraps. */
+/* Bottom edges (+ a gap) of the top-left player box + menu and of the top-right settings bar; session.ts keeps
+   them in step with the HUD's real size. */
 :root {
-  --hud-top: 56px;
+  --hud-top: 200px;
+  --hud-right-top: 56px;
 }
 .hud {
   position: fixed;
@@ -209,7 +211,6 @@ button.small {
 .hud-top {
   position: absolute;
   top: 10px;
-  left: 10px;
   right: 10px;
   display: flex;
   gap: 10px;
@@ -227,9 +228,13 @@ button.small {
 .hud-top > button.small {
   padding: 3px 8px;
 }
-.hud-top-slot {
-  flex: 1;
-  min-width: 0;
+/* Top-left column: player box (30% wide) with the menu on the row below; leaves room for the right column. */
+.hud > .hud-left {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: calc(100vw - 310px);
+  pointer-events: none;
 }
 .fps {
   position: absolute;
@@ -565,6 +570,14 @@ button.small {
   background: var(--indigo);
   color: #fff7e8;
   border-bottom: 2px solid var(--imperial);
+}
+.gui-drag-handle {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.gui-dragging .gui-drag-handle {
+  cursor: grabbing;
 }
 .gui-window-head h2 {
   font-size: 1rem;
@@ -1219,15 +1232,23 @@ span.gui-cell.empty {
   background: var(--indigo);
   border-color: var(--imperial);
 }
-/* Level + menu in the top HUD bar (session top bar). */
+/* Player box + menu in the top-left HUD column (session.ts). */
 .gui-top {
   --indigo: #2c3e6b;
   --imperial: #e0b12f;
-  display: flex;
+  display: grid;
+  justify-items: start;
   gap: 8px;
-  align-items: center;
-  min-width: 0;
   font-size: 14px;
+}
+.gui-top > * {
+  pointer-events: auto;
+}
+.gui-top .gui-frame {
+  position: static;
+  width: 30vw;
+  min-width: 280px;
+  box-sizing: border-box;
 }
 .gui-top .gui-level {
   white-space: nowrap;
@@ -1268,10 +1289,10 @@ span.gui-cell.empty {
 /* quest tracker */
 .gui-tracker {
   position: absolute;
-  top: var(--hud-top);
+  top: var(--hud-right-top);
   right: 12px;
   width: 270px;
-  max-height: calc(100vh - var(--hud-top) - 164px);
+  max-height: calc(100vh - var(--hud-right-top) - 164px);
   overflow: auto;
   padding: 6px 10px 8px;
   background: rgba(30, 24, 20, 0.62);
