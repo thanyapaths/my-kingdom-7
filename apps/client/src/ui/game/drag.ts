@@ -32,6 +32,12 @@ export function clampSpot(spot: Spot, width: number, headH: number, vw: number, 
   };
 }
 
+/** UI scale from settings (CSS zoom on the game UI): spots are in screen px, styles in zoomed px. */
+function uiZoom(): number {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ui-scale"));
+  return Number.isFinite(v) && v > 0 ? v : 1;
+}
+
 export function makeDraggable(win: HTMLElement, handle: HTMLElement, id: string) {
   handle.classList.add("gui-drag-handle");
   let spot = load(id);
@@ -44,8 +50,9 @@ export function makeDraggable(win: HTMLElement, handle: HTMLElement, id: string)
     }
     const r = win.getBoundingClientRect();
     spot = clampSpot(spot, r.width, handle.offsetHeight || 40, window.innerWidth, window.innerHeight);
-    win.style.left = `${spot.x}px`;
-    win.style.top = `${spot.y}px`;
+    const z = uiZoom();
+    win.style.left = `${spot.x / z}px`;
+    win.style.top = `${spot.y / z}px`;
     win.style.right = "auto";
   };
   let drag: { id: number; dx: number; dy: number } | null = null;

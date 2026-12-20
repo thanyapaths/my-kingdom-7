@@ -68,8 +68,12 @@ export class FloatingText {
     parent.append(this.layer);
   }
 
+  /** Settings → damage numbers: off hides hit / heal numbers (skill names and combos still show). */
+  numbers = true;
+
   /** kind: "dmg" (we hit something), "hurt" (something hit us), "miss". */
   spawn(world: Vector3, text: string, cls: string, now: number) {
+    if (!this.numbers && /\b(dmg|hurt|miss|heal)\b/.test(cls)) return;
     if (this.items.length >= MAX_FLOATERS) this.items.shift()?.el.remove();
     const el = document.createElement("span");
     el.className = `floater ${cls}`;

@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "zoneId": "yique_gorge",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_waystation",
+      "x": 0,
+      "z": 49,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [
+    {
+      "id": "portal_mangshan_tombs",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "mangshan_tombs",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_hulao_pass",
+      "x": 0,
+      "z": -56,
+      "targetZoneId": "hulao_pass",
+      "radius": 2.5
+    }
+  ],
+  "areas": [
+    {
+      "id": "boss",
+      "x": 0,
+      "z": -36,
+      "radius": 11
+    }
+  ]
+}

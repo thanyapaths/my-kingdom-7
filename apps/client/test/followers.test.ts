@@ -59,6 +59,7 @@ const roster = (over: Partial<FollowersMsg> = {}): FollowersMsg => ({
   generals: [general(), general({ id: "g2", level: 5 })],
   barracks: { used: 1, capacity: 10, max: 40, nextExpandCost: 5000 },
   generalRoster: { used: 2, capacity: 10, max: 60 },
+  autoMerge: true,
   slots: { openWorld: 2, dungeon: 1, maxGenerals: 1, inInstance: false },
   summonPoints: 12,
   jade: 300,
@@ -346,11 +347,17 @@ describe("follower windows (jsdom)", () => {
       ],
       pointsGained: 1,
       paidWith: "jade",
+      autoMerged: [{ generalId: "guan_yu", stars: 2 }],
     });
     win.querySelector<HTMLButtonElement>('[data-key="tab:summon"]')!.click();
     expect(win.textContent).toContain("Results");
     expect(win.textContent).toContain("UR " + f.generalById.get("bai_qi")!.name.en);
     expect(win.textContent).toContain("SR guarantee");
+    expect(win.textContent).toContain(`Auto star-up: ${f.generalById.get("guan_yu")!.name.en} ★★`);
+    const auto = win.querySelector<HTMLInputElement>('[data-key="autoMerge"]')!;
+    expect(auto.checked).toBe(true);
+    auto.click();
+    expect(sent).toContainEqual(["setAutoMerge", { enabled: false }]);
     ui.dispose();
   });
 });

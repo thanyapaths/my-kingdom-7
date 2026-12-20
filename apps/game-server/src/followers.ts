@@ -12,6 +12,7 @@ import {
   mergeCheck,
   mergeOutcome,
   MercStatSet,
+  planAutoMerge,
   promotionCheck,
   pull,
   rankMeets,
@@ -84,6 +85,7 @@ export interface Roster {
   generals: GeneralRow[];
   barracksCapacity: number;
   generalCapacity: number;
+  autoMerge: boolean;
   summonPoints: number;
   jade: number;
   boundJade: number;
@@ -107,6 +109,14 @@ export interface SummonOutcome {
   }[];
   pointsGained: number;
   paidWith: "jade" | "bound_jade" | "ticket";
+  autoMerged: AutoMerged[];
+}
+
+/** One general kept by รวมดาวอัตโนมัติ: its row, its def and its stars afterwards. */
+export interface AutoMerged {
+  rowId: string;
+  generalId: string;
+  stars: number;
 }
 
 export class FollowerStore {
@@ -136,6 +146,55 @@ export class FollowerStore {
   /** Mercenaries in the barracks (generals have their own roster, see generalsHeld). */
   private async owned(tx: Tx, characterId: string): Promise<number> {
     return tx.mercenary.count({ where: { characterId } });
+  }
+
+  /**
+   * รวมดาวอัตโนมัติ: merge fresh duplicate copies of `generalDefIds` (planAutoMerge). Returns the generals kept, each
+   * once with its final stars.
+   */
+  private async autoMergeIn(
+    tx: Tx,
+    characterId: string,
+    generalDefIds: Iterable<string>,
+  ): Promise<AutoMerged[]> {
+    const ids = [...new Set(generalDefIds)];
+    if (ids.length === 0) return [];
+    const rows = await tx.general.findMany({
+      where: { characterId, generalDefId: { in: ids } },
+      orderBy: { createdAt: "asc" },
+    });
+    const steps = planAutoMerge(
+      rows.map((g) => ({ ...g, active: g.activeSlot !== null })),
+      ids,
+      this.f.stars,
+    );
+    const kept = new Map<string, AutoMerged>();
+    const defOf = new Map(rows.map((g) => [g.id, g.generalDefId]));
+    for (const s of steps) {
+      // TODO(phase 5 equipment): return the material's gear to the bag once generals can wear gear.
+      await tx.general.delete({ where: { id: s.materialId } });
+      await tx.general.update({ where: { id: s.targetId }, data: { stars: s.stars } });
+      kept.delete(s.materialId);
+      kept.set(s.targetId, { rowId: s.targetId, generalId: defOf.get(s.targetId)!, stars: s.stars });
+    }
+    return [...kept.values()];
+  }
+
+  /** Turn รวมดาวอัตโนมัติ on or off; turning it on merges the duplicates already held. */
+  setAutoMerge(characterId: string, enabled: boolean): Promise<StoreResult<AutoMerged[]>> {
+    return this.store.tx(characterId, async (tx) => {
+      await this.account(tx, characterId);
+      await tx.followerAccount.update({ where: { characterId }, data: { autoMergeGenerals: enabled } });
+      if (!enabled) return ok([]);
+      const defs = await tx.general.findMany({ where: { characterId }, select: { generalDefId: true } });
+      return ok(
+        await this.autoMergeIn(
+          tx,
+          characterId,
+          defs.map((d) => d.generalDefId),
+        ),
+      );
+    });
   }
 
   /** Generals held against the ช่องขุนพล roster. */
@@ -230,6 +289,7 @@ export class FollowerStore {
         generals,
         barracksCapacity: acc.barracksCapacity,
         generalCapacity: acc.generalCapacity,
+        autoMerge: acc.autoMergeGenerals,
         summonPoints: acc.summonPoints,
         pity: Object.fromEntries(
           pityRows.map((p) => [
@@ -822,7 +882,14 @@ export class FollowerStore {
       });
       const points = cfg.pointsPerPull * count;
       await this.addPoints(tx, characterId, points, "gacha_summon", ref);
-      return ok({ results, pointsGained: points, paidWith: pay });
+      const autoMerged = acc.autoMergeGenerals
+        ? await this.autoMergeIn(
+            tx,
+            characterId,
+            results.map((x) => x.generalId),
+          )
+        : [];
+      return ok({ results, pointsGained: points, paidWith: pay, autoMerged });
     });
   }
 
@@ -857,6 +924,7 @@ export class FollowerStore {
           paidWith: "shop",
         },
       });
+      if (acc.autoMergeGenerals) await this.autoMergeIn(tx, characterId, [generalId]);
       return ok(row.id);
     });
   }

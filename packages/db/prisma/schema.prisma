@@ -149,10 +149,10 @@ model Character {
   trophiesLost     BattleTrophy[]    @relation("TrophyVictim")
   // ── end phase 6: court ──
   // ── phase 7: Item Mall and top-up ──
-  paymentOrders  PaymentOrder[]
-  shopPurchases  ShopPurchase[]
-  monthlyPass    MonthlyPass?
-  perks          CharacterPerks?
+  paymentOrders    PaymentOrder[]
+  shopPurchases    ShopPurchase[]
+  monthlyPass      MonthlyPass?
+  perks            CharacterPerks?
   // ── end phase 7 ──
 
   @@unique([serverId, name])
@@ -344,17 +344,19 @@ model KnownRecipe {
 
 /// Per-character follower bookkeeping: barracks size, summon points and the last wage day.
 model FollowerAccount {
-  characterId      String   @id @db.Uuid
+  characterId       String   @id @db.Uuid
   /// ค่ายทหาร capacity (mercenaries owned), followers.json barracks.start..max.
-  barracksCapacity Int
+  barracksCapacity  Int
   /// ช่องขุนพล: how many historical generals the character can hold, followers.json generalRoster.start..max
   /// (more slots are sold in the Item Mall).
-  generalCapacity  Int      @default(10)
+  generalCapacity   Int      @default(10)
+  /// รวมดาวอัตโนมัติ: duplicate generals merge into a copy with the same stars as soon as they are obtained.
+  autoMergeGenerals Boolean  @default(true)
   /// แต้มอัญเชิญ (ledgered as currency summon_points).
-  summonPoints     Int      @default(0)
+  summonPoints      Int      @default(0)
   /// Server day (YYYY-MM-DD, recruit_config timezone) up to which daily wages are settled.
-  lastWageDay      String?
-  updatedAt        DateTime @updatedAt
+  lastWageDay       String?
+  updatedAt         DateTime @updatedAt
 
   character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 }
@@ -686,7 +688,7 @@ model PaymentOrder {
   refundedAt    DateTime?
   updatedAt     DateTime      @updatedAt
 
-  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  account   Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
   character Character? @relation(fields: [characterId], references: [id], onDelete: SetNull)
 
   @@index([accountId, status])

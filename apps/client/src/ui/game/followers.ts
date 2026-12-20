@@ -1161,6 +1161,20 @@ export class SummonWindow extends FollowerWindow {
                 t("fol.roster.buyMore"),
               )
             : null,
+          r
+            ? h(
+                "label",
+                { class: "gui-row", title: t("fol.autoMerge.hint") },
+                h("input", {
+                  type: "checkbox",
+                  "data-key": "autoMerge",
+                  checked: r.autoMerge,
+                  onchange: (e: Event) =>
+                    this.actions.send("setAutoMerge", { enabled: (e.target as HTMLInputElement).checked }),
+                }),
+                h("span", {}, t("fol.autoMerge.label")),
+              )
+            : null,
           banner.pity.sr !== undefined
             ? h("p", { class: "gui-hint" }, t("fol.summon.pitySr", { sr: banner.pity.sr - pity.sinceSR }))
             : null,
@@ -1229,6 +1243,19 @@ export class SummonWindow extends FollowerWindow {
               ),
             ),
           ),
+          ...(last.autoMerged?.length
+            ? [
+                h(
+                  "p",
+                  { class: "gui-hint gui-fol-automerged" },
+                  t("fol.autoMerge.result", {
+                    list: last.autoMerged
+                      .map((m) => `${generalName(m.generalId, loc)} ${stars(m.stars)}`)
+                      .join(", "),
+                  }),
+                ),
+              ]
+            : []),
         );
     }
     return out;

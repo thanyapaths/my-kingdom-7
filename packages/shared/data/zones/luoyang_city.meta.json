@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "zoneId": "luoyang_city",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_square",
+      "x": 0,
+      "z": 6,
+      "facing": 0
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_luoyang_merchant",
+      "x": -5,
+      "z": 4,
+      "npcId": "luoyang_merchant"
+    },
+    {
+      "id": "npc_luoyang_smith",
+      "x": 9,
+      "z": 7.5,
+      "npcId": "luoyang_smith"
+    }
+  ],
+  "portals": [
+    {
+      "id": "portal_changan_outskirts",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "changan_outskirts",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_chengdu_city",
+      "x": -56,
+      "z": 0,
+      "targetZoneId": "chengdu_city",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_mangshan_tombs",
+      "x": 0,
+      "z": -56,
+      "targetZoneId": "mangshan_tombs",
+      "radius": 2.5
+    }
+  ],
+  "areas": []
+}

@@ -15,6 +15,8 @@ const COLORS = {
   safe: "#d8e6c2",
   monster: "#b3261e",
   npc: "#d4a017",
+  /** NPC with quest business (new quest, hand-in, talk objective). */
+  quest: "#ffd21f",
   player: "#2457a8",
   follower: "#2f7a3a",
   portal: "#e8a317",
@@ -191,7 +193,7 @@ export class Minimap {
     for (const d of this.last.dots) {
       const p = at(d.x, d.z);
       const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
-      dot(ctx, p.x, p.y, px * (d.kind === "npc" ? 0.011 : 0.008), color);
+      dot(ctx, p.x, p.y, px * (d.kind === "quest" ? 0.016 : d.kind === "npc" ? 0.011 : 0.008), color);
     }
     // Warp gates: the gate icon and a label saying where it leads, kept inside the picture.
     ctx.font = `600 ${Math.round(px * 0.024)}px "Noto Serif Thai", "Noto Serif SC", serif`;
@@ -259,7 +261,13 @@ export class Minimap {
         const m = toMinimap(d.x - self.x, d.z - self.z, alpha);
         if (m.x * m.x + m.y * m.y > VIEW_RADIUS * VIEW_RADIUS) continue;
         const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
-        dot(ctx, r + m.x * k, r + m.y * k, px * (d.kind === "npc" ? 0.026 : 0.02), color);
+        dot(
+          ctx,
+          r + m.x * k,
+          r + m.y * k,
+          px * (d.kind === "quest" ? 0.036 : d.kind === "npc" ? 0.026 : 0.02),
+          color,
+        );
       }
       for (const g2 of this.portals) {
         const m = portalOnMinimap(g2.x - self.x, g2.z - self.z, alpha);
