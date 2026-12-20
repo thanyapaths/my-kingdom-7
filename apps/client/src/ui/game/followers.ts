@@ -315,6 +315,8 @@ type BarracksTab = "mercs" | "generals" | "bonds";
 export class BarracksWindow extends FollowerWindow {
   private tab: BarracksTab = "mercs";
   private mergeTarget: string | null = null;
+  private selMerc: string | null = null;
+  private selGeneral: string | null = null;
 
   constructor(st: FollowerUiState, actions: FollowerActions) {
     super("barracks", "fol.barracks.title", st, actions);
@@ -395,171 +397,377 @@ export class BarracksWindow extends FollowerWindow {
     return [head, tabs, body];
   }
 
-  private mercList(r: FollowersMsg): Node {
-    if (!r.mercenaries.length) return h("p", { class: "gui-muted" }, t("fol.noMercs"));
-    const loc = getLocale();
+  /** Pick the follower shown on the sheet: the one clicked last, else the first in the roster. */
+  private pick<T extends { id: string }>(list: readonly T[], id: string | null): T | undefined {
+    return list.find((x) => x.id === id) ?? list[0];
+  }
+
+  /** Roster column: one compact row per follower; a click shows them on the sheet. */
+  private rosterColumn<T extends { id: string; deployed: boolean }>(
+    list: readonly T[],
+    selected: string,
+    row: (x: T) => Node[],
+    choose: (id: string) => void,
+  ): Node {
     return h(
       "ul",
-      { class: "gui-fol-list" },
-      ...r.mercenaries.map((m) =>
+      { class: "gui-fol-roster", role: "listbox" },
+      ...list.map((x) =>
         h(
           "li",
-          { class: `gui-fol-card${m.deployed ? " deployed" : ""}` },
+          {},
           h(
-            "div",
-            { class: "gui-fol-title" },
-            h("strong", {}, mercName(m.seed, loc)),
-            h("span", { class: `gui-tag q${m.quality}` }, stars(m.quality)),
-            h("span", { class: "gui-tag" }, `${className(m.classId, loc)} · ${t("fol.tier", { n: m.tier })}`),
-            m.deployed ? h("span", { class: "gui-tag done" }, t("fol.deployed")) : null,
-            m.tonic ? h("span", { class: "gui-tag enlightened" }, t("fol.tonicActive")) : null,
-            this.injuredTag(m.injuredUntil),
-          ),
-          h(
-            "p",
-            { class: "gui-fol-line" },
-            t("fol.levelExp", { level: m.level, exp: m.exp, next: m.expToNext || "—" }),
-            " · ",
-            t("fol.morale", { n: m.morale }),
-            " · ",
-            t("fol.wage", { n: formatNumber(m.dailyWage, loc) }),
-            m.unpaidDays > 0
-              ? h("span", { class: "gui-warn" }, ` ${t("fol.unpaid", { n: m.unpaidDays })}`)
-              : null,
-          ),
-          h(
-            "p",
-            { class: "gui-fol-line gui-muted" },
-            t("fol.combat", { hp: m.combat.maxHp, atk: m.combat.atk, def: m.combat.def }),
-            " · ",
-            m.traits.map((id) => traitName(id, loc)).join(", "),
-            " · ",
-            regionName(m.originRegionId, loc),
-          ),
-          h(
-            "div",
-            { class: "gui-row" },
-            m.deployed
-              ? this.btn(`recall:${m.id}`, t("fol.recall"), () =>
-                  this.actions.send("recallFollower", { kind: "mercenary", id: m.id }),
-                )
-              : this.btn(
-                  `deploy:${m.id}`,
-                  t("fol.deploy"),
-                  () => this.actions.send("deployFollower", { kind: "mercenary", id: m.id }),
-                  m.injuredUntil !== null,
-                ),
-            m.injuredUntil
-              ? this.btn(`heal:${m.id}`, t("fol.heal"), () =>
-                  this.actions.send("healFollower", { kind: "mercenary", id: m.id }),
-                )
-              : null,
-            m.tonic
-              ? null
-              : this.btn(`tonic:${m.id}`, t("fol.useTonic"), () =>
-                  this.actions.send("useGrowthTonic", { mercenaryId: m.id }),
-                ),
-            m.deployed
-              ? null
-              : confirmButton(
-                  {
-                    class: "small danger",
-                    key: `dismiss:${m.id}`,
-                    label: t("fol.dismiss"),
-                    confirmLabel: t("fol.confirm"),
-                  },
-                  () => this.actions.send("dismissMercenary", { mercenaryId: m.id }),
-                ),
+            "button",
+            {
+              type: "button",
+              role: "option",
+              class: `gui-fol-row${x.id === selected ? " selected" : ""}${x.deployed ? " deployed" : ""}`,
+              "aria-selected": x.id === selected ? "true" : "false",
+              "data-key": `pick:${x.id}`,
+              onclick: () => {
+                choose(x.id);
+                this.render();
+              },
+            },
+            ...row(x),
           ),
         ),
       ),
     );
   }
 
+  /** An information box laid out around the figure, styled like the character window's equipment slots. */
+  private infoSlot(area: string, label: string, value: Node | string, tone = "") {
+    return h(
+      "div",
+      { class: `gui-doll-slot gui-fol-slot${tone ? ` ${tone}` : ""}`, style: `grid-area: ${area}` },
+      h("span", { class: "gui-slot-label" }, label),
+      h("span", { class: "gui-item-name" }, value),
+    );
+  }
+
+  /** Label / value rows of the stats column. */
+  private statRows(rows: [string, Node | string][]) {
+    return h(
+      "table",
+      { class: "gui-fol-stats" },
+      ...rows.map(([k, v]) => h("tr", {}, h("th", {}, k), h("td", {}, v))),
+    );
+  }
+
+  private expBar(exp: number, next: number) {
+    const pct = next > 0 ? Math.min(100, Math.round((exp / next) * 100)) : 100;
+    return h(
+      "span",
+      { class: "gui-fol-bar", title: `${exp} / ${next || "—"}` },
+      h("span", { style: `width: ${pct}%` }),
+      h("em", {}, next > 0 ? `${exp} / ${next}` : "MAX"),
+    );
+  }
+
+  private mercList(r: FollowersMsg): Node {
+    if (!r.mercenaries.length) return h("p", { class: "gui-muted" }, t("fol.noMercs"));
+    const loc = getLocale();
+    const m = this.pick(r.mercenaries, this.selMerc)!;
+    const cls = fd().classById.get(m.classId);
+    const traits = m.traits.map((id) => fd().traits.find((x) => x.id === id)).filter((x) => x !== undefined);
+    const origin = fd().recruit.origins.find((o) => o.regionId === m.originRegionId);
+    const list = this.rosterColumn(
+      r.mercenaries,
+      m.id,
+      (x) => [
+        h(
+          "span",
+          { class: "gui-fol-avatar", style: `--tint: ${fd().classById.get(x.classId)?.tint ?? "#5b1410"}` },
+          h("span", { class: "gui-doll-body" }),
+        ),
+        h(
+          "span",
+          { class: "gui-fol-row-text" },
+          h("strong", {}, mercName(x.seed, loc)),
+          h("small", {}, `${className(x.classId, loc)} · Lv ${x.level}`),
+        ),
+        h("span", { class: `gui-tag q${x.quality}` }, stars(x.quality)),
+      ],
+      (id) => (this.selMerc = id),
+    );
+    const sheet = h(
+      "section",
+      { class: `gui-fol-sheet${m.deployed ? " deployed" : ""}` },
+      h(
+        "div",
+        { class: "gui-fol-title" },
+        h("h3", {}, mercName(m.seed, loc)),
+        h("span", { class: `gui-tag q${m.quality}` }, stars(m.quality)),
+        m.deployed ? h("span", { class: "gui-tag done" }, t("fol.deployed")) : null,
+        m.tonic ? h("span", { class: "gui-tag enlightened" }, t("fol.tonicActive")) : null,
+        this.injuredTag(m.injuredUntil),
+      ),
+      h(
+        "div",
+        { class: "gui-doll-grid gui-fol-doll" },
+        h(
+          "div",
+          {
+            class: "gui-doll-figure gui-fol-figure",
+            style: `grid-area: fig; --tint: ${cls?.tint ?? "#5b1410"}`,
+            "aria-hidden": "true",
+          },
+          h("span", { class: "gui-doll-body" }),
+          h("span", { class: "gui-doll-level" }, t("hud.level", { level: m.level })),
+        ),
+        this.infoSlot(
+          "rhand",
+          t("fol.sheet.class"),
+          `${className(m.classId, loc)} · ${t("fol.tier", { n: m.tier })}`,
+        ),
+        this.infoSlot("head", t("fol.sheet.role"), cls ? t(`gen.role.${cls.role}`) : "—"),
+        this.infoSlot("lhand", t("fol.sheet.origin"), origin?.name[loc] ?? regionName(m.originRegionId, loc)),
+        this.infoSlot("body", t("fol.sheet.trait"), traits[0]?.name[loc] ?? "—"),
+        this.infoSlot("acc1", t("fol.sheet.trait"), traits[1]?.name[loc] ?? "—", traits[1] ? "" : "empty"),
+        this.infoSlot("feet", t("fol.sheet.morale"), `${m.morale}`, m.morale < 30 ? "warn" : ""),
+        this.infoSlot(
+          "acc2",
+          t("fol.sheet.wage"),
+          t("fol.wage", { n: formatNumber(m.dailyWage, loc) }),
+          m.unpaidDays > 0 ? "warn" : "",
+        ),
+      ),
+      h(
+        "div",
+        { class: "gui-char-cols gui-fol-cols" },
+        h(
+          "div",
+          {},
+          h("h4", {}, t("char.stats")),
+          this.statRows([
+            [t("fol.sheet.level"), `Lv ${m.level}`],
+            ["EXP", this.expBar(m.exp, m.expToNext)],
+            [t("stat.hp"), formatNumber(m.combat.maxHp, loc)],
+            [t("stat.atk"), formatNumber(m.combat.atk, loc)],
+            [t("stat.def"), formatNumber(m.combat.def, loc)],
+            ...(["str", "agi", "int", "vit", "spi"] as const).map(
+              (k) => [`${t(`base.${k}`)} ${t(`stat.${k}`)}`, `${m.primary[k]}`] as [string, string],
+            ),
+          ]),
+        ),
+        h(
+          "div",
+          {},
+          h("h4", {}, t("fol.sheet.about")),
+          cls ? h("p", { class: "gui-gen-bio" }, cls.desc[loc]) : null,
+          ...traits.map((tr) =>
+            h("p", { class: "gui-fol-line" }, h("strong", {}, tr.name[loc]), ` — ${tr.desc[loc]}`),
+          ),
+          origin?.note ? h("p", { class: "gui-fol-line gui-muted" }, origin.note[loc]) : null,
+          m.unpaidDays > 0 ? h("p", { class: "gui-warn" }, t("fol.unpaid", { n: m.unpaidDays })) : null,
+        ),
+      ),
+      h(
+        "div",
+        { class: "gui-row gui-fol-actions" },
+        m.deployed
+          ? this.btn(`recall:${m.id}`, t("fol.recall"), () =>
+              this.actions.send("recallFollower", { kind: "mercenary", id: m.id }),
+            )
+          : this.btn(
+              `deploy:${m.id}`,
+              t("fol.deploy"),
+              () => this.actions.send("deployFollower", { kind: "mercenary", id: m.id }),
+              m.injuredUntil !== null,
+            ),
+        m.injuredUntil
+          ? this.btn(`heal:${m.id}`, t("fol.heal"), () =>
+              this.actions.send("healFollower", { kind: "mercenary", id: m.id }),
+            )
+          : null,
+        m.tonic
+          ? null
+          : this.btn(`tonic:${m.id}`, t("fol.useTonic"), () =>
+              this.actions.send("useGrowthTonic", { mercenaryId: m.id }),
+            ),
+        m.deployed
+          ? null
+          : confirmButton(
+              {
+                class: "small danger",
+                key: `dismiss:${m.id}`,
+                label: t("fol.dismiss"),
+                confirmLabel: t("fol.confirm"),
+              },
+              () => this.actions.send("dismissMercenary", { mercenaryId: m.id }),
+            ),
+      ),
+    );
+    return h("div", { class: "gui-fol-split" }, list, sheet);
+  }
+
   private generalList(r: FollowersMsg): Node {
     if (!r.generals.length) return h("p", { class: "gui-muted" }, t("fol.noGenerals"));
     const loc = getLocale();
     const f = fd();
-    return h(
-      "ul",
-      { class: "gui-fol-list" },
-      ...r.generals.map((g) => {
-        const def = f.generalById.get(g.generalDefId);
-        const souls = soulsForNextStar(g);
-        const copies = mergeCandidates(r.generals, g);
-        const merging = this.mergeTarget === g.id;
-        return h(
-          "li",
-          { class: `gui-fol-card gui-gen-card rarity-${def?.rarity ?? "R"}${g.deployed ? " deployed" : ""}` },
-          this.portraitButton(g.generalDefId, `portrait:${g.id}`),
+    const g = this.pick(r.generals, this.selGeneral)!;
+    const def = f.generalById.get(g.generalDefId);
+    const lore = f.loreById.get(g.generalDefId);
+    const souls = soulsForNextStar(g);
+    const copies = mergeCandidates(r.generals, g);
+    const merging = this.mergeTarget === g.id;
+    const skill = (i: number) => (def ? (f.skillById.get(def.skills[i]!)?.name[loc] ?? def.skills[i]!) : "—");
+    const buff = def
+      ? Object.entries(def.commandBuff)
+          .map(([k, v]) => `${t(`fol.buff.${k}`)} +${Math.round((v as number) * 100)}%`)
+          .join(" · ")
+      : "—";
+    const list = this.rosterColumn(
+      r.generals,
+      g.id,
+      (x) => {
+        const d = f.generalById.get(x.generalDefId);
+        return [
+          generalPortrait(x.generalDefId),
           h(
-            "div",
-            { class: "gui-fol-title" },
-            h("strong", {}, generalName(g.generalDefId, loc)),
-            h("span", { class: `gui-tag rarity-${def?.rarity ?? "R"}` }, def?.rarity ?? ""),
-            h("span", { class: "gui-tag" }, stars(g.stars)),
-            def ? h("span", { class: "gui-tag" }, t(`fol.era.${def.era}`)) : null,
-            g.deployed ? h("span", { class: "gui-tag done" }, t("fol.deployed")) : null,
-            this.injuredTag(g.injuredUntil),
+            "span",
+            { class: "gui-fol-row-text" },
+            h("strong", {}, generalName(x.generalDefId, loc)),
+            h("small", {}, `${stars(x.stars)} · Lv ${x.level}`),
           ),
-          h(
-            "p",
-            { class: "gui-fol-line" },
-            t("fol.levelExp", { level: g.level, exp: g.exp, next: g.expToNext || "—" }),
-            " · ",
-            t("fol.loyalty", { n: g.loyalty }),
-            " · ",
-            t("fol.combat", { hp: g.combat.maxHp, atk: g.combat.atk, def: g.combat.def }),
-          ),
-          g.rankMet || !def
-            ? null
-            : h("p", { class: "gui-warn" }, t("fol.rankLow", { rank: def.requiredRank })),
-          g.loyalty < f.stars.loyalty.disobeyBelow ? h("p", { class: "gui-warn" }, t("fol.disloyal")) : null,
-          h(
-            "div",
-            { class: "gui-row" },
-            g.deployed
-              ? this.btn(`recall:${g.id}`, t("fol.recall"), () =>
-                  this.actions.send("recallFollower", { kind: "general", id: g.id }),
-                )
-              : this.btn(
-                  `deploy:${g.id}`,
-                  t("fol.deploy"),
-                  () => this.actions.send("deployFollower", { kind: "general", id: g.id }),
-                  g.injuredUntil !== null,
-                ),
-            g.injuredUntil
-              ? this.btn(`heal:${g.id}`, t("fol.heal"), () =>
-                  this.actions.send("healFollower", { kind: "general", id: g.id }),
-                )
-              : null,
-            this.btn(`manual:${g.id}`, t("fol.useManual", { n: this.st.bag(f.stars.expManualItemId) }), () =>
-              this.actions.send("useGeneralExpManual", { generalId: g.id, qty: 1 }),
-            ),
-            souls || copies.length
-              ? this.btn(`merge:${g.id}`, merging ? t("fol.mergeCancel") : t("fol.merge"), () => {
-                  this.mergeTarget = merging ? null : g.id;
-                  this.render();
-                })
-              : null,
-            g.deployed
-              ? null
-              : confirmButton(
-                  {
-                    class: "small danger",
-                    key: `release:${g.id}`,
-                    label: t("fol.release"),
-                    confirmLabel: releaseIsValuable(g, def?.rarity)
-                      ? t("fol.releaseConfirmValuable")
-                      : t("fol.confirm"),
-                  },
-                  () => this.actions.send("releaseGeneral", { generalId: g.id, confirm: true }),
-                ),
-          ),
-          merging ? this.mergePanel(g, copies, souls) : null,
-        );
-      }),
+          h("span", { class: `gui-tag rarity-${d?.rarity ?? "R"}` }, d?.rarity ?? ""),
+        ];
+      },
+      (id) => {
+        this.selGeneral = id;
+        if (this.mergeTarget !== id) this.mergeTarget = null;
+      },
     );
+    const sheet = h(
+      "section",
+      { class: `gui-fol-sheet rarity-${def?.rarity ?? "R"}${g.deployed ? " deployed" : ""}` },
+      h(
+        "div",
+        { class: "gui-fol-title" },
+        h("h3", {}, generalName(g.generalDefId, loc)),
+        lore ? h("span", { class: "gui-gen-alt" }, lore.hanzi) : null,
+        h("span", { class: `gui-tag rarity-${def?.rarity ?? "R"}` }, def?.rarity ?? ""),
+        h("span", { class: "gui-tag" }, stars(g.stars)),
+        g.deployed ? h("span", { class: "gui-tag done" }, t("fol.deployed")) : null,
+        this.injuredTag(g.injuredUntil),
+      ),
+      h(
+        "div",
+        { class: "gui-doll-grid gui-fol-doll" },
+        h(
+          "button",
+          {
+            type: "button",
+            class: "gui-doll-figure gui-fol-figure portrait gui-gen-thumb",
+            style: "grid-area: fig",
+            "data-key": `portrait:${g.id}`,
+            title: t("gen.profile.open"),
+            onclick: () => this.actions.showGeneral?.(g.generalDefId),
+          },
+          generalPortrait(g.generalDefId, "full"),
+          h("span", { class: "gui-doll-level" }, t("hud.level", { level: g.level })),
+        ),
+        this.infoSlot("rhand", t("fol.sheet.skill1"), skill(0)),
+        this.infoSlot("head", t("fol.sheet.era"), def ? t(`fol.era.${def.era}`) : "—"),
+        this.infoSlot("lhand", t("fol.sheet.skill2"), skill(1)),
+        this.infoSlot("body", t("fol.sheet.role"), def ? t(`gen.role.${def.role}`) : "—"),
+        this.infoSlot("acc1", t("fol.sheet.command"), buff),
+        this.infoSlot(
+          "feet",
+          t("fol.sheet.rank"),
+          def ? t("fol.sheet.rankValue", { rank: def.requiredRank }) : "—",
+          g.rankMet ? "" : "warn",
+        ),
+        this.infoSlot(
+          "acc2",
+          t("fol.sheet.loyalty"),
+          `${g.loyalty}`,
+          g.loyalty < f.stars.loyalty.disobeyBelow ? "warn" : "",
+        ),
+      ),
+      h(
+        "div",
+        { class: "gui-char-cols gui-fol-cols" },
+        h(
+          "div",
+          {},
+          h("h4", {}, t("char.stats")),
+          this.statRows([
+            [t("fol.sheet.level"), `Lv ${g.level}`],
+            ["EXP", this.expBar(g.exp, g.expToNext)],
+            [t("stat.hp"), formatNumber(g.combat.maxHp, loc)],
+            [t("stat.atk"), formatNumber(g.combat.atk, loc)],
+            [t("stat.def"), formatNumber(g.combat.def, loc)],
+            [t("fol.sheet.stars"), stars(g.stars)],
+            [t("fol.sheet.loyalty"), `${g.loyalty}`],
+          ]),
+        ),
+        h(
+          "div",
+          {},
+          h("h4", {}, t("fol.sheet.about")),
+          lore ? h("p", { class: "gui-gen-lived" }, lore.lived[loc]) : null,
+          def ? h("p", { class: "gui-gen-bio" }, def.bio[loc]) : null,
+          lore ? h("p", { class: "gui-fol-line gui-fol-excerpt" }, lore.history[loc][0]) : null,
+          h(
+            "button",
+            {
+              type: "button",
+              class: "link",
+              "data-key": `history:${g.id}`,
+              onclick: () => this.actions.showGeneral?.(g.generalDefId),
+            },
+            t("fol.sheet.readHistory"),
+          ),
+        ),
+      ),
+      g.rankMet || !def ? null : h("p", { class: "gui-warn" }, t("fol.rankLow", { rank: def.requiredRank })),
+      g.loyalty < f.stars.loyalty.disobeyBelow ? h("p", { class: "gui-warn" }, t("fol.disloyal")) : null,
+      h(
+        "div",
+        { class: "gui-row gui-fol-actions" },
+        g.deployed
+          ? this.btn(`recall:${g.id}`, t("fol.recall"), () =>
+              this.actions.send("recallFollower", { kind: "general", id: g.id }),
+            )
+          : this.btn(
+              `deploy:${g.id}`,
+              t("fol.deploy"),
+              () => this.actions.send("deployFollower", { kind: "general", id: g.id }),
+              g.injuredUntil !== null,
+            ),
+        g.injuredUntil
+          ? this.btn(`heal:${g.id}`, t("fol.heal"), () =>
+              this.actions.send("healFollower", { kind: "general", id: g.id }),
+            )
+          : null,
+        this.btn(`manual:${g.id}`, t("fol.useManual", { n: this.st.bag(f.stars.expManualItemId) }), () =>
+          this.actions.send("useGeneralExpManual", { generalId: g.id, qty: 1 }),
+        ),
+        souls || copies.length
+          ? this.btn(`merge:${g.id}`, merging ? t("fol.mergeCancel") : t("fol.merge"), () => {
+              this.mergeTarget = merging ? null : g.id;
+              this.render();
+            })
+          : null,
+        g.deployed
+          ? null
+          : confirmButton(
+              {
+                class: "small danger",
+                key: `release:${g.id}`,
+                label: t("fol.release"),
+                confirmLabel: releaseIsValuable(g, def?.rarity)
+                  ? t("fol.releaseConfirmValuable")
+                  : t("fol.confirm"),
+              },
+              () => this.actions.send("releaseGeneral", { generalId: g.id, confirm: true }),
+            ),
+      ),
+      merging ? this.mergePanel(g, copies, souls) : null,
+    );
+    return h("div", { class: "gui-fol-split" }, list, sheet);
   }
 
   /** Two-step merge: pick a copy (or souls), then confirm — the copy is consumed (GAME_SPEC 5.3.0). */

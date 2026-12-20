@@ -2958,3 +2958,204 @@ button.gui-gen-tile .gui-gen-portrait.thumb {
 .gui-doll-slot:not(.empty):hover {
   background: #fff;
 }
+
+/* Barracks sheet: the roster on the left, the selected follower laid out like the character window on the right */
+.gui-window.gui-barracks {
+  width: min(820px, calc(100vw - 24px));
+}
+.gui-fol-split {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.gui-fol-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 560px;
+  overflow: auto;
+}
+button.gui-fol-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 5px;
+  text-align: left;
+  color: var(--ink);
+  background: #f8f1e1;
+  border: 1px solid #c9b48a;
+  border-left: 3px solid #c9b48a;
+  cursor: pointer;
+}
+button.gui-fol-row:hover {
+  background: #fff;
+}
+button.gui-fol-row.selected {
+  background: #fff7e8;
+  border-color: var(--cinnabar);
+  box-shadow: inset 0 0 0 1px var(--cinnabar);
+}
+button.gui-fol-row.deployed {
+  border-left-color: var(--jade);
+}
+button.gui-fol-row .gui-gen-portrait.thumb {
+  width: 36px;
+  height: 48px;
+  font-size: 0.8rem;
+}
+.gui-fol-row-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.gui-fol-row-text strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gui-fol-row-text small {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+.gui-fol-avatar {
+  position: relative;
+  width: 36px;
+  height: 48px;
+  border-radius: 14px 14px 3px 3px;
+  background: linear-gradient(#f6ecd6, #e6d4ae);
+  box-shadow: inset 0 0 0 1px #b9a77f;
+}
+.gui-fol-avatar .gui-doll-body,
+.gui-fol-figure .gui-doll-body {
+  background: var(--tint, #5b1410);
+}
+.gui-fol-avatar .gui-doll-body {
+  inset: 4px 5px 3px;
+}
+.gui-fol-sheet {
+  border: 1px solid #c9b48a;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: #fbf5e7;
+}
+.gui-fol-sheet.deployed {
+  box-shadow: inset 3px 0 0 var(--jade);
+}
+.gui-fol-sheet h3 {
+  margin: 0 6px 0 0;
+}
+.gui-fol-sheet h4 {
+  margin: 4px 0;
+  color: var(--indigo, #2c3e6b);
+}
+.gui-fol-doll {
+  grid-template-columns: 1fr 150px 1fr;
+  margin: 8px 0;
+}
+.gui-fol-figure {
+  min-height: 200px;
+}
+button.gui-fol-figure.portrait {
+  padding: 4px 4px 18px;
+  border: 1px solid #b9a77f;
+  cursor: pointer;
+  line-height: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button.gui-fol-figure.portrait:hover {
+  box-shadow: inset 0 0 0 2px var(--cinnabar);
+}
+.gui-fol-figure .gui-gen-portrait.full {
+  width: 100%;
+  height: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  border-radius: 44px 44px 4px 4px;
+}
+.gui-fol-figure .gui-gen-portrait.full.seal {
+  height: 180px;
+  font-size: 2rem;
+}
+.gui-fol-slot {
+  grid-template-columns: 1fr;
+}
+.gui-fol-slot .gui-item-name {
+  white-space: normal;
+}
+.gui-fol-slot.warn {
+  border-left-color: var(--cinnabar);
+}
+.gui-fol-slot.warn .gui-item-name {
+  color: var(--cinnabar);
+}
+.gui-fol-slot.empty {
+  opacity: 0.65;
+}
+.gui-fol-cols {
+  grid-template-columns: 1fr 1.2fr;
+}
+.gui-fol-stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.gui-fol-stats th {
+  text-align: left;
+  font-weight: normal;
+  padding: 2px 0;
+}
+.gui-fol-stats td {
+  text-align: right;
+  font-weight: bold;
+  padding: 2px 0;
+}
+.gui-fol-bar {
+  position: relative;
+  display: inline-block;
+  width: 120px;
+  height: 14px;
+  background: #3a2a20;
+  border-radius: 3px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.gui-fol-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#e8c25a, #b8902a);
+}
+.gui-fol-bar > em {
+  position: relative;
+  font-style: normal;
+  font-size: 0.68rem;
+  color: #fff7e8;
+  padding: 0 4px;
+}
+.gui-fol-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
+.gui-fol-actions {
+  margin-top: 8px;
+  border-top: 1px dashed #c9b48a;
+  padding-top: 6px;
+}
+@media (max-width: 720px) {
+  .gui-fol-split {
+    grid-template-columns: 1fr;
+  }
+  .gui-fol-roster {
+    max-height: 180px;
+  }
+}
