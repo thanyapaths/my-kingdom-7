@@ -23,8 +23,9 @@ Zone buildings, fences, walls, flags, props, trees, rocks, water plants and the 
 The wolf (`monsters/wolf.glb`) is converted from the **Ultimate Animated Animals** pack by **Quaternius**
 ([quaternius.com](https://quaternius.com)), released under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Converted with
-`tools/map-pipeline/blender/import_monsters.py` (clips trimmed and renamed, rescaled). The boar and the training
-dummy are procedural (`tools/map-pipeline/blender/make_models.py`).
+`tools/map-pipeline/blender/import_monsters.py` (clips trimmed and renamed, rescaled). The boar (`monsters/boar.glb`) is the pig from the **Lowpoly Animated Farm Animal Pack** by **Quaternius**
+([OpenGameArt](https://opengameart.org/content/lowpoly-animated-farm-animal-pack)), CC0 1.0, recoloured and given
+tusks by the same script. The training dummy is procedural (`tools/map-pipeline/blender/make_models.py`).
 
 ## Skill icons
 
