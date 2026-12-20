@@ -9,6 +9,7 @@ export const PHASE7_MALL_ERRORS = [
   "not_enough_bound_jade",
   "purchase_limit",
   "bag_slots_max",
+  "general_roster_max",
   "idempotency_key_reused",
   "no_monthly",
   "monthly_expired",

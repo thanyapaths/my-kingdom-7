@@ -257,14 +257,17 @@ export interface GeneralView {
 export interface FollowersMsg {
   mercenaries: MercenaryView[];
   generals: GeneralView[];
+  /** Mercenaries only (generals have their own roster below). */
   barracks: { used: number; capacity: number; max: number; nextExpandCost: number | null };
+  /** ช่องขุนพล: generals held / slots; more slots are sold in the Item Mall. */
+  generalRoster: { used: number; capacity: number; max: number };
   slots: { openWorld: number; dungeon: number; maxGenerals: number; inInstance: boolean };
   summonPoints: number;
   /** Jade balances for the summon window (phase 7: also pushed on their own as "wallet", see schemas/mall.ts). */
   jade: number;
   boundJade: number;
   /** bannerId → pity counters. */
-  pity: Record<string, { sinceSSR: number; sinceUR: number }>;
+  pity: Record<string, { sinceSR: number; sinceSSR: number; sinceUR: number }>;
   mode: FollowerMode;
   /** Active bond ids. */
   bonds: string[];
@@ -297,7 +300,7 @@ export interface SummonResultMsg {
   results: {
     generalId: string;
     rarity: string;
-    forced: "ssr" | "ur" | null;
+    forced: "sr" | "ssr" | "ur" | null;
     isNew: boolean;
     soulItemId?: string;
   }[];

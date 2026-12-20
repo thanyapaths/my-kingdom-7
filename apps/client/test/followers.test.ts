@@ -57,12 +57,13 @@ const general = (over: Partial<GeneralView> = {}): GeneralView => ({
 const roster = (over: Partial<FollowersMsg> = {}): FollowersMsg => ({
   mercenaries: [merc()],
   generals: [general(), general({ id: "g2", level: 5 })],
-  barracks: { used: 3, capacity: 10, max: 40, nextExpandCost: 5000 },
+  barracks: { used: 1, capacity: 10, max: 40, nextExpandCost: 5000 },
+  generalRoster: { used: 2, capacity: 10, max: 60 },
   slots: { openWorld: 2, dungeon: 1, maxGenerals: 1, inInstance: false },
   summonPoints: 12,
   jade: 300,
   boundJade: 0,
-  pity: { standard: { sinceSSR: 10, sinceUR: 10 } },
+  pity: { standard: { sinceSR: 3, sinceSSR: 10, sinceUR: 10 } },
   mode: "defend",
   bonds: [],
   asOf: 1_000_000,
@@ -224,6 +225,27 @@ describe("follower windows (jsdom)", () => {
     ui.dispose();
   });
 
+  it("generals have their own roster and an unwanted one is released with two clicks", () => {
+    const { room, sent, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room);
+    emit("followers", roster({ generals: [general(), general({ id: "g2", deployed: true })] }));
+    key("f");
+    const win = root.querySelector<HTMLElement>(".gui-barracks")!;
+    expect(win.textContent).toContain("Barracks 1/10");
+    expect(win.textContent).toContain("General roster 2/10");
+    button(win, "Generals").click();
+    // Only the general that is not deployed can be released.
+    const release = [...win.querySelectorAll<HTMLButtonElement>("button")].filter((b) =>
+      b.textContent?.includes("Release"),
+    );
+    expect(release).toHaveLength(1);
+    release[0]!.click(); // arms
+    expect(sent.some(([t]) => t === "releaseGeneral")).toBe(false);
+    release[0]!.click();
+    expect(sent).toContainEqual(["releaseGeneral", { generalId: "g1", confirm: true }]);
+    ui.dispose();
+  });
+
   it("the recruiter opens the camp and hires; the drill master promotes", () => {
     const { room, sent, emit } = fakeRoom();
     const ui = mountGameUiOn(root, room);
@@ -277,7 +299,9 @@ describe("follower windows (jsdom)", () => {
     emit("followers", roster());
     key("g");
     const win = root.querySelector<HTMLElement>(".gui-summon")!;
-    expect(win.textContent).toContain("SSR or better within 50 pulls");
+    expect(win.textContent).toContain("SR or better within 7 pulls");
+    expect(win.textContent).toContain("SSR or better within 90 pulls");
+    expect(win.textContent).toContain("General roster 2/10");
     const ten = button(win, "×10 (1,350)");
     ten.click();
     ten.click();
@@ -287,12 +311,17 @@ describe("follower windows (jsdom)", () => {
     expect(win.textContent).toContain(f.generalById.get("bai_qi")!.name.en);
     emit("summonResult", {
       bannerId: "standard",
-      results: [{ generalId: "bai_qi", rarity: "UR", forced: null, isNew: true }],
+      results: [
+        { generalId: "bai_qi", rarity: "UR", forced: null, isNew: true },
+        { generalId: "guan_yu", rarity: "SR", forced: "sr", isNew: false },
+      ],
       pointsGained: 1,
       paidWith: "jade",
     });
-    button(win, "Summon").click();
+    win.querySelector<HTMLButtonElement>('[data-key="tab:summon"]')!.click();
+    expect(win.textContent).toContain("Results");
     expect(win.textContent).toContain("UR " + f.generalById.get("bai_qi")!.name.en);
+    expect(win.textContent).toContain("SR guarantee");
     ui.dispose();
   });
 });

@@ -314,6 +314,8 @@ export const GachaBanner = z.object({
   /** Base rates per pull; must sum to 1 (GAME_SPEC 5.3.2, published in game). */
   rates: z.record(Rarity, Chance),
   pity: z.object({
+    /** Lowest tier (optional): a pull of SR or better is guaranteed at least every `sr` pulls (e.g. every 10). */
+    sr: z.number().int().positive().optional(),
     /** A pull of SSR or better is guaranteed at least every `ssr` pulls. */
     ssr: z.number().int().positive(),
     /** UR guaranteed at the `ur`-th pull without one. */
@@ -390,6 +392,14 @@ export const FollowersFile = z.object({
     step: z.number().int().min(1),
     /** Silver per expansion, by expansion index. */
     expandCostSilver: z.array(z.number().int().min(0)).min(1),
+  }),
+  /**
+   * ช่องขุนพล: historical generals live in their own roster, apart from the mercenary barracks. More slots come
+   * from the Item Mall (effect general_slots); unwanted generals can be released.
+   */
+  generalRoster: z.object({
+    start: z.number().int().min(1),
+    max: z.number().int().min(1),
   }),
   injury: z.object({
     restMinutes: z.number().positive(),

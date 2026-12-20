@@ -79,6 +79,7 @@ interface FollowerState {
   /** Loyalty with fractions (the database keeps whole points). */
   loyalty: Map<string, number>;
   capacity: number;
+  generalCapacity: number;
   summonPoints: number;
   jade: number;
   boundJade: number;
@@ -110,6 +111,7 @@ type FollowerMsgType =
   | "expandBarracks"
   | "summonGenerals"
   | "mergeGenerals"
+  | "releaseGeneral"
   | "summonShopBuy"
   | "useGeneralExpManual";
 
@@ -136,6 +138,7 @@ export const FOLLOWER_MESSAGES = [
   "expandBarracks",
   "summonGenerals",
   "mergeGenerals",
+  "releaseGeneral",
   "summonShopBuy",
   "useGeneralExpManual",
 ] as const satisfies readonly FollowerMsgType[];
@@ -188,6 +191,7 @@ export class FollowerController {
       generals: new Map(),
       loyalty: new Map(),
       capacity: roster.barracksCapacity,
+      generalCapacity: roster.generalCapacity,
       summonPoints: roster.summonPoints,
       jade: roster.jade,
       boundJade: roster.boundJade,
@@ -331,6 +335,7 @@ export class FollowerController {
     st.mercs = mercs;
     st.generals = generals;
     st.capacity = r.barracksCapacity;
+    st.generalCapacity = r.generalCapacity;
     st.summonPoints = r.summonPoints;
     st.jade = r.jade;
     st.boundJade = r.boundJade;
@@ -629,10 +634,15 @@ export class FollowerController {
       mercenaries: [...st.mercs.values()].map((m) => this.store.mercView(m, now)),
       generals: [...st.generals.values()].map((g) => this.store.generalView(g, rank, now)),
       barracks: {
-        used: st.mercs.size + st.generals.size,
+        used: st.mercs.size,
         capacity: st.capacity,
         max: b.max,
         nextExpandCost: this.store.nextExpandCost(st.capacity),
+      },
+      generalRoster: {
+        used: st.generals.size,
+        capacity: st.generalCapacity,
+        max: this.f.config.generalRoster.max,
       },
       slots: { ...lim.all, inInstance: this.host.inInstance },
       summonPoints: st.summonPoints,
@@ -868,6 +878,8 @@ export class FollowerController {
           st.owner.client.send("followerEvent", ev);
         },
       }),
+    releaseGeneral: (s, m) =>
+      this.op(s, () => this.store.releaseGeneral(s.player.characterId, m.generalId, m.confirm), {}),
     summonShopBuy: (s, m) =>
       this.op(s, () => this.store.shopBuy(s.player.characterId, m.offerId, m.generalId), { inventory: true }),
     useGeneralExpManual: (s, m) =>
