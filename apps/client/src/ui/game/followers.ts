@@ -129,7 +129,7 @@ export function releaseIsValuable(
   g: Pick<GeneralView, "level" | "exp" | "stars">,
   rarity: Rarity | undefined,
 ): boolean {
-  return rarity === "SSR" || rarity === "UR" || g.level > 1 || g.exp > 0 || g.stars > 1;
+  return rarity === "SSR" || rarity === "UR" || rarity === "USR" || g.level > 1 || g.exp > 0 || g.stars > 1;
 }
 
 /** Copies that can be merged into `target`: same general, same stars, not deployed. */
@@ -1178,14 +1178,23 @@ export class SummonWindow extends FollowerWindow {
           banner.pity.sr !== undefined
             ? h("p", { class: "gui-hint" }, t("fol.summon.pitySr", { sr: banner.pity.sr - pity.sinceSR }))
             : null,
-          h(
-            "p",
-            { class: "gui-hint" },
-            t("fol.summon.pity", {
-              ssr: banner.pity.ssr - pity.sinceSSR,
-              ur: banner.pity.ur - pity.sinceUR,
-            }),
-          ),
+          banner.pity.usr !== undefined
+            ? h(
+                "p",
+                { class: "gui-hint gui-fol-premium" },
+                t("fol.summon.pityPremium", {
+                  ur: banner.pity.ur - pity.sinceUR,
+                  usr: banner.pity.usr - (pity.sinceUSR ?? 0),
+                }),
+              )
+            : h(
+                "p",
+                { class: "gui-hint" },
+                t("fol.summon.pity", {
+                  ssr: banner.pity.ssr - pity.sinceSSR,
+                  ur: banner.pity.ur - pity.sinceUR,
+                }),
+              ),
           banner.rateUp
             ? h(
                 "p",
@@ -1277,7 +1286,7 @@ export class SummonWindow extends FollowerWindow {
           h("th", {}, t("fol.rates.base")),
           h("th", {}, t("fol.rates.effective")),
         ),
-        ...RARITIES.map((k: Rarity) =>
+        ...RARITIES.filter((k) => rates.base[k] > 0 || rates.effective[k] > 0).map((k: Rarity) =>
           h(
             "tr",
             {},
@@ -1290,7 +1299,13 @@ export class SummonWindow extends FollowerWindow {
       rates.pity.sr !== undefined
         ? h("p", { class: "gui-hint" }, t("fol.rates.pitySr", { sr: rates.pity.sr }))
         : null,
-      h("p", { class: "gui-hint" }, t("fol.rates.pity", { ssr: rates.pity.ssr, ur: rates.pity.ur })),
+      rates.pity.usr !== undefined
+        ? h(
+            "p",
+            { class: "gui-hint" },
+            t("fol.rates.pityPremium", { ur: rates.pity.ur, usr: rates.pity.usr }),
+          )
+        : h("p", { class: "gui-hint" }, t("fol.rates.pity", { ssr: rates.pity.ssr, ur: rates.pity.ur })),
       h(
         "ul",
         { class: "gui-fol-rate-list" },

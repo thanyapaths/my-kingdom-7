@@ -601,7 +601,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       if (!m || !Array.isArray(m.results)) return;
       followerState.lastSummon = m;
       followerState.changed();
-      const best = m.results.filter((x) => x.rarity === "SSR" || x.rarity === "UR");
+      const best = m.results.filter((x) => x.rarity === "SSR" || x.rarity === "UR" || x.rarity === "USR");
       for (const x of best)
         toasts.push({
           kind: "level",

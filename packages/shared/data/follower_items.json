@@ -169,6 +169,19 @@
     "sellPrice": 0
   },
   {
+    "id": "heaven_summon_ticket",
+    "name": {
+      "th": "ตั๋วอัญเชิญสวรรค์",
+      "en": "Heavenly Summon Ticket"
+    },
+    "type": "special",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  },
+  {
     "id": "general_exp_manual",
     "name": {
       "th": "ตำราประสบการณ์",
@@ -225,6 +238,19 @@
     "name": {
       "th": "วิญญาณแทนตัว (UR)",
       "en": "Stand-in Soul (UR)"
+    },
+    "type": "special",
+    "grade": "gold",
+    "levelReq": 1,
+    "stackable": true,
+    "maxStack": 999,
+    "sellPrice": 0
+  },
+  {
+    "id": "soul_usr",
+    "name": {
+      "th": "วิญญาณแทนตัว (USR)",
+      "en": "Stand-in Soul (USR)"
     },
     "type": "special",
     "grade": "gold",

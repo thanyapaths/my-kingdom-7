@@ -294,7 +294,12 @@ export class FollowerStore {
         pity: Object.fromEntries(
           pityRows.map((p) => [
             p.bannerId,
-            { sinceSR: p.pullsSinceSR, sinceSSR: p.pullsSinceSSR, sinceUR: p.pullsSinceUR },
+            {
+              sinceSR: p.pullsSinceSR,
+              sinceSSR: p.pullsSinceSSR,
+              sinceUR: p.pullsSinceUR,
+              sinceUSR: p.pullsSinceUSR,
+            },
           ]),
         ),
       };
@@ -532,7 +537,8 @@ export class FollowerStore {
       if (!g || g.characterId !== characterId) return fail("unknown_follower");
       if (g.activeSlot !== null) return fail("recall_first");
       const rarity = this.f.generalById.get(g.generalDefId)?.rarity ?? "R";
-      const valuable = rarity === "SSR" || rarity === "UR" || g.level > 1 || g.exp > 0 || g.stars > 1;
+      const valuable =
+        rarity === "SSR" || rarity === "UR" || rarity === "USR" || g.level > 1 || g.exp > 0 || g.stars > 1;
       if (valuable && !confirm) return fail("release_needs_confirm");
       // TODO(phase 5 equipment): return worn gear to the bag once generals can wear gear.
       await tx.general.delete({ where: { id: g.id } });
@@ -822,7 +828,12 @@ export class FollowerStore {
         create: { characterId, bannerId },
         update: {},
       });
-      let pity: PityState = { sinceSR: p.pullsSinceSR, sinceSSR: p.pullsSinceSSR, sinceUR: p.pullsSinceUR };
+      let pity: PityState = {
+        sinceSR: p.pullsSinceSR,
+        sinceSSR: p.pullsSinceSSR,
+        sinceUR: p.pullsSinceUR,
+        sinceUSR: p.pullsSinceUSR,
+      };
       const ownedDefs = new Set(
         (await tx.general.findMany({ where: { characterId }, select: { generalDefId: true } })).map(
           (g) => g.generalDefId,
@@ -838,7 +849,7 @@ export class FollowerStore {
         const isNew = !ownedDefs.has(r.generalId);
         ownedDefs.add(r.generalId);
         let soulItemId: string | undefined;
-        // The frequent SR tier gives no soul; the SSR / UR tiers do.
+        // The frequent SR tier gives no soul; the SSR / UR / USR tiers do.
         if (r.forced && r.forced !== "sr" && cfg.soulOnPity) {
           soulItemId = this.f.stars.soulItemByRarity[r.rarity];
           await this.store.addItem(tx, characterId, soulItemId, 1, "gacha_pity_soul", row.id);
@@ -877,6 +888,7 @@ export class FollowerStore {
           pullsSinceSR: pity.sinceSR,
           pullsSinceSSR: pity.sinceSSR,
           pullsSinceUR: pity.sinceUR,
+          pullsSinceUSR: pity.sinceUSR ?? 0,
           totalPulls: { increment: count },
         },
       });

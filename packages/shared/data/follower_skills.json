@@ -1688,5 +1688,789 @@
       "value": 0.14,
       "durationMs": 12000
     }
+  },
+  {
+    "id": "gen_sun_wukong_ruyi_staff",
+    "name": {
+      "th": "กระบองวิเศษยืดหดได้",
+      "en": "The Ruyi Jingu Bang"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 4.2
+  },
+  {
+    "id": "gen_sun_wukong_seventy_two",
+    "name": {
+      "th": "เจ็ดสิบสองแปลงกาย",
+      "en": "Seventy-two Transformations"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.25,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_tang_sanzang_heart_sutra",
+    "name": {
+      "th": "สวดหทัยสูตร",
+      "en": "Chanting the Heart Sutra"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.42
+  },
+  {
+    "id": "gen_tang_sanzang_headband_spell",
+    "name": {
+      "th": "มนต์รัดเกล้า",
+      "en": "The Headband Spell"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_zhu_bajie_nine_tooth_rake",
+    "name": {
+      "th": "คราดเก้าซี่",
+      "en": "Nine-toothed Rake"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_zhu_bajie_thirty_six",
+    "name": {
+      "th": "สามสิบหกแปลงกาย",
+      "en": "Thirty-six Transformations"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_sha_wujing_demon_staff",
+    "name": {
+      "th": "ไม้เท้าปราบมาร",
+      "en": "Demon-quelling Staff"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.2
+  },
+  {
+    "id": "gen_sha_wujing_flowing_sands",
+    "name": {
+      "th": "ม่านแม่น้ำทรายไหล",
+      "en": "Veil of the Flowing Sands"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_bai_long_ma_dragon_gallop",
+    "name": {
+      "th": "ควบม้ามังกร",
+      "en": "Dragon Gallop"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_bai_long_ma_sea_pearl",
+    "name": {
+      "th": "ไข่มุกทะเลตะวันตก",
+      "en": "Pearl of the Western Sea"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.37
+  },
+  {
+    "id": "gen_niu_mowang_iron_horns",
+    "name": {
+      "th": "เขาเหล็กชนภูผา",
+      "en": "Iron Horns"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_niu_mowang_demon_alliance",
+    "name": {
+      "th": "สาบานเจ็ดราชาปีศาจ",
+      "en": "Oath of the Seven Demon Kings"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_tieshan_gongzhu_palm_leaf_fan",
+    "name": {
+      "th": "พัดใบตาลวิเศษ",
+      "en": "Palm-leaf Fan"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_tieshan_gongzhu_flaming_mountains",
+    "name": {
+      "th": "ไฟเขาเปลวเพลิง",
+      "en": "Fires of the Flaming Mountains"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 8000,
+    "multiplier": 3.2
+  },
+  {
+    "id": "gen_hong_haier_samadhi_fire",
+    "name": {
+      "th": "ไฟสมาธิแท้",
+      "en": "True Samadhi Fire"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_hong_haier_fire_tipped_spear",
+    "name": {
+      "th": "ทวนปลายไฟ",
+      "en": "Fire-tipped Spear"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 8000,
+    "multiplier": 3.2
+  },
+  {
+    "id": "gen_baigujing_three_disguises",
+    "name": {
+      "th": "สามแปลงกาย",
+      "en": "Three Disguises"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 8000,
+    "multiplier": 2.5
+  },
+  {
+    "id": "gen_baigujing_bone_mist",
+    "name": {
+      "th": "หมอกกระดูกขาว",
+      "en": "White Bone Mist"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_jade_emperor_heavenly_decree",
+    "name": {
+      "th": "พระราชโองการสวรรค์",
+      "en": "Decree of Heaven"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.25,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_jade_emperor_heavenly_host",
+    "name": {
+      "th": "กองทัพสวรรค์แสนนาย",
+      "en": "The Heavenly Host"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 4.2
+  },
+  {
+    "id": "gen_guanyin_willow_nectar",
+    "name": {
+      "th": "น้ำทิพย์กิ่งหลิว",
+      "en": "Willow-branch Nectar"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.52
+  },
+  {
+    "id": "gen_guanyin_thousand_arms",
+    "name": {
+      "th": "พันกรพันเนตร",
+      "en": "A Thousand Arms and Eyes"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.25,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_erlang_shen_three_pointed_blade",
+    "name": {
+      "th": "ทวนสามแฉกสองคม",
+      "en": "Three-pointed Double-edged Blade"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 4.9,
+    "ignoreDef": 0.3
+  },
+  {
+    "id": "gen_erlang_shen_celestial_hound",
+    "name": {
+      "th": "สุนัขสวรรค์เซี่ยวเทียน",
+      "en": "The Celestial Hound"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 4.2
+  },
+  {
+    "id": "gen_nezha_wind_fire_wheels",
+    "name": {
+      "th": "ล้อไฟลม",
+      "en": "Wind-fire Wheels"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_nezha_universe_ring",
+    "name": {
+      "th": "ห่วงฟ้าดิน",
+      "en": "Universe Ring"
+    },
+    "target": "enemy",
+    "range": 3,
+    "cooldownMs": 8000,
+    "multiplier": 3.9
+  },
+  {
+    "id": "gen_hou_yi_nine_suns",
+    "name": {
+      "th": "ยิงตะวันเก้าดวง",
+      "en": "Shooting Down Nine Suns"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_hou_yi_red_bow",
+    "name": {
+      "th": "คันธนูแดงเทียนตี้",
+      "en": "The Red Bow of Di Jun"
+    },
+    "target": "enemy",
+    "range": 12,
+    "cooldownMs": 8000,
+    "multiplier": 3.9
+  },
+  {
+    "id": "gen_taishang_laojun_eight_trigrams_furnace",
+    "name": {
+      "th": "เตาแปดทิศ",
+      "en": "Eight Trigrams Furnace"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_taishang_laojun_golden_elixir",
+    "name": {
+      "th": "ยาอายุวัฒนะทองคำ",
+      "en": "Golden Elixir Pills"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_chang_e_moon_palace",
+    "name": {
+      "th": "แสงวังจันทร์",
+      "en": "Light of the Moon Palace"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.37
+  },
+  {
+    "id": "gen_chang_e_jade_rabbit",
+    "name": {
+      "th": "กระต่ายหยกตำยา",
+      "en": "The Jade Rabbit's Elixir"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_xiwangmu_peach_banquet",
+    "name": {
+      "th": "งานเลี้ยงลูกท้อเซียน",
+      "en": "The Peach Banquet"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.37
+  },
+  {
+    "id": "gen_xiwangmu_kunlun_jade",
+    "name": {
+      "th": "หยกเขาคุนหลุน",
+      "en": "Jade of Kunlun"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_tudigong_land_blessing",
+    "name": {
+      "th": "พรแห่งผืนดิน",
+      "en": "Blessing of the Land"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.11,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_tudigong_village_shrine",
+    "name": {
+      "th": "ศาลเจ้าที่",
+      "en": "The Village Shrine"
+    },
+    "target": "heal_ally",
+    "range": 10,
+    "cooldownMs": 9000,
+    "healPercent": 0.3
+  },
+  {
+    "id": "gen_qin_shi_huang_unify_six_states",
+    "name": {
+      "th": "รวมหกแคว้น",
+      "en": "Unifying the Six States"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_qin_shi_huang_terracotta_army",
+    "name": {
+      "th": "กองทัพทหารดินเผา",
+      "en": "The Terracotta Army"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_han_wudi_silk_road",
+    "name": {
+      "th": "เปิดเส้นทางสายไหม",
+      "en": "Opening the Silk Road"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_han_wudi_strike_xiongnu",
+    "name": {
+      "th": "ทัพตีซงหนู",
+      "en": "Campaign against the Xiongnu"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_guangwu_battle_of_kunyang",
+    "name": {
+      "th": "ศึกคุนหยาง",
+      "en": "Battle of Kunyang"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_guangwu_han_restored",
+    "name": {
+      "th": "ฟื้นฟูราชวงศ์ฮั่น",
+      "en": "The Han Restored"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_sui_wendi_kaihuang_code",
+    "name": {
+      "th": "ประมวลกฎหมายไคฮวง",
+      "en": "The Kaihuang Code"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_sui_wendi_cross_the_yangtze",
+    "name": {
+      "th": "ข้ามแยงซีตีเฉิน",
+      "en": "Crossing the Yangtze"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_tang_taizong_zhenguan_reign",
+    "name": {
+      "th": "ยุคเจินกวน",
+      "en": "The Reign of Zhenguan"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_tang_taizong_six_steeds",
+    "name": {
+      "th": "หกม้าศึกแห่งเจาหลิง",
+      "en": "Six Steeds of Zhaoling"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_song_taizu_yellow_robe",
+    "name": {
+      "th": "สวมเสื้อคลุมเหลือง",
+      "en": "The Yellow Robe"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_song_taizu_cup_of_wine",
+    "name": {
+      "th": "จอกสุราปลดอำนาจ",
+      "en": "A Cup of Wine Ends the Commands"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_kublai_khan_mongol_horse_archers",
+    "name": {
+      "th": "พลธนูม้ามองโกล",
+      "en": "Mongol Horse Archers"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_kublai_khan_great_yuan",
+    "name": {
+      "th": "มหาราชวงศ์หยวน",
+      "en": "The Great Yuan"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_hongwu_red_turbans",
+    "name": {
+      "th": "กองทัพโพกผ้าแดง",
+      "en": "The Red Turban Army"
+    },
+    "target": "aoe_enemy",
+    "range": 4,
+    "radius": 4,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_hongwu_lake_poyang",
+    "name": {
+      "th": "ศึกทะเลสาบผัวหยาง",
+      "en": "Battle of Lake Poyang"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yongle_forbidden_city",
+    "name": {
+      "th": "พระราชวังต้องห้าม",
+      "en": "The Forbidden City"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "def",
+      "value": 0.15,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_yongle_treasure_fleet",
+    "name": {
+      "th": "กองเรือมหาสมบัติ",
+      "en": "The Treasure Fleet"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_kangxi_three_feudatories",
+    "name": {
+      "th": "ปราบสามเจ้าศักดินา",
+      "en": "Revolt of the Three Feudatories"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 3.3
+  },
+  {
+    "id": "gen_kangxi_kangxi_dictionary",
+    "name": {
+      "th": "พจนานุกรมคังซี",
+      "en": "The Kangxi Dictionary"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.19,
+      "durationMs": 12000
+    }
+  },
+  {
+    "id": "gen_qianlong_ten_great_campaigns",
+    "name": {
+      "th": "สิบมหาสงคราม",
+      "en": "The Ten Great Campaigns"
+    },
+    "target": "aoe_enemy",
+    "range": 10,
+    "radius": 5,
+    "cooldownMs": 11000,
+    "multiplier": 2.75
+  },
+  {
+    "id": "gen_qianlong_four_treasuries",
+    "name": {
+      "th": "สี่คลังตำรา",
+      "en": "The Four Treasuries"
+    },
+    "target": "buff_allies",
+    "range": 12,
+    "radius": 12,
+    "cooldownMs": 22000,
+    "buff": {
+      "stat": "atk",
+      "value": 0.15,
+      "durationMs": 12000
+    }
   }
 ]

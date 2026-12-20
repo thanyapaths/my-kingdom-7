@@ -37,9 +37,9 @@ export function generalPortrait(id: string, size: "thumb" | "full" = "thumb"): H
   );
 }
 
-/** Generals in display order: by era, then rarity (UR first), then data order. */
+/** Generals in display order: by era, then rarity (USR first), then data order. */
 export function codexOrder(generals: readonly GeneralDef[]): GeneralDef[] {
-  const rank = { UR: 0, SSR: 1, SR: 2, R: 3 } as const;
+  const rank = { USR: 0, UR: 1, SSR: 2, SR: 3, R: 4 } as const;
   return generals
     .map((g, i) => ({ g, i }))
     .sort(

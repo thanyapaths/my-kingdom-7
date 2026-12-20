@@ -20,11 +20,11 @@ const N = 1_000_000;
 /** GAME_SPEC 12 phase 5: "จำลองสุ่มกาชา 1,000,000 ครั้งได้อัตราตรงตาม config (±0.1%)" — absolute ±0.001. */
 const TOL = 0.001;
 
-const counts = () => ({ R: 0, SR: 0, SSR: 0, UR: 0 }) as Record<Rarity, number>;
+const counts = () => ({ R: 0, SR: 0, SSR: 0, UR: 0, USR: 0 }) as Record<Rarity, number>;
 
 describe("gacha rates (GAME_SPEC 5.3.2)", () => {
-  it("the configured rates are R 80 / SR 15 / SSR 4.4 / UR 0.6 and sum to 1", () => {
-    expect(standard.rates).toEqual({ R: 0.8, SR: 0.15, SSR: 0.044, UR: 0.006 });
+  it("the configured rates are R 80 / SR 15 / SSR 4.4 / UR 0.6 (no USR) and sum to 1", () => {
+    expect(standard.rates).toEqual({ R: 0.8, SR: 0.15, SSR: 0.044, UR: 0.006, USR: 0 });
     for (const b of data.followers.gacha.banners)
       expect(RARITIES.reduce((s, r) => s + b.rates[r], 0)).toBeCloseTo(1, 12);
   });
@@ -93,7 +93,7 @@ describe("gacha pity (GAME_SPEC 5.3.2)", () => {
     // The higher tier wins when two are due together (pull 100 is both the 10th since an SR and the 100th since SSR).
     expect(got[9]).toEqual({ i: 100, rarity: "SSR", forced: "ssr" });
     expect(got.at(-1)).toEqual({ i: 180, rarity: "UR", forced: "ur" });
-    expect(pity).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 0 });
+    expect(pity).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 0, sinceUSR: 180 });
   });
 
   it("a banner without an SR tier keeps the two-tier pity", () => {
@@ -134,11 +134,14 @@ describe("gacha pity (GAME_SPEC 5.3.2)", () => {
   });
 
   it("each pull resets the counters of its tier and the tiers below", () => {
-    const p = { sinceSR: 5, sinceSSR: 10, sinceUR: 50 };
-    expect(nextPity(p, "R")).toEqual({ sinceSR: 6, sinceSSR: 11, sinceUR: 51 });
-    expect(nextPity(p, "SR")).toEqual({ sinceSR: 0, sinceSSR: 11, sinceUR: 51 });
-    expect(nextPity(p, "SSR")).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 51 });
-    expect(nextPity(p, "UR")).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 0 });
+    const p = { sinceSR: 5, sinceSSR: 10, sinceUR: 50, sinceUSR: 70 };
+    expect(nextPity(p, "R")).toEqual({ sinceSR: 6, sinceSSR: 11, sinceUR: 51, sinceUSR: 71 });
+    expect(nextPity(p, "SR")).toEqual({ sinceSR: 0, sinceSSR: 11, sinceUR: 51, sinceUSR: 71 });
+    expect(nextPity(p, "SSR")).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 51, sinceUSR: 71 });
+    expect(nextPity(p, "UR")).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 0, sinceUSR: 71 });
+    expect(nextPity(p, "USR")).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 0, sinceUSR: 0 });
+    // Counters stored before USR existed have no sinceUSR: it starts at 0.
+    expect(nextPity({ sinceSR: 1, sinceSSR: 1, sinceUR: 1 }, "R").sinceUSR).toBe(1);
   });
 
   it("effective rates follow the pity thresholds", () => {
@@ -147,17 +150,99 @@ describe("gacha pity (GAME_SPEC 5.3.2)", () => {
     for (const r of RARITIES) expect(e[r]).toBeCloseTo(standard.rates[r], 6);
   });
 
-  it("only real historical generals are summonable, every one with two skills", () => {
+  it("generals are historical people, plus the requested legends, novel characters and gods, each with two skills", () => {
     const ids = new Set(generals.map((g) => g.id));
     expect(ids.size).toBe(generals.length);
     // The legendary Hua Mulan from the spec's example list is left out: generals must be historical people.
     expect(ids.has("hua_mulan")).toBe(false);
     for (const g of generals) expect(g.skills).toHaveLength(2);
-    // The one exception is the Four Beauties, added on request; their profiles say which parts are legend.
+    // The exceptions were added on request, and every profile says which kind it is: the Four Beauties' legends,
+    // the Journey to the West characters and the gods of Chinese myth.
     const lore = data.followers.loreById;
     const notHistorical = generals
       .filter((g) => lore.get(g.id)!.historicity !== "historical")
       .map((g) => g.id);
-    expect(notHistorical.sort()).toEqual(["diao_chan", "xi_shi"]);
+    const mythOrNovel = generals
+      .filter((g) => g.era === "journey_west" || g.era === "celestial")
+      .map((g) => g.id);
+    // Tang Sanzang is the real monk Xuanzang.
+    expect(notHistorical.sort()).toEqual(
+      ["diao_chan", "xi_shi", ...mythOrNovel.filter((id) => id !== "tang_sanzang")].sort(),
+    );
+    expect(lore.get("tang_sanzang")!.historicity).toBe("historical");
+  });
+});
+
+describe("Heavenly Court premium banner (USR)", () => {
+  const premium = data.followers.gacha.banners.find((b) => b.id === "heavenly_court")!;
+  const unlucky = () => 0;
+
+  it("is the costliest banner, has no R or SR, and is the only banner that gives USR", () => {
+    expect(premium.kind).toBe("premium");
+    expect(premium.rates.R).toBe(0);
+    expect(premium.rates.SR).toBe(0);
+    expect(premium.rates.USR).toBeGreaterThan(0);
+    expect(premium.ticketItemId).toBe("heaven_summon_ticket");
+    for (const b of data.followers.gacha.banners) {
+      if (b.id === premium.id) continue;
+      expect(b.rates.USR).toBe(0);
+      expect(b.pity.usr).toBeUndefined();
+      expect(premium.costJade).toBeGreaterThan(b.costJade * 5);
+    }
+    const usr = generals.filter((g) => g.rarity === "USR").map((g) => g.id);
+    expect(usr.sort()).toEqual(["erlang_shen", "guanyin", "jade_emperor", "sun_wukong"]);
+    expect(publishedRates(standard, generals).generals.some((g) => g.rarity === "USR")).toBe(false);
+  });
+
+  it("every pull is SSR or better, even with the worst luck, and the pity tiers come at 30 (UR+) and 80 (USR)", () => {
+    let pity: PityState = { sinceSR: 0, sinceSSR: 0, sinceUR: 0 };
+    const got: { i: number; rarity: Rarity; forced: string | null }[] = [];
+    for (let i = 1; i <= 80; i++) {
+      const r = pull(premium, pity, generals, unlucky);
+      pity = r.pity;
+      expect(["SSR", "UR", "USR"]).toContain(r.rarity);
+      if (r.rarity !== "SSR") got.push({ i, rarity: r.rarity, forced: r.forced });
+    }
+    // The worst luck turns a forced UR+ into a UR, never a soul-granting forced SSR on every pull.
+    expect(got).toEqual([
+      { i: 30, rarity: "UR", forced: "ur" },
+      { i: 60, rarity: "UR", forced: "ur" },
+      { i: 80, rarity: "USR", forced: "usr" },
+    ]);
+    expect(pity).toEqual({ sinceSR: 0, sinceSSR: 0, sinceUR: 0, sinceUSR: 0 });
+  });
+
+  it("1,000,000 pulls match the published effective rates, and no gap reaches the pity thresholds", () => {
+    const rng = seededRng(2026);
+    const c = counts();
+    let pity: PityState = { sinceSR: 0, sinceSSR: 0, sinceUR: 0 };
+    let sinceUr = 0;
+    let sinceUsr = 0;
+    let maxUr = 0;
+    let maxUsr = 0;
+    for (let i = 0; i < N; i++) {
+      const r = pullRarity(premium, pity, rng);
+      c[r.rarity]++;
+      pity = nextPity(pity, r.rarity);
+      sinceUr = r.rarity === "UR" || r.rarity === "USR" ? 0 : sinceUr + 1;
+      sinceUsr = r.rarity === "USR" ? 0 : sinceUsr + 1;
+      maxUr = Math.max(maxUr, sinceUr);
+      maxUsr = Math.max(maxUsr, sinceUsr);
+    }
+    const eff = effectiveRates(premium);
+    expect(RARITIES.reduce((s, r) => s + eff[r], 0)).toBeCloseTo(1, 9);
+    for (const r of RARITIES) expect(Math.abs(c[r] / N - eff[r])).toBeLessThan(TOL);
+    expect(c.R + c.SR).toBe(0);
+    expect(eff.USR).toBeGreaterThan(premium.rates.USR);
+    expect(maxUr).toBeLessThan(premium.pity.ur);
+    expect(maxUsr).toBeLessThan(premium.pity.usr!);
+  });
+
+  it("the USR pull always lands on one of the four featured USR generals", () => {
+    const rng = seededRng(5);
+    const seen = new Set<string>();
+    for (let i = 0; i < 2000; i++)
+      seen.add(pull(premium, { sinceSR: 0, sinceSSR: 0, sinceUR: 0, sinceUSR: 79 }, generals, rng).generalId);
+    expect([...seen].sort()).toEqual(["erlang_shen", "guanyin", "jade_emperor", "sun_wukong"]);
   });
 });

@@ -6,7 +6,13 @@
   "mergeExpRefund": 0.8,
   "expManualItemId": "general_exp_manual",
   "expPerManual": 500,
-  "soulItemByRarity": { "R": "soul_r", "SR": "soul_sr", "SSR": "soul_ssr", "UR": "soul_ur" },
+  "soulItemByRarity": {
+    "R": "soul_r",
+    "SR": "soul_sr",
+    "SSR": "soul_ssr",
+    "UR": "soul_ur",
+    "USR": "soul_usr"
+  },
   "expCurve": { "base": 80, "exponent": 1.7 },
   "maxLevel": 100,
   "loyalty": {

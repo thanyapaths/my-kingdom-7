@@ -4,7 +4,7 @@
       "id": "standard",
       "name": { "th": "อัญเชิญขุนพลทั่วแผ่นดิน", "en": "Summon of the Realm" },
       "kind": "standard",
-      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006 },
+      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006, "USR": 0 },
       "pity": { "sr": 10, "ssr": 100, "ur": 180 },
       "pool": [],
       "rateUp": null,
@@ -16,7 +16,7 @@
       "id": "han_founding",
       "name": { "th": "ตู้ประจำซีซัน: กำเนิดราชวงศ์ฮั่น", "en": "Season Banner: Rise of the Han" },
       "kind": "rate_up",
-      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006 },
+      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006, "USR": 0 },
       "pity": { "sr": 10, "ssr": 100, "ur": 180 },
       "pool": [],
       "rateUp": { "generals": ["han_xin", "zhang_liang", "liu_bang"], "share": 0.5 },
@@ -28,7 +28,7 @@
       "id": "beauties_and_heroines",
       "name": { "th": "ตู้พิเศษ: หญิงงามและวีรสตรี", "en": "Special Banner: Beauties and Heroines" },
       "kind": "rate_up",
-      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006 },
+      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006, "USR": 0 },
       "pity": { "sr": 10, "ssr": 100, "ur": 180 },
       "pool": [],
       "rateUp": {
@@ -49,6 +49,74 @@
       "costJade": 150,
       "costJadeTen": 1350,
       "ticketItemId": "summon_ticket"
+    },
+    {
+      "id": "journey_west",
+      "name": { "th": "ตู้พิเศษ: ไซอิ๋วและเทพสวรรค์", "en": "Special Banner: Journey to the West" },
+      "kind": "rate_up",
+      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006, "USR": 0 },
+      "pity": { "sr": 10, "ssr": 100, "ur": 180 },
+      "pool": [],
+      "rateUp": {
+        "generals": [
+          "tang_sanzang",
+          "niu_mowang",
+          "nezha",
+          "hou_yi",
+          "taishang_laojun",
+          "zhu_bajie",
+          "sha_wujing",
+          "bai_long_ma",
+          "tieshan_gongzhu",
+          "hong_haier",
+          "chang_e",
+          "xiwangmu"
+        ],
+        "share": 0.5
+      },
+      "costJade": 150,
+      "costJadeTen": 1350,
+      "ticketItemId": "summon_ticket"
+    },
+    {
+      "id": "emperors",
+      "name": { "th": "ตู้พิเศษ: ฮ่องเต้แห่งแผ่นดิน", "en": "Special Banner: Emperors of the Ages" },
+      "kind": "rate_up",
+      "rates": { "R": 0.8, "SR": 0.15, "SSR": 0.044, "UR": 0.006, "USR": 0 },
+      "pity": { "sr": 10, "ssr": 100, "ur": 180 },
+      "pool": [],
+      "rateUp": {
+        "generals": [
+          "qin_shi_huang",
+          "han_wudi",
+          "tang_taizong",
+          "hongwu",
+          "kangxi",
+          "wu_zetian",
+          "guangwu",
+          "sui_wendi",
+          "song_taizu",
+          "kublai_khan",
+          "yongle",
+          "qianlong"
+        ],
+        "share": 0.5
+      },
+      "costJade": 150,
+      "costJadeTen": 1350,
+      "ticketItemId": "summon_ticket"
+    },
+    {
+      "id": "heavenly_court",
+      "name": { "th": "ตู้สวรรค์: การันตี SSR ขึ้นไปทุกครั้ง", "en": "Heavenly Court: SSR or Better Every Pull" },
+      "kind": "premium",
+      "rates": { "R": 0, "SR": 0, "SSR": 0.85, "UR": 0.13, "USR": 0.02 },
+      "pity": { "ssr": 2, "ur": 30, "usr": 80 },
+      "pool": [],
+      "rateUp": { "generals": ["sun_wukong", "jade_emperor", "guanyin", "erlang_shen"], "share": 1 },
+      "costJade": 1500,
+      "costJadeTen": 14000,
+      "ticketItemId": "heaven_summon_ticket"
     }
   ],
   "pointsPerPull": 1,
@@ -59,6 +127,7 @@
     { "id": "soul_sr", "price": 40, "kind": "item", "itemId": "soul_sr", "qty": 1 },
     { "id": "soul_ssr", "price": 150, "kind": "item", "itemId": "soul_ssr", "qty": 1 },
     { "id": "soul_ur", "price": 400, "kind": "item", "itemId": "soul_ur", "qty": 1 },
+    { "id": "soul_usr", "price": 1200, "kind": "item", "itemId": "soul_usr", "qty": 1 },
     { "id": "pick_ssr", "price": 200, "kind": "general", "rarity": "SSR" },
     { "id": "pick_ur", "price": 600, "kind": "general", "rarity": "UR" }
   ],

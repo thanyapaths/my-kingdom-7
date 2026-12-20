@@ -158,7 +158,7 @@ export function followerLook(defId: string): Look {
   const [prefix, id = ""] = defId.split(":");
   if (prefix === "gen") {
     const g = f.generalById.get(id);
-    const scale = g?.rarity === "UR" ? 1.12 : g?.rarity === "SSR" ? 1.06 : 1;
+    const scale = g?.rarity === "USR" ? 1.18 : g?.rarity === "UR" ? 1.12 : g?.rarity === "SSR" ? 1.06 : 1;
     return {
       ...humanoid(scale, g?.weaponModel === "weapons/fan.glb" ? MAGE : KNIGHT),
       tint: g?.tint ?? "#7a5c2e",
