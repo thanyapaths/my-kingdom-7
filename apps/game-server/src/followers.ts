@@ -27,6 +27,7 @@ import {
   type MercenaryView,
   type MercStatRecord,
   type PityState,
+  type PityTier,
   type Rarity,
   type Rng,
 } from "@mk7/shared";
@@ -82,6 +83,7 @@ export interface Roster {
   mercenaries: MercRow[];
   generals: GeneralRow[];
   barracksCapacity: number;
+  generalCapacity: number;
   summonPoints: number;
   jade: number;
   boundJade: number;
@@ -98,7 +100,7 @@ export interface SummonOutcome {
   results: {
     generalId: string;
     rarity: Rarity;
-    forced: "ssr" | "ur" | null;
+    forced: PityTier | null;
     isNew: boolean;
     soulItemId?: string;
     rowId: string;
@@ -122,16 +124,23 @@ export class FollowerStore {
   private async account(tx: Tx, characterId: string) {
     return tx.followerAccount.upsert({
       where: { characterId },
-      create: { characterId, barracksCapacity: this.f.config.barracks.start },
+      create: {
+        characterId,
+        barracksCapacity: this.f.config.barracks.start,
+        generalCapacity: this.f.config.generalRoster.start,
+      },
       update: {},
     });
   }
 
+  /** Mercenaries in the barracks (generals have their own roster, see generalsHeld). */
   private async owned(tx: Tx, characterId: string): Promise<number> {
-    return (
-      (await tx.mercenary.count({ where: { characterId } })) +
-      (await tx.general.count({ where: { characterId } }))
-    );
+    return tx.mercenary.count({ where: { characterId } });
+  }
+
+  /** Generals held against the ช่องขุนพล roster. */
+  private async generalsHeld(tx: Tx, characterId: string): Promise<number> {
+    return tx.general.count({ where: { characterId } });
   }
 
   private async bagCount(tx: Tx, characterId: string, itemDefId: string): Promise<number> {
@@ -220,9 +229,13 @@ export class FollowerStore {
         mercenaries,
         generals,
         barracksCapacity: acc.barracksCapacity,
+        generalCapacity: acc.generalCapacity,
         summonPoints: acc.summonPoints,
         pity: Object.fromEntries(
-          pityRows.map((p) => [p.bannerId, { sinceSSR: p.pullsSinceSSR, sinceUR: p.pullsSinceUR }]),
+          pityRows.map((p) => [
+            p.bannerId,
+            { sinceSR: p.pullsSinceSR, sinceSSR: p.pullsSinceSSR, sinceUR: p.pullsSinceUR },
+          ]),
         ),
       };
     });
@@ -446,6 +459,41 @@ export class FollowerStore {
       // The applicant leaves the camp: the slot stays (with its expiry) but holds no candidate.
       await tx.$executeRaw`UPDATE "RecruitPool" SET candidate = NULL WHERE "characterId" = ${characterId}::uuid AND "campId" = ${campId} AND slot = ${slot}`;
       return ok(merc);
+    });
+  }
+
+  /**
+   * ปลดขุนพล: release a general for good (not while deployed). Nothing is refunded; SSR/UR generals and generals with
+   * levels or stars need `confirm` (the client's second confirmation step).
+   */
+  releaseGeneral(characterId: string, generalId: string, confirm: boolean): Promise<StoreResult> {
+    return this.store.tx(characterId, async (tx) => {
+      const g = await tx.general.findUnique({ where: { id: generalId } });
+      if (!g || g.characterId !== characterId) return fail("unknown_follower");
+      if (g.activeSlot !== null) return fail("recall_first");
+      const rarity = this.f.generalById.get(g.generalDefId)?.rarity ?? "R";
+      const valuable = rarity === "SSR" || rarity === "UR" || g.level > 1 || g.exp > 0 || g.stars > 1;
+      if (valuable && !confirm) return fail("release_needs_confirm");
+      // TODO(phase 5 equipment): return worn gear to the bag once generals can wear gear.
+      await tx.general.delete({ where: { id: g.id } });
+      const owner = await tx.character.findUniqueOrThrow({
+        where: { id: characterId },
+        select: { accountId: true },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: owner.accountId,
+          action: "general.release",
+          payload: {
+            characterId,
+            generalId: g.id,
+            generalDefId: g.generalDefId,
+            level: g.level,
+            stars: g.stars,
+          },
+        },
+      });
+      return ok(undefined);
     });
   }
 
@@ -697,7 +745,8 @@ export class FollowerStore {
     if (!banner || !this.bannerOpen(banner, now)) return Promise.resolve(fail("unknown_banner"));
     return this.money(characterId, pay === "ticket" ? "no_summon_ticket" : "not_enough_jade", async (tx) => {
       const acc = await this.account(tx, characterId);
-      if ((await this.owned(tx, characterId)) + count > acc.barracksCapacity) return fail("barracks_full");
+      if ((await this.generalsHeld(tx, characterId)) + count > acc.generalCapacity)
+        return fail("general_roster_full");
       const ref = `${bannerId}:${now}:${count}`;
       if (pay === "ticket") {
         if (
@@ -713,7 +762,7 @@ export class FollowerStore {
         create: { characterId, bannerId },
         update: {},
       });
-      let pity: PityState = { sinceSSR: p.pullsSinceSSR, sinceUR: p.pullsSinceUR };
+      let pity: PityState = { sinceSR: p.pullsSinceSR, sinceSSR: p.pullsSinceSSR, sinceUR: p.pullsSinceUR };
       const ownedDefs = new Set(
         (await tx.general.findMany({ where: { characterId }, select: { generalDefId: true } })).map(
           (g) => g.generalDefId,
@@ -729,7 +778,8 @@ export class FollowerStore {
         const isNew = !ownedDefs.has(r.generalId);
         ownedDefs.add(r.generalId);
         let soulItemId: string | undefined;
-        if (r.forced && cfg.soulOnPity) {
+        // The frequent SR tier gives no soul; the SSR / UR tiers do.
+        if (r.forced && r.forced !== "sr" && cfg.soulOnPity) {
           soulItemId = this.f.stars.soulItemByRarity[r.rarity];
           await this.store.addItem(tx, characterId, soulItemId, 1, "gacha_pity_soul", row.id);
         }
@@ -763,7 +813,12 @@ export class FollowerStore {
       }
       await tx.gachaPity.update({
         where: { characterId_bannerId: { characterId, bannerId } },
-        data: { pullsSinceSSR: pity.sinceSSR, pullsSinceUR: pity.sinceUR, totalPulls: { increment: count } },
+        data: {
+          pullsSinceSR: pity.sinceSR,
+          pullsSinceSSR: pity.sinceSSR,
+          pullsSinceUR: pity.sinceUR,
+          totalPulls: { increment: count },
+        },
       });
       const points = cfg.pointsPerPull * count;
       await this.addPoints(tx, characterId, points, "gacha_summon", ref);
@@ -787,7 +842,8 @@ export class FollowerStore {
       const pool = bannerPool(standard, this.f.generals, offer.rarity!);
       if (!generalId || !pool.some((g) => g.id === generalId)) return fail("bad_general_choice");
       const acc = await this.account(tx, characterId);
-      if ((await this.owned(tx, characterId)) >= acc.barracksCapacity) return fail("barracks_full");
+      if ((await this.generalsHeld(tx, characterId)) >= acc.generalCapacity)
+        return fail("general_roster_full");
       await this.addPoints(tx, characterId, -offer.price, "summon_shop", ref);
       const row = await tx.general.create({
         data: { characterId, generalDefId: generalId, loyalty: this.f.stars.loyalty.start },

@@ -10,6 +10,7 @@
     "step": 5,
     "expandCostSilver": [5000, 10000, 20000, 40000, 60000, 80000]
   },
+  "generalRoster": { "start": 10, "max": 60 },
   "injury": { "restMinutes": 10, "healItemId": "wound_salve" },
   "expShare": 0.5,
   "ai": {

@@ -173,6 +173,8 @@ export const ClientMessages = {
     pay: z.enum(["jade", "bound_jade", "ticket"]),
   }),
   /** Merge a copy (or stand-in souls when materialId is omitted) into the target; confirm = second confirmation. */
+  /** ปลดขุนพล: release a general for good. `confirm` is needed for SSR/UR or a general with levels or stars. */
+  releaseGeneral: z.object({ generalId: z.uuid(), confirm: z.boolean() }),
   mergeGenerals: z.object({ targetId: z.uuid(), materialId: z.uuid().optional(), confirm: z.boolean() }),
   summonShopBuy: z.object({ offerId: Id, generalId: Id.optional() }),
   useGeneralExpManual: z.object({ generalId: z.uuid(), qty: z.number().int().min(1).max(999) }),

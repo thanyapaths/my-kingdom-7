@@ -345,8 +345,11 @@ model KnownRecipe {
 /// Per-character follower bookkeeping: barracks size, summon points and the last wage day.
 model FollowerAccount {
   characterId      String   @id @db.Uuid
-  /// ค่ายทหาร capacity (followers owned, mercenaries + generals), followers.json barracks.start..max.
+  /// ค่ายทหาร capacity (mercenaries owned), followers.json barracks.start..max.
   barracksCapacity Int
+  /// ช่องขุนพล: how many historical generals the character can hold, followers.json generalRoster.start..max
+  /// (more slots are sold in the Item Mall).
+  generalCapacity  Int      @default(10)
   /// แต้มอัญเชิญ (ledgered as currency summon_points).
   summonPoints     Int      @default(0)
   /// Server day (YYYY-MM-DD, recruit_config timezone) up to which daily wages are settled.
@@ -428,6 +431,7 @@ model RecruitPool {
 model GachaPity {
   characterId   String @db.Uuid
   bannerId      String
+  pullsSinceSR  Int    @default(0)
   pullsSinceSSR Int    @default(0)
   pullsSinceUR  Int    @default(0)
   totalPulls    Int    @default(0)

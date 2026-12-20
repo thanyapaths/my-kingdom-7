@@ -271,6 +271,10 @@ export class MallStore {
       const b = this.data.followers.config.barracks;
       const acc = await tx.followerAccount.findUnique({ where: { characterId } });
       if ((acc?.barracksCapacity ?? b.start) + b.step * e.steps * qty > b.max) return "barracks_max";
+    } else if (e.kind === "general_slots") {
+      const g = this.data.followers.config.generalRoster;
+      const acc = await tx.followerAccount.findUnique({ where: { characterId } });
+      if ((acc?.generalCapacity ?? g.start) + e.slots * qty > g.max) return "general_roster_max";
     } else if (e.kind === "bag_slots") {
       const perks = await tx.characterPerks.findUnique({ where: { characterId } });
       if ((perks?.bagSlotsBonus ?? 0) + e.slots * qty > this.shop.maxBagSlotsBonus) return "bag_slots_max";
@@ -315,12 +319,33 @@ export class MallStore {
         const b = this.data.followers.config.barracks;
         const acc = await tx.followerAccount.upsert({
           where: { characterId },
-          create: { characterId, barracksCapacity: b.start },
+          create: {
+            characterId,
+            barracksCapacity: b.start,
+            generalCapacity: this.data.followers.config.generalRoster.start,
+          },
           update: {},
         });
         await tx.followerAccount.update({
           where: { characterId },
           data: { barracksCapacity: acc.barracksCapacity + b.step * e.steps * qty },
+        });
+        changed.barracks = true;
+        break;
+      }
+      case "general_slots": {
+        const acc = await tx.followerAccount.upsert({
+          where: { characterId },
+          create: {
+            characterId,
+            barracksCapacity: this.data.followers.config.barracks.start,
+            generalCapacity: this.data.followers.config.generalRoster.start,
+          },
+          update: {},
+        });
+        await tx.followerAccount.update({
+          where: { characterId },
+          data: { generalCapacity: acc.generalCapacity + e.slots * qty },
         });
         changed.barracks = true;
         break;

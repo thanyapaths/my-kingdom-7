@@ -311,6 +311,25 @@ describe("effects", () => {
     );
   });
 
+  it("general roster slots (ช่องขุนพล) add 5 at a time up to the roster maximum", async () => {
+    await jade(100_000);
+    const g = data.followers.config.generalRoster;
+    const r = await mall.buy(characterId, buyMsg("general_slots_5"), T0);
+    expect(r.ok && r.value.changed.barracks).toBe(true);
+    const acc = await prisma.followerAccount.findUniqueOrThrow({ where: { characterId } });
+    expect(acc.generalCapacity).toBe(g.start + 5);
+    // Mercenary barracks untouched.
+    expect(acc.barracksCapacity).toBe(data.followers.config.barracks.start);
+    const left = (g.max - acc.generalCapacity) / 5;
+    expect(await mall.buy(characterId, buyMsg("general_slots_5", { quantity: left + 1 }), T0)).toMatchObject({
+      reason: "general_roster_max",
+    });
+    expect((await mall.buy(characterId, buyMsg("general_slots_5", { quantity: left }), T0)).ok).toBe(true);
+    expect((await prisma.followerAccount.findUniqueOrThrow({ where: { characterId } })).generalCapacity).toBe(
+      g.max,
+    );
+  });
+
   it("the training manual raises the offline-camp cap to 16 h while it runs", async () => {
     await jade(10_000);
     const afk = new AfkStore(store, data);

@@ -107,6 +107,14 @@
       "effect": { "kind": "barracks_expand", "steps": 1 }
     },
     {
+      "id": "general_slots_5",
+      "name": { "th": "ขยายช่องขุนพล (+5 ช่อง)", "en": "General Roster Expansion (+5 slots)" },
+      "category": "summon",
+      "priceJade": 300,
+      "boundJade": true,
+      "effect": { "kind": "general_slots", "slots": 5 }
+    },
+    {
       "id": "bag_slots_10",
       "name": { "th": "ขยายกระเป๋า (+10 ช่อง)", "en": "Bag Expansion (+10 slots)" },
       "category": "convenience",

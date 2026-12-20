@@ -135,6 +135,8 @@ export function validateFollowerData(
     const sum = RARITIES.reduce((s, r) => s + b.rates[r], 0);
     need(Math.abs(sum - 1) < 1e-9, `banner ${b.id}: rates sum to ${sum}, not 1`);
     need(b.pity.ssr < b.pity.ur, `banner ${b.id}: SSR pity must come before UR pity`);
+    if (b.pity.sr !== undefined)
+      need(b.pity.sr < b.pity.ssr, `banner ${b.id}: SR pity must come before SSR pity`);
     for (const g of [...b.pool, ...(b.rateUp?.generals ?? [])])
       need(f.generalById.has(g), `banner ${b.id}: unknown general ${g}`);
     item(b.ticketItemId, `banner ${b.id}`);
