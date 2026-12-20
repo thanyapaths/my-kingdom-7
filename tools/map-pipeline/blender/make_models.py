@@ -1,11 +1,12 @@
 """
-Placeholder characters, monsters and weapons (GAME_SPEC 2.5): one shared humanoid rig for every character,
-with idle / walk / run / attack / die actions, plus weapons that attach to the right hand.
+Procedural monsters (GAME_SPEC 2.5) with idle / walk / run / attack / die actions.
 
-    python make_models.py -- <out_dir>        (bpy module)   or
-    blender -b --python make_models.py -- <out_dir>
+    python make_models.py -- <out_dir> [--placeholders]        (bpy module)   or
+    blender -b --python make_models.py -- <out_dir> [--placeholders]
 
-Writes <out_dir>/characters/humanoid.glb, monsters/{boar,dummy}.glb and weapons/{sword,spear,crossbow,fan}.glb.
+Writes <out_dir>/monsters/{boar,dummy}.glb. The wolf comes from import_monsters.py. Characters and weapons now come from the KayKit packs
+(tools/map-pipeline/src/kaykit.ts); --placeholders still writes the old procedural humanoids
+(characters/{humanoid,soldier,scholar,bandit}.glb) and weapons, which the game no longer uses.
 Blender convention here: the model faces -Y (which is +Z in glTF / the game).
 """
 import math
@@ -418,19 +419,23 @@ def weapon(kind):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    placeholders = "--placeholders" in argv
+    argv = [a for a in argv if a != "--placeholders"]
     out = os.path.abspath(argv[0] if argv else "apps/client/public/assets")
-    for style, file in (("hero", "humanoid"), ("soldier", "soldier"), ("scholar", "scholar"), ("bandit", "bandit")):
-        humanoid(style)
-        export(os.path.join(out, "characters", f"{file}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
+    if placeholders:
+        for style, file in (("hero", "humanoid"), ("soldier", "soldier"), ("scholar", "scholar"), ("bandit", "bandit")):
+            humanoid(style)
+            export(os.path.join(out, "characters", f"{file}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
     # The wolf comes from a CC0 pack (import_monsters.py); the procedural one stays here as a fallback.
     for kind in ("boar",):
         quadruped(kind)
         export(os.path.join(out, "monsters", f"{kind}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
     dummy()
     export(os.path.join(out, "monsters", "dummy.glb"), export_animations=False)
-    for kind in ("sword", "spear", "crossbow", "fan"):
-        weapon(kind)
-        export(os.path.join(out, "weapons", f"{kind}.glb"), export_animations=False)
+    if placeholders:
+        for kind in ("sword", "spear", "crossbow", "fan"):
+            weapon(kind)
+            export(os.path.join(out, "weapons", f"{kind}.glb"), export_animations=False)
 
 
 if __name__ == "__main__":

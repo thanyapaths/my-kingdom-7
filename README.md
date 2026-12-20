@@ -40,7 +40,7 @@ apps/api-server     Fastify — auth, บัญชี, ตัวละคร
 apps/game-server    Colyseus — room ต่อโซน, 20 tick/วินาที; sim/ (World, A*, spatial hash, AI มอน), store.ts (ไอเทม/เงิน + ledger), rates.ts (ตัวคูณ hot reload)
 packages/shared     data/ (JSON ค่าเกม), schemas/ (Zod), formulas/ (สูตร + navgrid), auth/ (JWT)
 packages/db         Prisma schema + migrations
-tools/map-pipeline  สคริปต์ Blender (ฉาก + โมเดลตัวละคร/มอน/อาวุธ/พร็อพ แบบ procedural) + ตัวแปลง source.glb → client glb / navgrid / meta
+tools/map-pipeline  สคริปต์ Blender/แปลงแพ็ก CC0 (ฉาก ตัวละคร มอน อาวุธ) + ตัวแปลง source.glb → client glb / navgrid / meta
 tools/loadtest      บอท load test (Colyseus client)
 locales/            ข้อความในเกม th.json / en.json
 ```
@@ -146,10 +146,11 @@ locales/            ข้อความในเกม th.json / en.json
 
 ## โมเดลตัวละครและฉาก (ลายเส้นหมึก)
 
-โมเดลทั้งหมดสร้างด้วยสคริปต์ Python ใน Blender (ไม่มีไฟล์ `.blend` หรือ asset จากเกมอื่น) ให้เข้ากับเรนเดอร์ลายเส้นหมึก: รูปทรงเรียบ ใช้ผิวเหลี่ยม (flat shading) เฉพาะจุดที่อยากให้เกิดเส้น (แผ่นเกราะ จีบพัด แนวกระเบื้องหลังคา รอยแตกหิน) และสีแร่แบบภาพวาดจีน
+โมเดลมาจากแพ็กฟรีไลเซนส์ CC0 (KayKit ของ Kay Lousberg และ Quaternius ดูรายชื่อใน `apps/client/public/assets/CREDITS.md`) แปลงด้วยสคริปต์ใน `tools/map-pipeline` ส่วนที่ยังสร้างเองด้วยสคริปต์ Blender คือหมูป่า หุ่นฟาง ทวน พัด และกอหญ้า ตัวแพ็กไม่ได้ commit เข้า repo มีแค่ไฟล์ที่แปลงแล้ว ไม่ใช้ asset ที่ริปมาจากเกมอื่น
 
-- **ตัวละคร** (`blender/mk7_characters.py`) 4 ชุดบน rig เดียวกัน: `humanoid.glb` จอมยุทธ์ (ผู้เล่น — เสื้อคลุมยาวเข่า สายคาด ปลอกแขน มวยผมผูกริบบิ้น), `soldier.glb` ทหารเกราะเกล็ด หมวกพู่แดง (ครูฝึก ขุนพล ทหารรับจ้าง หัวหน้าโจร), `scholar.glb` เสื้อคลุมยาวแขนกว้าง หมวกบัณฑิต หนวดเครา (อาจารย์สำนัก พ่อค้า), `bandit.glb` ผ้าโพกหัว ผ้าปิดหน้า แขนพันผ้า (โจร) — ชุดหลักใช้วัสดุชื่อ `cloth` ซึ่ง client ย้อมสีตาม NPC/สาย/ขุนพล; กระโปรงเสื้อคลุมถ่วงน้ำหนักไปที่ต้นขาเพื่อแกว่งตามขาเวลาเดิน
-- **มอนและอาวุธ** (`blender/make_models.py`): หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง), หมาป่า (หูตั้ง หางพวง), หุ่นฟาง, กระบี่ ทวนพู่แดง หน้าไม้ พัด
+- **ตัวละคร** มาจาก KayKit Character Pack: Adventurers ของ Kay Lousberg (CC0 ดู `apps/client/public/assets/CREDITS.md`) แปลงด้วย `tools/map-pipeline/src/kaykit.ts` เป็น 5 ตัวบน rig เดียวกัน: `rogue.glb` (ผู้เล่น), `knight.glb` (ครูฝึก ทูต ทหารรับจ้าง ขุนพล), `mage.glb` ตัดหมวกแม่มดออกให้เป็นบัณฑิตมวยผม (อาจารย์สำนัก พ่อค้า ขุนพลที่ถือพัด), `barbarian.glb` (หัวหน้าโจร ช่างตีเหล็ก), `rogue_hooded.glb` (โจร) — เก็บแค่ท่า idle/walk/run/attack/die, ถอดอาวุธที่ติดมากับตัว, เพิ่มจุด `attach_hand_R` ที่ `handslot.r`; ตัวละครใช้ texture atlas จึงย้อมสีได้เฉพาะผ้าคลุมหลัง (วัสดุ `cloth`) ตาม NPC/สาย/ขุนพล
+- **มอน**: หมาป่ามาจาก Ultimate Animated Animals ของ Quaternius (CC0) แปลงด้วย `blender/import_monsters.py` (มีท่าเดิน วิ่ง กัด ตาย ของจริง); หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง) และหุ่นฟางยังสร้างใน `blender/make_models.py`
+- **อาวุธ** (`src/kaykit.ts`): ดาบและหน้าไม้จาก KayKit, ทวนพู่แดงและพัดสร้างในสคริปต์ — ทุกชิ้นอยู่ในพิกัดของ `handslot.r` (ด้ามที่จุดกำเนิด ใบไปทาง +Y); ทวนกับพัดหมุนให้ตั้งตรงข้างตัวในท่า idle
 - **ฉาก** (`blender/scenes.py`, `blender/mk7_kaykit.py`): ใช้ชิ้นส่วนจาก [KayKit Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) ของ Kay Lousberg (CC0, ดู `apps/client/public/assets/CREDITS.md`) — บ้าน หอคอยประตูค่าย ค่ายบัญชาการ (barracks) เต็นท์ รั้วไม้ กำแพงหิน ธงสำนัก เป้าซ้อมยิง ชั้นวางอาวุธ บ่อน้ำ ถัง ลัง กระสอบ ต้นไม้ หิน พืชน้ำ และแนวป่า/ภูเขานอกขอบแผนที่ ปรับขนาดเป็นเมตร (ตัวละครสูง ~2 m บ้าน ~6 × 4.5 m) ใช้ texture atlas เดียวกันทั้งโซน; กอหญ้ายังเป็นแบบ procedural (`mk7_props.py`) — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
 - ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
 
@@ -157,6 +158,11 @@ locales/            ข้อความในเกม th.json / en.json
 
 ```bash
 git clone --depth 1 https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 /tmp/kk/KayKit-Medieval-Hexagon-Pack-1.0
+# ตัวละครและอาวุธ: ดาวน์โหลด KayKit Character Pack: Adventurers 1.0 (https://kaylousberg.itch.io/kaykit-adventurers
+# หรือ github.com/KayKit-Game-Assets) แล้วชี้ไปที่โฟลเดอร์ที่แตกไฟล์ (ไม่ commit ตัวแพ็กเข้า repo)
+pnpm --filter @mk7/map-pipeline kaykit /abs/path/KayKit-Character-Pack-Adventures-1.0   # เขียนลง apps/client/public/assets
+# หมาป่า: แตก Ultimate Animated Animals ของ Quaternius (CC0, quaternius.com) แล้วชี้ไปที่โฟลเดอร์ glTF
+python tools/map-pipeline/blender/import_monsters.py -- /abs/path/glTF apps/client/public/assets
 python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
 for z in test_plain changan_outskirts graduation_camp; do
   python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb
