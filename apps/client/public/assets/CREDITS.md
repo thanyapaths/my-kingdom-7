@@ -33,3 +33,11 @@ The skill icons in `icons/skills/*.svg` are from [game-icons.net](https://game-i
 the other game-icons.net contributors, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 They were taken from the `@iconify-json/game-icons` package unchanged (one file per skill, named after the skill
 id); `apps/client/src/ui/game/skillIcons.ts` lists which game-icons icon each skill uses.
+
+## Item icons
+
+The item icons in `icons/items/*.svg` (also the paper-doll figure `person.svg` and the general `swordman.svg`) are
+from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and the other game-icons.net contributors,
+licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were taken from the
+`@iconify-json/game-icons` package unchanged and are named after the game-icons icon;
+`apps/client/src/ui/game/itemIcons.ts` lists which icon each item uses.

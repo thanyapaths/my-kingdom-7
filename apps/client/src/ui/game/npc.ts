@@ -1,5 +1,6 @@
 import { gameData, type NpcMsg, type NpcOption, type RankLine } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
+import { itemIcon } from "./itemIcons.ts";
 import { h } from "../dom.ts";
 import { formatNumber, toGrade } from "./logic.ts";
 import {
@@ -342,6 +343,7 @@ export class NpcDialog extends GameWindow {
       return h(
         "li",
         { class: `grade-${toGrade(d?.grade)}` },
+        itemIcon(itemId),
         h("span", { class: "gui-item-name" }, d?.name[loc] ?? itemId),
         d && level < d.levelReq
           ? h("span", { class: "gui-req bad" }, t("tip.levelReq", { level: d.levelReq }))
@@ -404,6 +406,7 @@ export class NpcDialog extends GameWindow {
         "li",
         { class: `grade-${toGrade(item.grade || def.grade)}` },
         tick,
+        itemIcon(item.itemDefId),
         h("span", { class: "gui-item-name" }, def.name[loc] + (item.enhance > 0 ? ` +${item.enhance}` : "")),
         h("span", { class: "gui-muted" }, `×${item.qty}`),
         h("span", { class: "gui-price" }, t("npc.price", { n: formatNumber(def.sellPrice, loc) })),
@@ -505,6 +508,7 @@ export class NpcDialog extends GameWindow {
       h(
         "li",
         { class: `grade-${toGrade(item.grade || def.grade)}` },
+        itemIcon(item.itemDefId),
         h("span", { class: "gui-item-name" }, def.name[loc] + (item.enhance > 0 ? ` +${item.enhance}` : "")),
         h("span", { class: "gui-muted" }, `×${item.qty}`),
         h(

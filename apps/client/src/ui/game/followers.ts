@@ -19,6 +19,7 @@ import {
 } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { generalIcon, itemIcon } from "./itemIcons.ts";
 import { formatNumber, itemName, remainingParts, type InventoryMsg, type ToastSpec } from "./logic.ts";
 import { confirmButton, GameWindow } from "./store.ts";
 
@@ -956,6 +957,7 @@ export class SummonWindow extends FollowerWindow {
               h(
                 "li",
                 { class: `rarity-${x.rarity}` },
+                generalIcon(x.rarity),
                 `${x.rarity} ${generalName(x.generalId, loc)}`,
                 x.isNew ? h("span", { class: "gui-tag enlightened" }, t("fol.summon.new")) : null,
                 x.forced ? h("span", { class: "gui-tag" }, t("fol.summon.pityHit")) : null,
@@ -1035,6 +1037,7 @@ export class SummonWindow extends FollowerWindow {
           return h(
             "li",
             { class: "gui-row" },
+            o.kind === "item" ? itemIcon(o.itemId!) : generalIcon(o.rarity!),
             h("span", {}, `${label} — ${t("fol.shop.price", { n: o.price })}`),
             choices.length
               ? h(

@@ -473,6 +473,7 @@ export interface RewardPart {
   key: string;
   vars: Record<string, string | number>;
   grade?: string;
+  itemId?: string;
 }
 
 /** Reward preview lines ("+300 EXP", "+30 silver", "Wooden Sword ×1", "2 h of guard time"). */
@@ -488,6 +489,7 @@ export function rewardParts(def: QuestDef, locale: Locale): RewardPart[] {
       key: "reward.item",
       vars: { name: d?.name[locale] ?? it.itemId, qty: it.qty },
       grade: d?.grade,
+      itemId: it.itemId,
     });
   }
   return out;

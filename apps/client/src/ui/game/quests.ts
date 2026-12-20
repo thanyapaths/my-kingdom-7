@@ -1,6 +1,7 @@
 import type { QuestDef, QuestState } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { itemIcon } from "./itemIcons.ts";
 import { objectiveLines, questDef, rewardParts, trackedQuests } from "./progression.ts";
 import { GameWindow, type UiStore } from "./store.ts";
 
@@ -19,7 +20,14 @@ export function rewardList(def: QuestDef) {
   return h(
     "ul",
     { class: "gui-rewards" },
-    ...parts.map((r) => h("li", { class: r.grade ? `grade-${r.grade}` : "" }, t(r.key, r.vars))),
+    ...parts.map((r) =>
+      h(
+        "li",
+        { class: r.grade ? `grade-${r.grade}` : "" },
+        r.itemId ? itemIcon(r.itemId, "", r.grade) : null,
+        t(r.key, r.vars),
+      ),
+    ),
   );
 }
 

@@ -605,6 +605,36 @@ describe("phase 3 windows (jsdom)", () => {
     ui.dispose();
   });
 
+  it("character window shows a paper doll of what is worn; a click takes it off", () => {
+    const { room, sent, emit } = fakeRoom();
+    const ui = mountGameUiOn(root, room);
+    emit("me", me({ level: 20 }));
+    emit("progress", progress());
+    key("c");
+    // Opened without an inventory: asks for one, and the doll waits for it.
+    expect(sent).toContainEqual(["inventory", {}]);
+    const win = q<HTMLElement>(root, ".gui-char");
+    expect(win.querySelectorAll(".gui-doll-slot.empty")).toHaveLength(7);
+    emit(
+      "inventory",
+      inv([
+        item({ id: "w1", itemDefId: "bronze_jian", grade: "green", location: "equip", equipSlot: "weapon" }),
+        item({ id: "s1", itemDefId: "officer_seal", location: "equip", equipSlot: "seal" }),
+      ]),
+    );
+    const weapon = q(win, "[data-key='doll:weapon']");
+    expect(weapon.textContent).toContain("Right hand");
+    expect(weapon.classList.contains("grade-green")).toBe(true);
+    expect(weapon.querySelector<HTMLElement>(".gui-item-icon")?.style.getPropertyValue("--icon")).toContain(
+      "assets/icons/items/broadsword.svg",
+    );
+    expect(q(win, "[data-key='doll:seal']").textContent).toContain("Left hand");
+    expect(q(win, "[data-key='doll:helmet']").disabled).toBe(true);
+    weapon.click();
+    expect(sent).toContainEqual(["unequip", { slot: "weapon" }]);
+    ui.dispose();
+  });
+
   it("npc shop: sell several at once, confirm valuables, buy back, right-click sell and toasts", () => {
     const { room, sent, emit } = fakeRoom();
     const ui = mountGameUiOn(root, room);
