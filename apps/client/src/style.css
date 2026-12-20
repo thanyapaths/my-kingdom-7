@@ -1239,6 +1239,67 @@ span.gui-cell.empty {
   border-style: dashed;
   border-color: rgba(239, 230, 210, 0.5);
 }
+/* Skill icons (game-icons.net, tinted by what the skill hits). */
+.gui-skill-icon {
+  --tone: #7c1f19;
+  display: inline-block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tone) 65%, #fff), var(--tone));
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(42, 33, 27, 0.6);
+}
+.gui-skill-icon::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  background: #fff7e8;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.gui-skill-icon[data-tone="area"] {
+  --tone: #6a2f8f;
+}
+.gui-skill-icon[data-tone="self"] {
+  --tone: #2f6b4a;
+}
+.gui-skill-icon[hidden] {
+  display: none;
+}
+.gui-hb-slot .gui-hb-icon {
+  position: absolute;
+  z-index: 0;
+  inset: 3px;
+  width: auto;
+  height: auto;
+  border-radius: 3px;
+}
+.gui-hb-slot.has-icon .gui-hb-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  padding: 0 2px;
+  font-size: 0.55rem;
+  color: #fff7e8;
+  text-shadow: 0 1px 1px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+.gui-skill-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.gui-skill-name .gui-skill-icon {
+  width: 32px;
+  height: 32px;
+}
 .gui-hotbar.picking .gui-hb-slot {
   border-color: var(--imperial);
 }

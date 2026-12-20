@@ -25,3 +25,10 @@ The wolf (`monsters/wolf.glb`) is converted from the **Ultimate Animated Animals
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Converted with
 `tools/map-pipeline/blender/import_monsters.py` (clips trimmed and renamed, rescaled). The boar and the training
 dummy are procedural (`tools/map-pipeline/blender/make_models.py`).
+
+## Skill icons
+
+The skill icons in `icons/skills/*.svg` are from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and
+the other game-icons.net contributors, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+They were taken from the `@iconify-json/game-icons` package unchanged (one file per skill, named after the skill
+id); `apps/client/src/ui/game/skillIcons.ts` lists which game-icons icon each skill uses.

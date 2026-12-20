@@ -1,5 +1,6 @@
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { setSkillIcon, skillIcon } from "./skillIcons.ts";
 import {
   assignHotbar,
   canAssign,
@@ -47,6 +48,7 @@ export class Hotbar {
   readonly el: HTMLElement;
   private readonly slots: {
     btn: HTMLButtonElement;
+    icon: HTMLElement;
     name: HTMLElement;
     cd: HTMLElement;
     sweep: HTMLElement;
@@ -68,6 +70,7 @@ export class Hotbar {
     const row = h("ol", { class: "gui-hotbar-row" });
     for (let i = 0; i < HOTBAR_SIZE; i++) {
       const name = h("span", { class: "gui-hb-name" });
+      const icon = skillIcon(null, "gui-hb-icon");
       const cd = h("span", { class: "gui-hb-cd", "aria-hidden": "true" });
       const sweep = h("span", { class: "gui-hb-sweep", "aria-hidden": "true" });
       const cost = h("span", { class: "gui-hb-cost", "aria-hidden": "true" });
@@ -76,6 +79,7 @@ export class Hotbar {
         { type: "button", class: "gui-hb-slot empty", "data-slot": i },
         sweep,
         h("span", { class: "gui-hb-key", "aria-hidden": "true" }, hotbarKeyLabel(i)),
+        icon,
         name,
         cost,
         cd,
@@ -110,7 +114,7 @@ export class Hotbar {
           /* not ours */
         }
       });
-      this.slots.push({ btn, name, cd, sweep, cost });
+      this.slots.push({ btn, icon, name, cd, sweep, cost });
       row.append(h("li", {}, btn));
     }
     this.trial.addEventListener("click", () => {
@@ -208,6 +212,8 @@ export class Hotbar {
       s.btn.classList.toggle("empty", !id);
       s.btn.draggable = !!id;
       s.name.textContent = id ? skillName(id, loc) : "";
+      setSkillIcon(s.icon, id);
+      s.btn.classList.toggle("has-icon", !s.icon.hidden);
       s.cost.textContent = def && def.mpCost > 0 ? String(def.mpCost) : "";
       s.btn.setAttribute(
         "aria-label",

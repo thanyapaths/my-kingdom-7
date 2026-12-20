@@ -1,6 +1,7 @@
 import type { KnownSkill, SkillDef } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { skillIcon } from "./skillIcons.ts";
 import { formatNumber } from "./logic.ts";
 import {
   comboViews,
@@ -93,7 +94,13 @@ export class SkillsWindow extends GameWindow {
       );
     if (!k.usable) tags.push(h("span", { class: "gui-tag locked" }, t("skills.locked")));
     if (def.type === "passive") tags.push(h("span", { class: "gui-tag" }, t("skills.passive")));
-    const name = h("div", { class: "gui-skill-name" }, h("strong", {}, def.name[loc]), ...tags);
+    const name = h(
+      "div",
+      { class: "gui-skill-name" },
+      skillIcon(def.id),
+      h("strong", {}, def.name[loc]),
+      ...tags,
+    );
     const facts = h("p", { class: "gui-skill-facts" }, skillFacts(def, k.level));
     const row = h(
       "li",
