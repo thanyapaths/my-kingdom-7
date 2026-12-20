@@ -120,6 +120,83 @@ vec3 inkPaper(vec3 c) {
 #endif
 `;
 
+/**
+ * Painted ground: the zone's flat grass, dirt and water planes get world-anchored pigment variation (big
+ * lush/dry patches, darker clumps, short grass strokes, the odd wildflower; ruts and pebbles on dirt; ripple
+ * lines on water). Applied to the albedo before lighting, so shadows and the cel ramp still work on top.
+ */
+const TERRAIN_GLSL = /* glsl */ `
+#if defined(INK_GRASS) || defined(INK_DIRT) || defined(INK_WATER)
+float terHash(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+float terNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(terHash(i), terHash(i + vec2(1.0, 0.0)), f.x),
+             mix(terHash(i + vec2(0.0, 1.0)), terHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float terFbm(vec2 p) {
+  return terNoise(p) * 0.5 + terNoise(p * 2.03 + 3.1) * 0.3 + terNoise(p * 4.1 + 7.7) * 0.2;
+}
+// Short strokes: cells of a stretched, rotated grid, each with a random dash.
+float terStrokes(vec2 p, float density) {
+  vec2 q = mat2(0.8, -0.6, 0.6, 0.8) * p;
+  vec2 cell = floor(q * vec2(5.0, 1.6));
+  vec2 f = fract(q * vec2(5.0, 1.6));
+  float h = terHash(cell);
+  float hx = terHash(cell + 17.3);
+  float dash = smoothstep(0.3, 0.12, abs(f.x - 0.25 - hx * 0.5)) * smoothstep(0.32, 0.05, abs(f.y - 0.35 - h * 0.3));
+  // clumps: strokes gather where a low-frequency noise is high, leaving bare washes between
+  float gather = smoothstep(0.45, 0.7, terNoise(p * 0.9 + 4.2));
+  return dash * step(1.0 - density * gather, h);
+}
+vec3 inkTerrain(vec3 albedo) {
+  vec2 p = vPositionW.xz;
+  float big = terFbm(p * 0.045);
+  float mid = terFbm(p * 0.31 + 11.0);
+#if defined(INK_GRASS)
+  vec3 lush = albedo * vec3(0.78, 0.92, 0.74);
+  vec3 dry = albedo * vec3(1.22, 1.12, 0.78);
+  vec3 c = mix(lush, dry, smoothstep(0.35, 0.7, big));
+  c *= 0.86 + 0.22 * smoothstep(0.25, 0.75, mid);
+  c *= 1.0 - 0.22 * terStrokes(p, 0.6);
+  c = mix(c, c * vec3(1.15, 1.2, 1.04), 0.5 * terStrokes(p * 1.3 + 5.0, 0.4));
+  // a few wildflowers, more in the dry patches
+  vec2 fc = floor(p * 1.4);
+  float fh = terHash(fc + 0.37);
+  float fd = length(fract(p * 1.4) - 0.5);
+  float flower = step(0.993 - 0.006 * big, fh) * smoothstep(0.16, 0.1, fd);
+  vec3 petal = mix(vec3(0.95, 0.85, 0.35), vec3(0.92, 0.9, 0.88), step(0.5, terHash(fc + 9.1)));
+  return mix(c, petal, flower);
+#elif defined(INK_DIRT)
+  vec3 c = albedo * (0.84 + 0.26 * big);
+  c *= 0.9 + 0.16 * mid;
+  c *= 1.0 - 0.1 * smoothstep(0.55, 0.8, terNoise(vec2(p.x * 0.25, p.y * 2.2))); // scuffs
+  vec2 pc = floor(p * 3.0);
+  float pd = length(fract(p * 3.0) - 0.5 - (vec2(terHash(pc), terHash(pc + 3.3)) - 0.5) * 0.5);
+  float pebble = step(0.9, terHash(pc + 1.7)) * smoothstep(0.14, 0.08, pd);
+  return mix(c, c * 1.35, pebble);
+#else
+  float rip = sin(p.x * 1.3 + terNoise(p * 0.4) * 5.0 + p.y * 0.35);
+  vec3 c = albedo * (0.9 + 0.18 * big);
+  c = mix(c, c * 1.35 + vec3(0.02, 0.03, 0.035), smoothstep(0.86, 0.97, rip) * (0.5 + 0.5 * mid));
+  return c;
+#endif
+}
+#endif
+`;
+
+function terrainKind(name: string): "INK_GRASS" | "INK_DIRT" | "INK_WATER" | null {
+  if (/^(grass|meadow)/i.test(name)) return "INK_GRASS";
+  if (/^(dirt|rammed_earth)/i.test(name)) return "INK_DIRT";
+  if (/^water/i.test(name)) return "INK_WATER";
+  return null;
+}
+
 const livePlugins = new Set<InkCelPlugin>();
 let celEnabled = true;
 
@@ -133,7 +210,13 @@ class InkCelPlugin extends MaterialPluginBase {
   private readonly isPbr: boolean;
 
   constructor(material: Material) {
-    super(material, "InkCel", 210, { INK_CEL: false, CUSTOMUSERLIGHTING: false });
+    super(material, "InkCel", 210, {
+      INK_CEL: false,
+      CUSTOMUSERLIGHTING: false,
+      INK_GRASS: false,
+      INK_DIRT: false,
+      INK_WATER: false,
+    });
     this.isPbr = material.getClassName() === "PBRMaterial";
     this._enable(true);
     livePlugins.add(this);
@@ -147,13 +230,30 @@ class InkCelPlugin extends MaterialPluginBase {
     const on = celEnabled && isLit(this._material);
     defines["INK_CEL"] = on;
     defines["CUSTOMUSERLIGHTING"] = on;
+    const ground = terrainKind(this._material.name);
+    for (const k of ["INK_GRASS", "INK_DIRT", "INK_WATER"]) defines[k] = k === ground;
   }
 
   override getCustomCode(shaderType: string) {
     if (shaderType !== "fragment") return null;
     const color = this.isPbr ? "finalColor" : "color";
     return {
-      CUSTOM_FRAGMENT_DEFINITIONS: CEL_GLSL,
+      CUSTOM_FRAGMENT_DEFINITIONS: CEL_GLSL + TERRAIN_GLSL,
+      ...(this.isPbr
+        ? {
+            CUSTOM_FRAGMENT_UPDATE_ALPHA: `
+#if defined(INK_GRASS) || defined(INK_DIRT) || defined(INK_WATER)
+surfaceAlbedo = inkTerrain(surfaceAlbedo);
+#endif
+`,
+          }
+        : {
+            CUSTOM_FRAGMENT_UPDATE_DIFFUSE: `
+#if defined(INK_GRASS) || defined(INK_DIRT) || defined(INK_WATER)
+diffuseColor = inkTerrain(diffuseColor);
+#endif
+`,
+          }),
       CUSTOM_FRAGMENT_BEFORE_FRAGCOLOR: `
 #ifdef INK_CEL
 ${color}.rgb = inkPaper(${color}.rgb);

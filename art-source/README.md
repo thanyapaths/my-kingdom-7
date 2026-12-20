@@ -18,3 +18,7 @@ pnpm map:build <zone> /tmp/<zone>.source.glb
 
 The custom properties that drive the navgrid (`mk7_nav`, `mk7_area`, `mk7_helper`, `mk7_marker`) are listed in
 `tools/map-pipeline/src/conventions.ts`.
+
+Characters, monsters, weapons and zone props are procedural too (`tools/map-pipeline/blender/make_models.py`,
+`mk7_characters.py`, `mk7_props.py`); see "โมเดลตัวละครและฉาก" in the root README for the commands. The
+scripts also run with the `bpy` module from PyPI (`pip install bpy`) instead of a Blender install.

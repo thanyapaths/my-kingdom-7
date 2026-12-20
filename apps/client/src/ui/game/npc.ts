@@ -161,8 +161,12 @@ export class NpcDialog extends GameWindow {
               class: o.kind === "turnIn" ? "gui-primary" : "",
               "data-key": v.id,
               disabled: !!v.blocked,
-              onclick: () =>
-                o.kind === "accept" ? this.actions.accept(o.questId) : this.actions.turnIn(o.questId),
+              onclick: () => {
+                if (o.kind === "turnIn") return this.actions.turnIn(o.questId);
+                // Accepting a quest is the end of the talk: close the dialog.
+                this.actions.accept(o.questId);
+                this.close();
+              },
             },
             t(o.kind === "accept" ? "npc.acceptBtn" : "npc.turnInBtn"),
           ),

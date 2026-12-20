@@ -1,7 +1,14 @@
-"""Procedural zone scenes. Coordinates are game coordinates (x east, z south, y up)."""
+"""Procedural zone scenes. Coordinates are game coordinates (x east, z south, y up).
+
+Gameplay geometry and looks are kept apart:
+  * the simple boxes, wall segments, trunks and rocks that drive the navgrid stay exactly where they were, but
+    are marked mk7_helper so the client never sees them (navgrids and spawns do not change with the art);
+  * the visible models (mk7_props) are placed on top of them and merged into one `zone_props` mesh per zone.
+"""
 import math
 import random
 
+import mk7_props as P
 from mk7_blender import (
     box,
     collection,
@@ -13,29 +20,184 @@ from mk7_blender import (
     tree,
     wall,
 )
+from mk7_kaykit import Kit
+from mk7_mesh import MeshBuilder, place
 
 
 def _colls():
     return {n: collection(n) for n in ("terrain", "buildings", "props", "nav", "markers")}
 
 
+# Heights in metres for the small props (characters are ~2 m tall).
+CLUTTER_H = {
+    "barrel": 1.0,
+    "crate_A_big": 0.9,
+    "crate_B_big": 0.9,
+    "crate_A_small": 0.6,
+    "crate_B_small": 0.6,
+    "crate_long_A": 0.65,
+    "crate_long_B": 0.65,
+    "crate_long_C": 0.85,
+    "crate_open": 0.85,
+    "sack": 0.45,
+    "bucket_water": 0.45,
+    "bucket_arrows": 0.95,
+    "pallet": 0.3,
+    "resource_lumber": 0.8,
+    "resource_stone": 0.9,
+    "wheelbarrow": 0.85,
+}
+CLUTTER = ("barrel", "barrel", "crate_A_big", "crate_B_small", "sack", "sack", "crate_long_A", "bucket_water")
+TREES = ("tree_single_A", "tree_single_B")
+ROCKS = ("rock_single_C", "rock_single_E", "rock_single_B", "rock_single_D")
+
+
+class Dresser:
+    """Collects the visible props of one zone (in game coordinates) and builds them as a single mesh.
+
+    Buildings, fences, trees, rocks and clutter are KayKit pieces (mk7_kaykit); the grass tufts stay procedural.
+    """
+
+    def __init__(self, seed):
+        self.b = MeshBuilder()
+        self.m = P.mats()
+        self.rng = random.Random(seed)
+        self.kit = Kit()
+
+    def put(self, piece, x, z, rot_y=0.0, s=1.0):
+        self.b.append(piece, place(x, -z, 0.0, rot_y, s))
+
+    def k(self, name, x, z, rot=0.0, **kw):
+        return self.kit.put(name, x, z, rot, **kw)
+
+    def clutter(self, x, z, n, radius, names=CLUTTER):
+        """A few small props scattered around a spot (barrels, crates, sacks...)."""
+        for _ in range(n):
+            a, r = self.rng.uniform(0, math.tau), self.rng.uniform(0, radius)
+            name = self.rng.choice(names)
+            self.k(name, x + math.cos(a) * r, z + math.sin(a) * r, self.rng.uniform(0, math.tau), h=CLUTTER_H[name])
+
+    def build(self, coll):
+        return self.kit.build("zone_props", coll, extra=self.b.build("zone_props_procedural", coll))
+
+
+def flag(dz, name, x, z, rot, h, y=0.0):
+    """KayKit flag scaled to a tall banner pole (thin pole, cloth about half the height)."""
+    dz.k(name, x, z, rot, w=0.06 * h / 0.28 * 0.25, d=0.26 * h / 0.28 * 0.45, sy=h / 0.28, y=y, origin=True)
+
+
+def border(dz, coll, half, depth=16, step=10.0):
+    """Frame a square zone: a grass skirt below the walkable ground and a band of forest, hills and mountains
+    just outside it. None of it is walkable or a blocker, so the navgrid and the zone bounds stay the same."""
+    plane("ground_skirt", coll, 2 * (half + depth), 2 * (half + depth), (0, 0), standard_materials()["grass"], y=-0.06)
+    rng = dz.rng
+    n = int(2 * (half + depth) / step)
+    for i in range(n):
+        for j in range(n):
+            x = -half - depth + (i + 0.5) * step + rng.uniform(-2, 2)
+            z = -half - depth + (j + 0.5) * step + rng.uniform(-2, 2)
+            out = max(abs(x), abs(z)) - half  # distance outside the walkable square
+            if out < 2.5:
+                continue
+            r = rng.random()
+            if out > 9 and r < 0.2:
+                name = rng.choice(("mountain_A_grass_trees", "mountain_B_grass_trees", "mountain_C_grass_trees"))
+                dz.k(name, x, z, rng.choice((0, 1, 2)) * math.tau / 3, w=12, d=12, sy=8, y=-0.3)
+            elif r < 0.85:
+                name = rng.choice(("trees_A_large", "trees_A_medium", "trees_A_small"))
+                dz.k(name, x, z, rng.uniform(0, math.tau), w=10, d=10, sy=6.5 * rng.uniform(0.85, 1.15), y=-0.06)
+            else:
+                name = rng.choice(("hills_A_trees", "hills_B_trees", "hills_C_trees"))
+                dz.k(name, x, z, rng.choice((0, 1, 2)) * math.tau / 3, w=10, d=10, sy=5, y=-0.2)
+
+
+def hide(obj):
+    """Footprint that only feeds the navgrid: stripped from the client .glb by the map pipeline."""
+    obj["mk7_helper"] = True
+    return obj
+
+
+def nav_tree(name, coll, x, z, dz, rng, scale=1.0, kind=None):
+    m = standard_materials()
+    tree(name, coll, x, z, m["wood"], m["leaves"], scale)
+    import bpy
+
+    hide(bpy.data.objects[f"{name}_trunk"])
+    bpy.data.objects.remove(bpy.data.objects[f"{name}_crown"])
+    kind = kind or ("pine" if rng.random() < 0.55 else "broad")
+    piece = "tree_single_A" if kind == "pine" else "tree_single_B"
+    dz.k(piece, x, z, rng.uniform(0, math.tau), h=5.0 * scale * rng.uniform(0.9, 1.1), sink=0.08)
+
+
+def nav_rock(name, coll, x, z, dz, rng, size=1.2):
+    m = standard_materials()
+    hide(rock(name, coll, x, z, m["stone"], size))
+    dz.k(rng.choice(ROCKS[:2]), x, z, rng.uniform(0, math.tau), w=2.3 * size, d=1.9 * size, sy=None)
+
+
+def nav_palisade(name, coll, x0, z0, x1, z1, dz, height=2.5):
+    m = standard_materials()
+    hide(wall(name, coll, x0, z0, x1, z1, m["palisade"], height=height))
+    dz.kit.row("fence_wood_straight", x0, z0, x1, z1, height * 1.15)
+
+
+def house_piece(dz, name, x, z, rot, w, d):
+    """A KayKit house on a navgrid footprint (w along x, d along z before rotation)."""
+    if name.startswith("building_home_A"):
+        dz.k(name, x, z, rot, w=w * 0.95, d=d * 0.98, sy=6.2)
+    else:
+        dz.k(name, x, z, rot, w=w * 0.92, d=d * 0.98, sy=5.0)
+
+
 def test_plain():
     reset()
     c = _colls()
     m = standard_materials()
+    dz = Dresser(3)
     plane("ground", c["terrain"], 60, 60, (0, 0), m["grass"], mk7_nav="walkable")
     plane("river_west", c["terrain"], 27, 5, (-16.5, -14), m["water"], y=0.02, mk7_area="water")
     plane("river_east", c["terrain"], 27, 5, (16.5, -14), m["water"], y=0.02, mk7_area="water")
+    houses = ("building_home_A_yellow", "building_home_B_yellow", "building_home_A_red")
     for i, (x, z, rot) in enumerate([(-12, 8, 0.0), (10, 10, math.pi / 2), (14, -4, 0.3)]):
-        box(f"house_{i}", c["buildings"], (6, 3, 4), (x, z), m["earth"], rot_y=rot, mk7_nav="block")
-        box(f"house_{i}_roof", c["buildings"], (7, 0.6, 5), (x, z), m["roof"], y=3.3, rot_y=rot)
-    box("wall_south", c["buildings"], (20, 3, 1), (0, 22), m["earth"], mk7_nav="block")
+        hide(box(f"house_{i}", c["buildings"], (6, 3, 4), (x, z), m["earth"], rot_y=rot, mk7_nav="block"))
+        house_piece(dz, houses[i], x, z, rot, 6, 4)
+    hide(box("wall_south", c["buildings"], (20, 3, 1), (0, 22), m["earth"], mk7_nav="block"))
+    dz.kit.row("wall_straight", -10, 22, 10, 22, 3.0, along_y=False, d=1.4)
     for i, (x, z) in enumerate([(-22, 20), (-20, -2), (-5, -22), (8, -20), (22, 2), (24, 18), (-25, -22)]):
-        tree(f"tree_{i}", c["props"], x, z, m["wood"], m["leaves"])
+        nav_tree(f"tree_{i}", c["props"], x, z, dz, dz.rng)
+    # village clutter next to the houses and the wall, a well and a flag by the spawn
+    dz.k("building_well_red", -6, 4, 0.3, h=2.6)
+    flag(dz, "flag_red", -3, -3, math.pi / 2, 4.0)
+    for x, z, n in ((-15.5, 11, 4), (6.5, 13, 3), (17, -1, 3), (-8, 20.6, 3), (8, 20.6, 3)):
+        dz.clutter(x, z, n, 1.3)
+    river(dz, [(-30, -3), (3, 30)], -14, 5, 0.02)
+    border(dz, c["terrain"], 30)
+    dz.put(P.grass_tufts((-29, -29, 29, 29), 160, dz.rng, avoid=lambda x, y: abs(y - 14) < 3.5, m=dz.m), 0, 0)
+    dz.build(c["props"])
     plane("safe_zone_spawn", c["nav"], 10, 10, (0, 0), None, y=0.01, mk7_area="safe_zone", mk7_helper=True)
     marker("spawn_main", c["markers"], 0, 0, mk7_marker="spawn")
     marker("npc_drill_instructor", c["markers"], 3, 3, mk7_marker="npc", mk7_npc_id="drill_instructor")
     marker("portal_changan", c["markers"], 0, -27, mk7_marker="portal", mk7_target_zone="changan_outskirts", mk7_radius=2.5)
+
+
+def river(dz, spans, zc, width, y):
+    """Bank stones, reeds and water lilies along an east-west river (visual only)."""
+    for x0, x1 in spans:
+        n = int((x1 - x0) / 2.5)
+        for _ in range(n):
+            x = dz.rng.uniform(x0 + 0.5, x1 - 0.5)
+            side = dz.rng.choice((-1, 1))
+            zb = zc + side * (width / 2 + dz.rng.uniform(0.0, 0.5))
+            r = dz.rng.random()
+            if r < 0.45:
+                size = dz.rng.uniform(0.3, 0.6)
+                dz.k(dz.rng.choice(ROCKS), x, zb, dz.rng.uniform(0, math.tau), w=2 * size, d=1.8 * size)
+            elif r < 0.8:
+                dz.k(dz.rng.choice(("waterplant_A", "waterplant_B", "waterplant_C")), x, zb - side * 0.5,
+                     dz.rng.uniform(0, math.tau), h=dz.rng.uniform(0.5, 0.9))
+            else:
+                dz.k(dz.rng.choice(("waterlily_A", "waterlily_B")), x, zc + dz.rng.uniform(-1.4, 1.4),
+                     dz.rng.uniform(0, math.tau), w=dz.rng.uniform(0.6, 1.0), sy=1.0, y=y + 0.005)
 
 
 def changan_outskirts():
@@ -44,6 +206,7 @@ def changan_outskirts():
     rnd = random.Random(7)
     c = _colls()
     m = standard_materials()
+    dz = Dresser(11)
     plane("ground", c["terrain"], 130, 130, (0, 0), m["grass"], mk7_nav="walkable")
     plane("meadow_west", c["terrain"], 30, 26, (-32, 18), m["meadow"], y=0.01)
     plane("road_north", c["terrain"], 5, 32, (0, 14), m["dirt"], y=0.015)
@@ -51,44 +214,99 @@ def changan_outskirts():
     # River west→east with two fords (x -38..-32 and 14..20).
     for i, (x0, x1) in enumerate([(-65, -38), (-32, 14), (20, 65)]):
         plane(f"river_{i}", c["terrain"], x1 - x0, 5, ((x0 + x1) / 2, -3.5), m["water"], y=0.03, mk7_area="water")
+    river(dz, [(-65, -38), (-32, 14), (20, 65)], -3.5, 5, 0.03)
+    border(dz, c["terrain"], 65)
 
     # Training camp palisade: x -16..16, z 30..54, gate in the north wall.
-    wall("palisade_n_w", c["buildings"], -16, 30, -4, 30, m["palisade"])
-    wall("palisade_n_e", c["buildings"], 4, 30, 16, 30, m["palisade"])
-    wall("palisade_s", c["buildings"], -16, 54, 16, 54, m["palisade"])
-    wall("palisade_w", c["buildings"], -16, 30, -16, 54, m["palisade"])
-    wall("palisade_e", c["buildings"], 16, 30, 16, 54, m["palisade"])
+    nav_palisade("palisade_n_w", c["buildings"], -16, 30, -4, 30, dz)
+    nav_palisade("palisade_n_e", c["buildings"], 4, 30, 16, 30, dz)
+    nav_palisade("palisade_s", c["buildings"], -16, 54, 16, 54, dz)
+    nav_palisade("palisade_w", c["buildings"], -16, 30, -16, 54, dz)
+    nav_palisade("palisade_e", c["buildings"], 16, 30, 16, 54, dz)
     for i, x in enumerate([-4.6, 4.6]):
-        box(f"gate_tower_{i}", c["buildings"], (1.6, 5, 1.6), (x, 30), m["wood"], mk7_nav="block")
-    box("gate_banner", c["buildings"], (9.2, 0.8, 0.3), (0, 30), m["red"], y=4.6)
+        hide(box(f"gate_tower_{i}", c["buildings"], (1.6, 5, 1.6), (x, 30), m["wood"], mk7_nav="block"))
+        dz.k("building_tower_A_red", x, 30, 0.0, h=6.0, w=2.0, d=2.2)
+    for x in (-16, 16):  # corner watchtowers on the far side
+        dz.k("building_tower_base_red", x, 54, 0.0, h=3.6, w=1.6, d=1.6)
+    for x in (-3.4, 3.4):  # gate banners
+        flag(dz, "flag_red", x, 29.4, math.pi / 2, 4.4)
     for i, (x, z) in enumerate([(-11, 50), (-5, 50), (5, 50), (11, 50)]):
-        box(f"tent_{i}", c["buildings"], (4, 2.2, 3), (x, z), m["canvas"], mk7_nav="block")
-    box("command_tent", c["buildings"], (6, 3, 4), (-11, 36), m["red"], mk7_nav="block")
-    box("weapon_rack", c["props"], (3, 1.4, 0.6), (9, 36), m["wood"], mk7_nav="block")
+        hide(box(f"tent_{i}", c["buildings"], (4, 2.2, 3), (x, z), m["canvas"], mk7_nav="block"))
+        dz.k("tent", x, z, 0.0, w=4.0, d=3.0, sy=2.7 / 0.516)
+        dz.clutter(x, z, 4, 1.3)  # supplies under the canopy
+    hide(box("command_tent", c["buildings"], (6, 3, 4), (-11, 36), m["red"], mk7_nav="block"))
+    dz.k("building_barracks_red", -11, 36, 0.0, fit=(6.0, 4.6))
+    hide(box("weapon_rack", c["props"], (3, 1.4, 0.6), (9, 36), m["wood"], mk7_nav="block"))
+    for x in (8.25, 9.75):
+        dz.k("weaponrack", x, 36, 0.0, w=1.5, d=0.6, sy=1.7 / 0.24)
+    dz.k("bucket_arrows", 11.0, 36.2, 0.4, h=1.0)
+    flag(dz, "flag_red", 0, 42.5, math.pi / 2, 6.5)
+    # lived-in camp: a well, supplies along the walls, training targets
+    dz.k("building_well_red", 11.5, 41.5, -0.4, h=2.6)
+    for x, z, n in ((-14.3, 31.8, 5), (14.3, 31.8, 4), (-14.3, 41, 4), (14.4, 47, 4), (-6.5, 36.2, 3), (-14.3, 46, 4),
+                    (0, 52.6, 4)):
+        dz.clutter(x, z, n, 1.2)
+    dz.k("crate_long_C", -12.6, 44, 1.6, h=0.9)
+    dz.k("resource_lumber", -13.8, 51.6, 0.1, h=0.9)
+    for i, x in enumerate((6.5, 9.0, 11.5)):
+        dz.k("target", x, 31.6, 0.0, h=1.9)
     plane("safe_zone_camp", c["nav"], 32, 24, (0, 42), None, y=0.01, mk7_area="safe_zone", mk7_helper=True)
 
     # Trial ground of the six schools (east)
     plane("trial_floor", c["terrain"], 22, 16, (41, 24), m["stone"], y=0.02)
+    colours = ("flag_blue", "flag_green", "flag_yellow", "flag_red", "flag_blue", "flag_red")
     for i, x in enumerate([33, 36, 39, 42, 45, 48]):
-        box(f"school_pillar_{i}", c["buildings"], (0.8, 3.2, 0.8), (x + 1.2, 16), m["red"], mk7_nav="block")
+        hide(box(f"school_pillar_{i}", c["buildings"], (0.8, 3.2, 0.8), (x + 1.2, 16), m["red"], mk7_nav="block"))
+        dz.k("resource_stone", x + 1.2, 16, 0.3 * i, w=1.0, d=0.9, sy=2.0)
+        flag(dz, colours[i], x + 1.2, 16, math.pi / 2, 4.2, y=0.4)
+    for z in (22, 26, 30):
+        dz.k("target", 51, z, -math.pi / 2, h=1.9)
+    dz.k("weaponrack", 31, 26, math.pi / 2, w=1.5, d=0.6, sy=1.7 / 0.24)
+    dz.k("weaponrack", 31, 28, math.pi / 2, w=1.5, d=0.6, sy=1.7 / 0.24)
+    for x, z, n in ((31.2, 31, 3), (51, 16.5, 3)):
+        dz.clutter(x, z, n, 0.9)
     plane("safe_zone_trial", c["nav"], 22, 6, (41, 18), None, y=0.01, mk7_area="safe_zone", mk7_helper=True)
     marker("area_trial_ground", c["markers"], 41, 24, mk7_marker="area", mk7_radius=12)
 
     # Farmhouses along the road
+    farms = ("building_home_A_yellow", "building_home_B_yellow", "building_home_A_yellow")
     for i, (x, z, rot) in enumerate([(9, 8, 0.0), (-9, 12, 0.0), (12, 16, math.pi / 2)]):
-        box(f"farmhouse_{i}", c["buildings"], (6, 3, 4.5), (x, z), m["earth"], rot_y=rot, mk7_nav="block")
-        box(f"farmhouse_{i}_roof", c["buildings"], (7, 0.6, 5.5), (x, z), m["roof"], y=3.3, rot_y=rot)
+        hide(box(f"farmhouse_{i}", c["buildings"], (6, 3, 4.5), (x, z), m["earth"], rot_y=rot, mk7_nav="block"))
+        house_piece(dz, farms[i], x, z, rot, 6, 4.5)
+    dz.k("building_well_yellow", 4.6, 14.5, 0.5, h=2.6)
+    dz.k("wheelbarrow", -5.2, 13.8, 0.8, h=0.9)
+    for x, z, n in ((5.2, 6.8, 3), (-12.8, 9.6, 3), (15.5, 13, 3)):
+        dz.clutter(x, z, n, 1.0)
+    # a fenced field behind the farms
+    for x0, z0, x1, z1 in ((-17, 3, -4, 3), (-17, 3, -17, 8), (6, 1, 15, 1), (15, 1, 15, 5)):
+        dz.kit.row("fence_wood_straight", x0, z0, x1, z1, 1.2)
 
     # Bandit woods (north-west) and wolf hollow (north-east)
     for i in range(26):
         ang, r = rnd.uniform(0, math.tau), rnd.uniform(6, 22)
         x, z = -26 + math.cos(ang) * r, -32 + math.sin(ang) * r
-        tree(f"woods_tree_{i}", c["props"], x, z, m["wood"], m["leaves"], rnd.uniform(0.9, 1.3))
+        nav_tree(f"woods_tree_{i}", c["props"], x, z, dz, dz.rng, rnd.uniform(0.9, 1.3), kind="pine" if i % 3 else "broad")
+    huts = ("building_destroyed", "building_home_A_yellow", "building_destroyed")
     for i in range(3):
-        box(f"bandit_hut_{i}", c["buildings"], (4, 2.4, 3), (-30 + i * 6, -44), m["wood"], mk7_nav="block")
+        hide(box(f"bandit_hut_{i}", c["buildings"], (4, 2.4, 3), (-30 + i * 6, -44), m["wood"], mk7_nav="block"))
+        if huts[i] == "building_destroyed":
+            dz.k(huts[i], -30 + i * 6, -44, math.pi * i / 2, w=4.4, d=3.4, sy=3.4)
+        else:
+            dz.k(huts[i], -30 + i * 6, -44, 0.0, w=3.8, d=3.0, sy=4.4)
+    for x, z, n in ((-27, -40.5, 4), (-21, -40.5, 3), (-33, -41, 3)):
+        dz.clutter(x, z, n, 1.2)
+    dz.k("resource_lumber", -24, -39.8, 0.2, h=0.9)
+    for x, z in ((-15, -38), (-13, -41), (-16.5, -42), (-12, -36.5)):  # felled trees
+        dz.k(dz.rng.choice(("tree_single_A_cut", "tree_single_B_cut")), x, z, dz.rng.uniform(0, math.tau), h=0.9)
+    flag(dz, "flag_green", -24, -47.4, math.pi / 2, 3.6)
     for i in range(16):
         ang, r = rnd.uniform(0, math.tau), rnd.uniform(13, 20)
-        rock(f"hollow_rock_{i}", c["props"], 30 + math.cos(ang) * r, -34 + math.sin(ang) * r, m["stone"], rnd.uniform(0.9, 1.8))
+        nav_rock(f"hollow_rock_{i}", c["props"], 30 + math.cos(ang) * r, -34 + math.sin(ang) * r, dz, dz.rng, rnd.uniform(0.9, 1.8))
+    for _ in range(14):  # pebbles and stumps in the hollow
+        ang, r = dz.rng.uniform(0, math.tau), dz.rng.uniform(4, 21)
+        x, z = 30 + math.cos(ang) * r, -34 + math.sin(ang) * r
+        size = dz.rng.uniform(0.25, 0.55)
+        dz.k(dz.rng.choice(ROCKS), x, z, dz.rng.uniform(0, math.tau), w=2 * size, d=1.8 * size)
     for i in range(18):
         x, z = rnd.uniform(-60, 60), rnd.uniform(-60, 60)
         if abs(x) < 22 and 24 < z < 60:
@@ -97,7 +315,15 @@ def changan_outskirts():
             continue  # keep the trial ground clear
         if -5 < z < 0:
             continue  # not in the river
-        tree(f"tree_{i}", c["props"], x, z, m["wood"], m["leaves"], rnd.uniform(0.8, 1.2))
+        nav_tree(f"tree_{i}", c["props"], x, z, dz, dz.rng, rnd.uniform(0.8, 1.2))
+
+    def busy(x, y):  # Blender (x, y) = game (x, -z)
+        z = -y
+        return (abs(x) < 17 and 29 < z < 55) or (29 < x < 53 and 15 < z < 33) or -6.5 < z < -0.5 or (abs(x) < 3 and -2 < z < 31) \
+            or (4 < x < 36 and 19.5 < z < 24.5)
+
+    dz.put(P.grass_tufts((-63, -63, 63, 63), 700, dz.rng, avoid=busy, m=dz.m), 0, 0)
+    dz.build(c["props"])
 
     marker("spawn_camp", c["markers"], 0, 46, mk7_marker="spawn")
     marker("npc_drill_instructor", c["markers"], 3, 40, mk7_marker="npc", mk7_npc_id="drill_instructor")
@@ -113,14 +339,32 @@ def graduation_camp():
     reset()
     c = _colls()
     m = standard_materials()
+    dz = Dresser(5)
     plane("ground", c["terrain"], 44, 44, (0, 0), m["dirt"], mk7_nav="walkable")
-    wall("stockade_n", c["buildings"], -21, -21, 21, -21, m["palisade"], height=3.2)
-    wall("stockade_s", c["buildings"], -21, 21, 21, 21, m["palisade"], height=3.2)
-    wall("stockade_w", c["buildings"], -21, -21, -21, 21, m["palisade"], height=3.2)
-    wall("stockade_e", c["buildings"], 21, -21, 21, 21, m["palisade"], height=3.2)
+    nav_palisade("stockade_n", c["buildings"], -21, -21, 21, -21, dz, height=3.2)
+    nav_palisade("stockade_s", c["buildings"], -21, 21, 21, 21, dz, height=3.2)
+    nav_palisade("stockade_w", c["buildings"], -21, -21, -21, 21, dz, height=3.2)
+    nav_palisade("stockade_e", c["buildings"], 21, -21, 21, 21, dz, height=3.2)
+    for x, z in ((-21, -21), (21, -21), (-21, 21), (21, 21)):
+        dz.k("building_tower_base_green", x, z, 0.0, h=4.2, w=2.0, d=2.0)
     for i, (x, z) in enumerate([(-12, -14), (12, -14), (-14, 2), (14, 2)]):
-        box(f"bandit_tent_{i}", c["buildings"], (4, 2.4, 3.5), (x, z), m["canvas"], mk7_nav="block")
-    box("chief_banner", c["buildings"], (0.4, 5, 0.4), (0, -15), m["red"], mk7_nav="block")
+        hide(box(f"bandit_tent_{i}", c["buildings"], (4, 2.4, 3.5), (x, z), m["canvas"], mk7_nav="block"))
+        dz.k("tent", x, z, 0.0, w=4.0, d=3.5, sy=2.9 / 0.516)
+        dz.clutter(x, z, 4, 1.4)
+    hide(box("chief_banner", c["buildings"], (0.4, 5, 0.4), (0, -15), m["red"], mk7_nav="block"))
+    flag(dz, "flag_green", 0, -15, math.pi / 2, 5.5)
+    for i in range(10):
+        x, z = dz.rng.uniform(-18, 18), dz.rng.uniform(-18, 18)
+        if abs(x) < 4 or abs(z - 2) < 4:
+            continue
+        size = dz.rng.uniform(0.3, 0.6)
+        dz.k(dz.rng.choice(ROCKS), x, z, dz.rng.uniform(0, math.tau), w=2 * size, d=1.8 * size)
+    for x, z, n in ((-18.5, -18.5, 5), (18.5, -18.5, 4), (-18.5, 12, 4), (18.5, 12, 4), (-5, -18.6, 3), (6, -18.6, 3)):
+        dz.clutter(x, z, n, 1.4)
+    dz.k("weaponrack", -3.5, -18.8, 0.0, w=1.5, d=0.6, sy=1.7 / 0.24)
+    dz.k("resource_lumber", 9, -18.6, 0.0, h=0.9)
+    border(dz, c["terrain"], 22, depth=14)
+    dz.build(c["props"])
     marker("spawn_entry", c["markers"], 0, 16, mk7_marker="spawn")
 
 

@@ -104,6 +104,8 @@ export interface GameUiOptions {
   zoneId?: string;
   /** Phase 7: top-up REST calls for the playing character (no top-up window content without it). */
   payments?: TopupApi;
+  /** Top-left HUD slot: when given, the player box (level, HP/MP/EXP) and the menu row below it sit here. */
+  topBar?: HTMLElement;
 }
 
 export interface GameUi {
@@ -306,6 +308,14 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.mall", "menu.mallHint", mall), // phase 7
     wallet.el, // phase 7
   );
+  const top = options.topBar ? h("div", { class: "gui-top" }, hud.frame) : null;
+  if (top) {
+    // Top-left box: the bag button joins the menu row, and the whole menu sits inside the player box.
+    menu.classList.add("gui-menu-top");
+    menu.prepend(hud.bagButton);
+    hud.frame.append(menu);
+    options.topBar!.append(top);
+  }
   const instanceBar = options.instance
     ? h(
         "div",
@@ -329,9 +339,9 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     instanceBar,
     botIndicator.el,
     tracker.el,
-    hud.frame,
+    top ? null : hud.frame,
     hotbar.el,
-    menu,
+    top ? null : menu,
     toasts.el,
     inventory.el,
     ...windows.map((w) => w.el),
@@ -673,6 +683,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       mall.dispose(); // phase 7
       wallet.dispose(); // phase 7
       gui.remove();
+      top?.remove();
     },
   };
 }

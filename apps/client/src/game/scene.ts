@@ -115,7 +115,7 @@ export class GameScene {
     } catch (err) {
       console.warn("zone glb failed to load, using a flat test ground", err);
       const ground = CreateGround("ground", { width: 60, height: 60 }, this.scene);
-      const mat = new StandardMaterial("groundMat", this.scene);
+      const mat = new StandardMaterial("grass", this.scene);
       mat.diffuseColor = Color3.FromHexString("#6b8c47");
       ground.material = mat;
       ground.receiveShadows = true;

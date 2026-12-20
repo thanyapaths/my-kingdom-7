@@ -22,12 +22,13 @@ import {
 } from "./autoplay.ts";
 import { GameScene } from "./scene.ts";
 import { Input } from "./input.ts";
-import { EntityWorld, groundAt, type EntityState, type EntityView } from "./entities.ts";
+import { CHARACTER_MODELS, EntityWorld, groundAt, type EntityState, type EntityView } from "./entities.ts";
 import { FloatingText, hitText, isDebuff, skillColor, WorldMarkers, type FxEvent } from "./fx.ts";
 import { skillDef, skillName } from "../ui/game/progression.ts";
 import { INTERP_DELAY_MS } from "./interp.ts";
 import { Predictor } from "./prediction.ts";
 import { loadZoneData, type ZoneClientData } from "./zones.ts";
+import { Minimap } from "./minimap.ts";
 
 const GAME_URL = import.meta.env.VITE_GAME_URL ?? "ws://localhost:2567";
 /** Own player in follow mode (click-to-move / auto-attack) is rendered only slightly in the past. */
@@ -42,7 +43,10 @@ interface SceneHooks {
 function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, hooks: SceneHooks) {
   canvas.style.display = "block";
   const game = new GameScene(canvas);
-  const fps = h("span", { class: "fps" }, "-- fps");
+  // Small frame counter in the bottom-right corner.
+  const fps = h("span", { class: "fps", "aria-hidden": "true" }, "-- fps");
+  // Top-left column: the game UI puts the player box (HP/MP/EXP) here with the menu on the row below.
+  const topSlot = h("div", { class: "hud-left" });
   const notice = h("p", { class: "notice", role: "status" });
   const rotate = h("input", { type: "checkbox" }) as HTMLInputElement;
   rotate.checked = game.cam.rotationEnabled;
@@ -54,24 +58,42 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
   const ink = h("input", { type: "checkbox" }) as HTMLInputElement;
   ink.checked = game.ink.current > 0;
   ink.addEventListener("change", () => game.setInkQuality(ink.checked ? 2 : 0));
+  const minimap = new Minimap();
   const hud = h(
     "div",
     { class: "hud" },
     h(
       "div",
-      { class: "hud-top" },
-      h("strong", {}, title),
-      fps,
-      h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
-      h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
-      h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
+      { class: "hud-right" },
+      h(
+        "div",
+        { class: "hud-top" },
+        h("strong", {}, title),
+        h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
+        h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
+        h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
+      ),
+      minimap.el,
     ),
+    topSlot,
     h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
     notice,
+    fps,
   );
   // The in-game UI (bars, inventory, toasts) mounts here; the world overlay (damage numbers) lives in the HUD.
   const uiRoot = h("div", { class: "game-ui" });
   mount(ui, hud, uiRoot);
+  // Panels below the top HUD start at --hud-top (under the player box + menu) or --hud-right-top (under the
+  // settings bar, right column), so a taller or wrapped HUD pushes them down.
+  const topBar = hud.querySelector<HTMLElement>(".hud-right")!;
+  const syncTop = () => {
+    const css = document.documentElement.style;
+    css.setProperty("--hud-top", `${Math.ceil(topSlot.getBoundingClientRect().bottom) + 8}px`);
+    css.setProperty("--hud-right-top", `${Math.ceil(topBar.getBoundingClientRect().bottom) + 8}px`);
+  };
+  const topObserver = new ResizeObserver(syncTop);
+  topObserver.observe(topBar);
+  topObserver.observe(topSlot);
   const fx = new FloatingText(hud, game.scene, canvas);
   const markers = new WorldMarkers(game.scene);
   const input = new Input((key) => {
@@ -89,8 +111,18 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     input,
     notice,
     uiRoot,
+    topSlot,
+    minimap,
     fx,
     markers,
+    /** Minimap: you, and every other living entity in view, turned to match the camera. */
+    tickMinimap(dt: number, world: EntityWorld) {
+      const me = world.self?.anchor.position ?? null;
+      const dots = [...world.views.values()]
+        .filter((v) => v !== world.self && v.alive)
+        .map((v) => ({ kind: v.state.kind, x: v.anchor.position.x, z: v.anchor.position.z }));
+      minimap.update(dt, me, dots, game.cam.camera.alpha);
+    },
     tickHud(dt: number) {
       fpsTimer += dt;
       if (fpsTimer > 0.5) {
@@ -99,6 +131,9 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       }
     },
     dispose() {
+      topObserver.disconnect();
+      document.documentElement.style.removeProperty("--hud-top");
+      document.documentElement.style.removeProperty("--hud-right-top");
       input.dispose();
       canvas.removeEventListener("wheel", onWheel);
       fx.dispose();
@@ -321,7 +356,7 @@ export async function startOnline(
     },
   });
   // Warm the shared models while connecting.
-  for (const m of ["characters/humanoid.glb", "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
+  for (const m of [...CHARACTER_MODELS, "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
     void s.game.models.load(m);
   const client = new Client(GAME_URL.replace(/^ws/, "http"));
 
@@ -338,6 +373,7 @@ export async function startOnline(
     }
     await s.game.loadZone(zone.def.scene);
     if (leaving) return;
+    s.minimap.setZone(zone.grid, zone.def.name[getLocale()]);
     if (!api.token) await api.refresh();
     let r: Room;
     try {
@@ -444,7 +480,13 @@ export async function startOnline(
       order: (id: string) => api.paymentOrder(id),
       simulate: (id: string) => api.simulatePayment(id),
     };
-    const gameUi = mountGameUi(s.uiRoot, r, { castSkill, instance: isInstance, zoneId, payments });
+    const gameUi = mountGameUi(s.uiRoot, r, {
+      castSkill,
+      instance: isInstance,
+      zoneId,
+      payments,
+      topBar: s.topSlot,
+    });
     cleanups.push(() => gameUi.dispose());
     // Esc cancels a pending ground placement before anything else.
     const onPlaceKey = (e: KeyboardEvent) => {
@@ -659,6 +701,7 @@ export async function startOnline(
         pointer.update();
         updateTargetRing(s, world);
         if (self) s.game.cam.update(dt, self.anchor.position);
+        s.tickMinimap(realDt, world);
       },
       manual: manualOverride,
       dispose() {
@@ -743,8 +786,12 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     },
     onEscape: () => (goal = null),
   });
-  const zone = await loadZoneData("test_plain");
+  // `?sandbox&zone=changan_outskirts` previews another zone; the test cast stands around its spawn point.
+  const zoneParam = new URLSearchParams(location.search).get("zone");
+  const zoneId = zoneParam && gameData().maps.some((m) => m.id === zoneParam) ? zoneParam : "test_plain";
+  const zone = await loadZoneData(zoneId);
   await s.game.loadZone(zone.def.scene);
+  s.minimap.setZone(zone.grid, zone.def.name[getLocale()]);
   Object.assign(self, zone.spawn);
   const world = new EntityWorld(s.game.scene, s.game.models, s.game.shadows);
   world.selfId = "self";
@@ -786,12 +833,18 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     ["bandit", base({ defId: "bandit_scout", x: -6, z: 7, hp: 140, maxHp: 140 })],
     ["chief", base({ defId: "bandit_chief", x: -10, z: 9, hp: 1600, maxHp: 1600 })],
     ["npc", base({ kind: "npc", defId: "drill_instructor", x: 3, z: 3 })],
+    ["merchant", base({ kind: "npc", defId: "camp_merchant", x: -2, z: 3.5 })],
+    ["master", base({ kind: "npc", defId: "master_taoist", x: 0.5, z: 4.5 })],
     [
       "other",
       base({ kind: "player", name: "Wanderer", level: 3, x: -3, z: -4, weapon: "weapons/spear.glb" }),
     ],
   ]);
-  for (const st of states.values()) {
+  for (const [id, st] of states) {
+    if (id !== "self") {
+      st.x += zone.spawn.x;
+      st.z += zone.spawn.z;
+    }
     const def = gameData().monsters.find((m) => m.id === st.defId);
     if (def) Object.assign(st, { name: def.name.en, level: def.level });
   }
@@ -874,8 +927,8 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     const boar = states.get("boar")!;
     if (!boar.dead)
       Object.assign(boar, {
-        x: 8 + Math.cos(time * 0.6) * 4,
-        z: 6 + Math.sin(time * 0.6) * 4,
+        x: zone.spawn.x + 8 + Math.cos(time * 0.6) * 4,
+        z: zone.spawn.z + 6 + Math.sin(time * 0.6) * 4,
         facing: Math.atan2(-Math.sin(time * 0.6), Math.cos(time * 0.6)),
         moving: true,
       });
@@ -888,6 +941,7 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     s.markers.update(now, dt);
     if (world.self) s.game.cam.update(dt, world.self.anchor.position);
     s.fx.update(now, s.game.cam.camera);
+    s.tickMinimap(dt, world);
     s.tickHud(dt);
   });
 }

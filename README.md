@@ -40,7 +40,7 @@ apps/api-server     Fastify — auth, บัญชี, ตัวละคร
 apps/game-server    Colyseus — room ต่อโซน, 20 tick/วินาที; sim/ (World, A*, spatial hash, AI มอน), store.ts (ไอเทม/เงิน + ledger), rates.ts (ตัวคูณ hot reload)
 packages/shared     data/ (JSON ค่าเกม), schemas/ (Zod), formulas/ (สูตร + navgrid), auth/ (JWT)
 packages/db         Prisma schema + migrations
-tools/map-pipeline  สคริปต์ Blender (ฉาก + โมเดล placeholder) + ตัวแปลง source.glb → client glb / navgrid / meta
+tools/map-pipeline  สคริปต์ Blender/แปลงแพ็ก CC0 (ฉาก ตัวละคร มอน อาวุธ) + ตัวแปลง source.glb → client glb / navgrid / meta
 tools/loadtest      บอท load test (Colyseus client)
 locales/            ข้อความในเกม th.json / en.json
 ```
@@ -66,7 +66,7 @@ locales/            ข้อความในเกม th.json / en.json
 **เฟส 2**
 
 - [x] โซนแรก ชานเมืองฉางอาน (ค่ายฝึก + ทุ่งหมูป่า ป่าโจร หุบหมาป่า แม่น้ำมีจุดข้าม) สร้างจาก Blender ผ่าน map pipeline
-- [x] โมเดล placeholder ใช้ rig มาตรฐาน 17 กระดูก + อนิเมชัน ยืน/เดิน/วิ่ง/โจมตี/ตาย, อาวุธ 4 แบบติดที่ `attach_hand_R`
+- [x] โมเดลใช้ rig มาตรฐาน 17 กระดูก + อนิเมชัน ยืน/เดิน/วิ่ง/โจมตี/ตาย, อาวุธ 4 แบบติดที่ `attach_hand_R` (ตอนนี้เป็นโมเดลจริงแล้ว ดูหัวข้อ "โมเดลตัวละครและฉาก")
 - [x] เดินด้วย WASD (ส่งแค่ทิศ) และคลิกพื้น (A* บน navgrid ฝั่ง server มีงบ node ต่อ tick)
 - [x] ส่งตำแหน่งปลอม / เดินทะลุกำแพงหรือลงน้ำ → server ไม่ยอม (ทดสอบใน `apps/game-server/test/room.test.ts`)
 - [x] มอน 3 ชนิด + บอส (AI ฝั่ง server: หลับ/เดินเล่น/ไล่/โจมตี/ดึงกลับ), โจมตีปกติ, EXP/เลเวล, ปราณ, ตายแล้วเกิดใหม่
@@ -143,6 +143,32 @@ locales/            ข้อความในเกม th.json / en.json
 | `PAYMENT_PROVIDER`                  | `none` (ปิดเติมเงิน, ค่าเริ่มต้น) หรือ `mock` (dev/test เท่านั้น — ถ้า `NODE_ENV=production` server ไม่ยอมเปิด) |
 | `MOCK_PAYMENT_WEBHOOK_SECRET`       | กุญแจ HMAC ที่ mock ใช้เซ็น webhook (≥ 32 ตัวอักษร สุ่มเอง ห้าม commit)                                     |
 | `PAYMENT_WEBHOOK_TOLERANCE_SECONDS` | webhook ที่ timestamp ห่างจากนาฬิกา server เกินนี้ถูกปฏิเสธ (กันส่งซ้ำ) ค่าเริ่มต้น 300                           |
+
+## โมเดลตัวละครและฉาก (ลายเส้นหมึก)
+
+โมเดลมาจากแพ็กฟรีไลเซนส์ CC0 (KayKit ของ Kay Lousberg และ Quaternius ดูรายชื่อใน `apps/client/public/assets/CREDITS.md`) แปลงด้วยสคริปต์ใน `tools/map-pipeline` ส่วนที่ยังสร้างเองด้วยสคริปต์ Blender คือหมูป่า หุ่นฟาง ทวน พัด และกอหญ้า ตัวแพ็กไม่ได้ commit เข้า repo มีแค่ไฟล์ที่แปลงแล้ว ไม่ใช้ asset ที่ริปมาจากเกมอื่น
+
+- **ตัวละคร** มาจาก KayKit Character Pack: Adventurers ของ Kay Lousberg (CC0 ดู `apps/client/public/assets/CREDITS.md`) แปลงด้วย `tools/map-pipeline/src/kaykit.ts` เป็น 5 ตัวบน rig เดียวกัน: `rogue.glb` (ผู้เล่น), `knight.glb` (ครูฝึก ทูต ทหารรับจ้าง ขุนพล), `mage.glb` ตัดหมวกแม่มดออกให้เป็นบัณฑิตมวยผม (อาจารย์สำนัก พ่อค้า ขุนพลที่ถือพัด), `barbarian.glb` (หัวหน้าโจร ช่างตีเหล็ก), `rogue_hooded.glb` (โจร) — เก็บแค่ท่า idle/walk/run/attack/die, ถอดอาวุธที่ติดมากับตัว, เพิ่มจุด `attach_hand_R` ที่ `handslot.r`; ตัวละครใช้ texture atlas จึงย้อมสีได้เฉพาะผ้าคลุมหลัง (วัสดุ `cloth`) ตาม NPC/สาย/ขุนพล
+- **มอน**: หมาป่า (Ultimate Animated Animals) และหมูป่า (หมูจาก Lowpoly Animated Farm Animal Pack ย้อมสีเข้มและเพิ่มเขี้ยว) มาจาก Quaternius (CC0) แปลงด้วย `blender/import_monsters.py`; หุ่นฟางยังสร้างใน `blender/make_models.py`
+- **อาวุธ** (`src/kaykit.ts`): ดาบและหน้าไม้จาก KayKit, ทวนพู่แดงและพัดสร้างในสคริปต์ — ทุกชิ้นอยู่ในพิกัดของ `handslot.r` (ด้ามที่จุดกำเนิด ใบไปทาง +Y); ทวนกับพัดหมุนให้ตั้งตรงข้างตัวในท่า idle
+- **ฉาก** (`blender/scenes.py`, `blender/mk7_kaykit.py`): ใช้ชิ้นส่วนจาก [KayKit Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) ของ Kay Lousberg (CC0, ดู `apps/client/public/assets/CREDITS.md`) — บ้าน หอคอยประตูค่าย ค่ายบัญชาการ (barracks) เต็นท์ รั้วไม้ กำแพงหิน ธงสำนัก เป้าซ้อมยิง ชั้นวางอาวุธ บ่อน้ำ ถัง ลัง กระสอบ ต้นไม้ หิน พืชน้ำ และแนวป่า/ภูเขานอกขอบแผนที่ ปรับขนาดเป็นเมตร (ตัวละครสูง ~2 m บ้าน ~6 × 4.5 m) ใช้ texture atlas เดียวกันทั้งโซน; กอหญ้ายังเป็นแบบ procedural (`mk7_props.py`) — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
+- ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
+
+สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`) — ฉากต้องมีแพ็ก KayKit อยู่ใน `$MK7_KAYKIT_DIR` (ค่าเริ่มต้น `/tmp/kk`; ไม่ commit แพ็กเข้า repo มีแค่ไฟล์โซนที่สร้างแล้ว):
+
+```bash
+git clone --depth 1 https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0 /tmp/kk/KayKit-Medieval-Hexagon-Pack-1.0
+# ตัวละครและอาวุธ: ดาวน์โหลด KayKit Character Pack: Adventurers 1.0 (https://kaylousberg.itch.io/kaykit-adventurers
+# หรือ github.com/KayKit-Game-Assets) แล้วชี้ไปที่โฟลเดอร์ที่แตกไฟล์ (ไม่ commit ตัวแพ็กเข้า repo)
+pnpm --filter @mk7/map-pipeline kaykit /abs/path/KayKit-Character-Pack-Adventures-1.0   # เขียนลง apps/client/public/assets
+# หมาป่า/หมูป่า: โฟลเดอร์ที่มี Wolf.gltf (Ultimate Animated Animals) และ Pig.gltf + Pig.bin (Lowpoly Animated Farm Animal Pack) ของ Quaternius
+python tools/map-pipeline/blender/import_monsters.py -- /abs/path/glTF apps/client/public/assets
+python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
+for z in test_plain changan_outskirts graduation_camp; do
+  python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb
+  pnpm map:build $z
+done
+```
 
 ## สิ่งที่ยังค้าง / ตัดสินใจภายหลัง
 

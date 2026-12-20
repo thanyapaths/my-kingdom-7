@@ -193,6 +193,12 @@ button.small {
   align-items: end;
 }
 
+/* Bottom edges (+ a gap) of the top-left player box + menu and of the top-right settings bar; session.ts keeps
+   them in step with the HUD's real size. */
+:root {
+  --hud-top: 200px;
+  --hud-right-top: 56px;
+}
 .hud {
   position: fixed;
   inset: 0;
@@ -202,22 +208,78 @@ button.small {
 .hud > * {
   pointer-events: auto;
 }
-.hud-top {
+/* Top-right column: name + settings bar, minimap under it. */
+.hud > .hud-right {
   position: absolute;
   top: 10px;
-  left: 10px;
+  right: 10px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  pointer-events: none;
+}
+.hud-right > * {
+  pointer-events: auto;
+}
+.minimap {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.minimap-canvas {
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  box-shadow:
+    0 0 0 3px var(--paper-2),
+    0 0 0 4px var(--ink),
+    0 6px 16px rgba(0, 0, 0, 0.3);
+}
+.minimap-name {
+  padding: 1px 10px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  background: rgba(239, 230, 210, 0.9);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+}
+.minimap-name:empty {
+  display: none;
+}
+.hud-top {
   display: flex;
-  gap: 14px;
+  gap: 10px;
   align-items: center;
   padding: 6px 12px;
   background: rgba(239, 230, 210, 0.88);
   border: 1px solid var(--ink);
   border-radius: 4px;
 }
+.hud-top > .check.small,
+.hud-top > button.small {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.hud-top > button.small {
+  padding: 3px 8px;
+}
+/* Top-left column: player box (30% wide) with the menu on the row below; leaves room for the right column. */
+.hud > .hud-left {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: calc(100vw - 310px);
+  pointer-events: none;
+}
 .fps {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
   font-variant-numeric: tabular-nums;
-  font-size: 0.85rem;
-  min-width: 56px;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  pointer-events: none;
 }
 .controls {
   position: absolute;
@@ -232,7 +294,7 @@ button.small {
 }
 .notice {
   position: absolute;
-  top: 60px;
+  top: calc(var(--hud-top) + 4px);
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
@@ -393,7 +455,7 @@ button.small {
 /* rate events */
 .gui-events {
   position: absolute;
-  top: 10px;
+  top: var(--hud-top);
   left: 50%;
   transform: translateX(-50%);
   display: grid;
@@ -521,11 +583,11 @@ button.small {
 /* windows */
 .gui-window {
   position: absolute;
-  top: 56px;
+  top: var(--hud-top);
   right: 12px;
   width: 620px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 68px);
+  max-height: calc(100vh - var(--hud-top) - 12px);
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -544,6 +606,14 @@ button.small {
   background: var(--indigo);
   color: #fff7e8;
   border-bottom: 2px solid var(--imperial);
+}
+.gui-drag-handle {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.gui-dragging .gui-drag-handle {
+  cursor: grabbing;
 }
 .gui-window-head h2 {
   font-size: 1rem;
@@ -1198,9 +1268,52 @@ span.gui-cell.empty {
   background: var(--indigo);
   border-color: var(--imperial);
 }
+/* Player box + menu in the top-left HUD column (session.ts). */
+.gui-top {
+  --indigo: #2c3e6b;
+  --imperial: #e0b12f;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  font-size: 14px;
+}
+.gui-top > * {
+  pointer-events: auto;
+}
+.gui-top .gui-frame {
+  position: static;
+  width: 30vw;
+  min-width: 280px;
+  box-sizing: border-box;
+}
+.gui-top .gui-level {
+  white-space: nowrap;
+}
+.gui-menu.gui-menu-top {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed #b9a77f;
+}
+.gui-menu-top .gui-bag-btn {
+  margin-top: 0;
+}
+.gui-menu-top button {
+  white-space: nowrap;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+}
+.gui-menu.gui-menu-top button.gui-wallet {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
 .gui-instance {
   position: absolute;
-  top: 52px;
+  top: calc(var(--hud-top) + 42px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1218,10 +1331,10 @@ span.gui-cell.empty {
 /* quest tracker */
 .gui-tracker {
   position: absolute;
-  top: 56px;
+  top: var(--hud-right-top);
   right: 12px;
   width: 270px;
-  max-height: calc(100vh - 220px);
+  max-height: calc(100vh - var(--hud-right-top) - 164px);
   overflow: auto;
   padding: 6px 10px 8px;
   background: rgba(30, 24, 20, 0.62);
@@ -1761,7 +1874,7 @@ span.gui-cell.empty {
 /* phase 4: loyal guard (bot) and training camp */
 .gui-bot-ind {
   position: absolute;
-  top: 88px;
+  top: calc(var(--hud-top) + 78px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;

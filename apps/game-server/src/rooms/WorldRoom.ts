@@ -727,6 +727,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       e.x = p.x;
       e.z = p.z;
       e.hp = e.maxHp = 1;
+      e.facing = 0;
       const id = `n:f:${p.npcId}`;
       this.npcPos.set(p.npcId, { x: p.x, z: p.z });
       this.state.entities.set(id, e);
@@ -758,6 +759,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       e.x = p.x;
       e.z = p.z;
       e.hp = e.maxHp = 1;
+      e.facing = 0;
       const id = `n:c:${p.npcId}`;
       this.npcPos.set(p.npcId, { x: p.x, z: p.z });
       this.state.entities.set(id, e);
@@ -793,6 +795,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
       e.x = n.x;
       e.z = n.z;
       e.hp = e.maxHp = 1;
+      e.facing = 0;
       const id = `n:${n.id}`;
       this.npcPos.set(n.npcId, { x: n.x, z: n.z });
       this.state.entities.set(id, e);

@@ -14,13 +14,13 @@ export interface ModelInstance {
   root: TransformNode;
   meshes: AbstractMesh[];
   anims: Map<string, AnimationGroup>;
-  /** Weapon attach point (`attach_hand_R` under bone `hand.R`) if the model has one. */
+  /** Weapon attach point (`attach_hand_R` under bone `handslot.r`) if the model has one. */
   handR: TransformNode | null;
   dispose(): void;
 }
 
 export interface InstanceOptions {
-  /** Recolour the material whose name contains "cloth" (bandits, NPCs share the humanoid model). */
+  /** Recolour the material whose name contains "cloth" (the cape: NPCs, bandits and followers share models). */
   clothTint?: string;
 }
 
@@ -34,7 +34,7 @@ export class ModelLibrary {
 
   constructor(private scene: Scene) {}
 
-  /** `path` is relative to /assets/, e.g. "characters/humanoid.glb" or an item's "weapons/sword.glb". */
+  /** `path` is relative to /assets/, e.g. "characters/knight.glb" or an item's "weapons/sword.glb". */
   load(path: string): Promise<AssetContainer | null> {
     let p = this.containers.get(path);
     if (!p) {
@@ -80,7 +80,8 @@ export class ModelLibrary {
         TransformNode | undefined) ?? null;
     const cloned = new Set<Material>();
     if (tinted) {
-      const tint = Color3.FromHexString(opts.clothTint!);
+      // Tints are authored as sRGB hex; glTF base colours (and so albedoColor) are linear.
+      const tint = Color3.FromHexString(opts.clothTint!).toLinearSpace();
       for (const m of meshes) {
         const mat = m.material;
         if (!mat) continue;
