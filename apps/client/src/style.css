@@ -2391,6 +2391,15 @@ button.gui-gen-thumb:focus-visible {
   gap: 2px;
   color: #5a4630;
 }
+.gui-gen-portrait.game {
+  background: none;
+  border-radius: 4px;
+}
+.gui-gen-figure.period {
+  float: right;
+  width: 34%;
+  margin: 0 0 8px 12px;
+}
 .gui-gen-figure figcaption a {
   color: var(--cinnabar);
 }
