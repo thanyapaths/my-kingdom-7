@@ -356,6 +356,8 @@ export interface ToastSpec {
   vars: Record<string, string | number>;
   grade?: Grade;
   rare?: boolean;
+  /** Item the toast is about: shown with its icon. */
+  itemId?: string;
 }
 
 /** Turn a loot result into toast descriptors (text is resolved later with t()). */
@@ -376,6 +378,7 @@ export function lootToasts(
       kind: "item",
       key,
       vars: { name: itemName(def, it.itemDefId, locale), qty: it.qty },
+      itemId: it.itemDefId,
       grade,
       rare: isRare(grade),
     });

@@ -2,6 +2,7 @@ import { EQUIP_SLOTS, gameData, type EquipSlot, type ItemDef } from "@mk7/shared
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
 import { makeDraggable } from "./drag.ts";
+import { itemIcon } from "./itemIcons.ts";
 import { equipmentTipTexts } from "./forge.ts"; // phase 5: equipment
 import { isValuableSale } from "./progression.ts"; // NPC shop
 import {
@@ -309,6 +310,7 @@ export class InventoryWindow {
         "aria-label": `${slotLabel ? `${slotLabel}: ` : ""}${name}${it.qty > 1 ? ` ×${it.qty}` : ""}`,
       },
       slotLabel ? h("span", { class: "gui-slot-label" }, slotLabel) : null,
+      itemIcon(it.itemDefId, "gui-cell-icon", grade),
       h("span", { class: "gui-item-name" }, name),
       it.enhance > 0 ? h("span", { class: "gui-enh" }, `+${it.enhance}`) : null,
       it.qty > 1 ? h("span", { class: "gui-qty" }, `×${formatNumber(it.qty, loc)}`) : null,

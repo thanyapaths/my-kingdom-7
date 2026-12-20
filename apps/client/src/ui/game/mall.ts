@@ -16,6 +16,7 @@ import {
 } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { productIcon } from "./itemIcons.ts";
 import { formatNumber, itemName, remainingParts, type ToastSpec } from "./logic.ts";
 import { confirmButton, GameWindow } from "./store.ts";
 
@@ -353,7 +354,13 @@ export class MallWindow extends GameWindow {
     return h(
       "li",
       { class: `gui-mall-item${v.onSale ? "" : " disabled"}`, "data-product": p.id },
-      h("div", { class: "gui-mall-name" }, v.name, ...tags.filter((x): x is Node => !!x)),
+      h(
+        "div",
+        { class: "gui-mall-name" },
+        productIcon(p.effect),
+        v.name,
+        ...tags.filter((x): x is Node => !!x),
+      ),
       h("p", { class: "gui-muted gui-mall-desc" }, t(`mall.effect.${p.effect.kind}`, effectVars(p))),
       h(
         "div",

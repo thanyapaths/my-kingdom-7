@@ -205,6 +205,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     },
     resign: () => room.send("resignSchool", {}),
     choosePath: (slot, pathId) => room.send("choosePath", { slot, pathId }),
+    unequip: (slot) => room.send("unequip", { slot }),
+    requestInventory,
     toggleMount: () => room.send("toggleMount", {}),
   });
   const camp = new CampModal({

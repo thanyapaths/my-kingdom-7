@@ -1,6 +1,7 @@
 import { gameData, type CampMsg, type ItemDef, type Locale } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { itemIcon } from "./itemIcons.ts";
 import { durationParts } from "./bot.ts";
 import { formatMultiplier, formatNumber, itemName, toGrade } from "./logic.ts";
 import { confirmButton } from "./store.ts";
@@ -12,7 +13,7 @@ export interface CampSummary {
   exp: string;
   qi: string;
   silver: string;
-  items: { name: string; qty: number; grade: string }[];
+  items: { itemId: string; name: string; qty: number; grade: string }[];
   /** 1-based tier for display (the server's campTier starts at 0). */
   tier: number;
   maxTier: number;
@@ -39,7 +40,12 @@ export function campSummary(
     silver: n(p.silver),
     items: p.items.map((it) => {
       const def = lookup(it.itemId);
-      return { name: itemName(def, it.itemId, locale), qty: it.qty, grade: toGrade(def?.grade) };
+      return {
+        itemId: it.itemId,
+        name: itemName(def, it.itemId, locale),
+        qty: it.qty,
+        grade: toGrade(def?.grade),
+      };
     }),
     tier: msg.campTier + 1,
     maxTier: cfg.tierMultipliers.length,
@@ -134,7 +140,12 @@ export class CampModal {
           "ul",
           { class: "gui-camp-items" },
           ...s.items.map((it) =>
-            h("li", { class: `grade-${it.grade}` }, t("camp.item", { name: it.name, qty: it.qty })),
+            h(
+              "li",
+              { class: `grade-${it.grade}` },
+              itemIcon(it.itemId, "", it.grade),
+              t("camp.item", { name: it.name, qty: it.qty }),
+            ),
           ),
         )
       : h("p", { class: "gui-muted" }, t("camp.noItems"));

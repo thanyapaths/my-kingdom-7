@@ -3103,3 +3103,182 @@ span.gui-cell.empty {
 .gui-top [hidden] {
   display: none !important;
 }
+
+/* Item icons (game-icons.net, CC BY 3.0): a gilt-edged tile, the glyph tinted by the item's grade. */
+.gui-item-icon {
+  --tint: var(--grade, #5d544a);
+  display: inline-block;
+  flex: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  vertical-align: middle;
+  margin-right: 6px;
+  background: radial-gradient(circle at 40% 30%, #fffaf0, #eadcbc);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 55%, #b9a77f);
+}
+.gui-item-icon::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  background: var(--tint);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.gui-item-icon[data-grade="white"] {
+  --tint: var(--g-white);
+}
+.gui-item-icon[data-grade="green"] {
+  --tint: var(--g-green);
+}
+.gui-item-icon[data-grade="blue"] {
+  --tint: var(--g-blue);
+}
+.gui-item-icon[data-grade="purple"] {
+  --tint: var(--g-purple);
+}
+.gui-item-icon[data-grade="gold"] {
+  --tint: var(--g-gold);
+}
+.gui-item-icon[data-rarity="R"] {
+  --tint: var(--g-blue);
+}
+.gui-item-icon[data-rarity="SR"] {
+  --tint: var(--g-purple);
+}
+.gui-item-icon[data-rarity="SSR"],
+.gui-item-icon[data-rarity="UR"] {
+  --tint: var(--g-gold);
+}
+/* Bag cells: the icon fills the cell, the name is in the tooltip and the aria-label. */
+.gui-cell .gui-cell-icon {
+  position: absolute;
+  inset: 3px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+}
+.gui-cell .gui-cell-icon::after {
+  inset: 6%;
+}
+.gui-cell:has(.gui-cell-icon) .gui-item-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.gui-equip-slot:has(.gui-cell-icon) {
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: center;
+}
+.gui-equip-slot:has(.gui-cell-icon) .gui-slot-label {
+  grid-column: 2;
+}
+.gui-equip-slot .gui-cell-icon {
+  grid-row: 1 / span 2;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
+.gui-toasts .gui-item-icon {
+  width: 18px;
+  height: 18px;
+}
+.gui-mall-name .gui-item-icon {
+  width: 30px;
+  height: 30px;
+}
+
+/* Character paper doll */
+.gui-doll-grid {
+  display: grid;
+  grid-template-columns: 1fr 130px 1fr;
+  grid-template-areas:
+    "rhand head lhand"
+    "body  fig  acc1"
+    "feet  fig  acc2";
+  gap: 5px;
+  align-items: stretch;
+}
+.gui-doll {
+  margin-bottom: 12px;
+}
+.gui-doll-figure {
+  position: relative;
+  min-height: 120px;
+  border-radius: 48px 48px 6px 6px;
+  background:
+    radial-gradient(ellipse at 50% 92%, rgba(91, 20, 16, 0.25), transparent 60%),
+    linear-gradient(#f6ecd6, #e6d4ae);
+  box-shadow: inset 0 0 0 1px #b9a77f;
+}
+.gui-doll-body {
+  position: absolute;
+  inset: 8px 10px 18px;
+  background: #5b1410;
+  opacity: 0.85;
+  -webkit-mask: url("assets/icons/items/person.svg") center / contain no-repeat;
+  mask: url("assets/icons/items/person.svg") center / contain no-repeat;
+}
+.gui-doll-level {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: bold;
+}
+.gui-doll-slot {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 5px;
+  align-items: center;
+  text-align: left;
+  min-width: 0;
+  padding: 3px 5px;
+  background: #f8f1e1;
+  color: var(--ink);
+  border: 1px solid #b9a77f;
+  border-left: 3px solid var(--grade, #b9a77f);
+  font-size: 0.72rem;
+}
+.gui-doll-slot .gui-doll-icon {
+  grid-row: 1 / span 2;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+.gui-doll-slot .gui-item-name {
+  color: var(--grade, inherit);
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gui-doll-slot.empty {
+  opacity: 0.65;
+  cursor: default;
+}
+.gui-doll-slot.empty .gui-item-name {
+  font-weight: normal;
+}
+.gui-doll-icon.placeholder {
+  background: rgba(185, 167, 127, 0.18);
+  outline: 1px dashed #b9a77f;
+  outline-offset: -1px;
+  box-shadow: none;
+}
+.gui-doll-icon.placeholder::after {
+  background: #b9a77f;
+  opacity: 0.6;
+}
+.gui-doll-slot:not(.empty):hover {
+  background: #fff;
+}
