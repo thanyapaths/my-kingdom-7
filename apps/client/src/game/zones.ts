@@ -10,10 +10,20 @@ const metaModules = import.meta.glob<unknown>("../../../../packages/shared/data/
 
 const DATA_PREFIX = "../../../../packages/shared/data/";
 
+export interface ZonePortal {
+  id: string;
+  x: number;
+  z: number;
+  radius: number;
+  targetZoneId: string;
+}
+
 export interface ZoneClientData {
   def: MapDef;
   grid: NavGrid;
   spawn: { x: number; z: number };
+  /** Warp gates (meta.portals): drawn as glowing rings; walking into one asks the server to move you. */
+  portals: ZonePortal[];
 }
 
 /** Zone definition + decoded navgrid for client-side prediction (same grid the server uses, GAME_SPEC 2.5). */
@@ -24,7 +34,17 @@ export async function loadZoneData(zoneId: string): Promise<ZoneClientData> {
   if (!loadGrid) throw new Error(`navgrid missing for ${zoneId}`);
   const grid = NavGrid.decode(NavGridFile.parse(await loadGrid()));
   const loadMeta = metaModules[DATA_PREFIX + def.meta];
-  const meta = (loadMeta ? await loadMeta() : null) as { spawnPoints?: { x: number; z: number }[] } | null;
+  const meta = (loadMeta ? await loadMeta() : null) as {
+    spawnPoints?: { x: number; z: number }[];
+    portals?: ZonePortal[];
+  } | null;
   const spawn = meta?.spawnPoints?.[0] ?? { x: 0, z: 0 };
-  return { def, grid, spawn: { x: spawn.x, z: spawn.z } };
+  const portals = (meta?.portals ?? []).map(({ id, x, z, radius, targetZoneId }) => ({
+    id,
+    x,
+    z,
+    radius,
+    targetZoneId,
+  }));
+  return { def, grid, spawn: { x: spawn.x, z: spawn.z }, portals };
 }

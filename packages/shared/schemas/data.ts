@@ -128,6 +128,8 @@ export const MapDef = z.object({
   /** zone = shared open-world room; instance = one room per player/party (e.g. the graduation battle). */
   kind: z.enum(["zone", "instance"]),
   returnZoneId: z.string().optional(),
+  /** Monster levels the zone is built for; shown on warp gates that lead there. */
+  recommendedLevel: z.object({ min: z.number().int().min(1), max: z.number().int().min(1) }).optional(),
   navgrid: z.string(),
   meta: z.string(),
   scene: z.string(),

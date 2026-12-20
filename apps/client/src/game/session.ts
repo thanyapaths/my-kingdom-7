@@ -29,6 +29,8 @@ import { INTERP_DELAY_MS } from "./interp.ts";
 import { Predictor } from "./prediction.ts";
 import { loadZoneData, type ZoneClientData } from "./zones.ts";
 import { Minimap } from "./minimap.ts";
+import { PortalMarkers, portalEntered } from "./portals.ts";
+import type { ZonePortal } from "./zones.ts";
 
 const GAME_URL = import.meta.env.VITE_GAME_URL ?? "ws://localhost:2567";
 /** Own player in follow mode (click-to-move / auto-attack) is rendered only slightly in the past. */
@@ -106,6 +108,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
   const onWheel = (e: WheelEvent) => game.cam.zoom(e.deltaY > 0 ? 1 : -1);
   canvas.addEventListener("wheel", onWheel, { passive: true });
   let fpsTimer = 0;
+  let portals: PortalMarkers | null = null;
   return {
     game,
     input,
@@ -115,12 +118,19 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     minimap,
     fx,
     markers,
+    /** Warp gates of the zone just loaded (glowing rings with a label; also shown on the minimap). */
+    setPortals(list: readonly ZonePortal[]) {
+      portals?.dispose();
+      portals = list.length ? new PortalMarkers(game.scene, list) : null;
+    },
     /** Minimap: you, and every other living entity in view, turned to match the camera. */
     tickMinimap(dt: number, world: EntityWorld) {
+      portals?.update(dt);
       const me = world.self?.anchor.position ?? null;
       const dots = [...world.views.values()]
         .filter((v) => v !== world.self && v.alive)
         .map((v) => ({ kind: v.state.kind, x: v.anchor.position.x, z: v.anchor.position.z }));
+      for (const p of portals?.portals ?? []) dots.push({ kind: "portal", x: p.x, z: p.z });
       minimap.update(dt, me, dots, game.cam.camera.alpha);
     },
     tickHud(dt: number) {
@@ -138,6 +148,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       canvas.removeEventListener("wheel", onWheel);
       fx.dispose();
       markers.dispose();
+      portals?.dispose();
       game.dispose();
       canvas.style.display = "none";
     },
@@ -374,6 +385,7 @@ export async function startOnline(
     await s.game.loadZone(zone.def.scene);
     if (leaving) return;
     s.minimap.setZone(zone.grid, zone.def.name[getLocale()]);
+    s.setPortals(zone.portals);
     if (!api.token) await api.refresh();
     let r: Room;
     try {
@@ -642,6 +654,8 @@ export async function startOnline(
     let lastSent = { dx: 0, dz: 0 };
     let resendTimer = 0;
     const follow = { x: 0, z: 0, facing: 0 };
+    /** Warp gate the character is standing in (sent once per entry; see portalEntered). */
+    let inPortal: string | null = null;
 
     return {
       frame(realDt, dt, now) {
@@ -677,6 +691,13 @@ export async function startOnline(
             self.setPose(follow.x, follow.z, follow.facing, realDt);
             predictor.reset(follow.x, follow.z, follow.facing);
           }
+        }
+        // Warp gates: walking into one asks the server to move the character (it checks the distance itself).
+        // The loyal-guard bot never warps: a gate it wanders through is ignored until the character steps out.
+        if (self && haveSelf && !dead && zone.portals.length) {
+          const p = portalEntered(zone.portals, self.anchor.position, inPortal);
+          inPortal = p.inside;
+          if (p.entered && !gameUi.store.bot?.active) r.send("usePortal", { portalId: p.entered.id });
         }
         // Walking to an NPC: talk once in range (and stop there instead of bumping into them).
         if (pendingTalk) {
@@ -792,7 +813,14 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
   const zone = await loadZoneData(zoneId);
   await s.game.loadZone(zone.def.scene);
   s.minimap.setZone(zone.grid, zone.def.name[getLocale()]);
+  s.setPortals(zone.portals);
   Object.assign(self, zone.spawn);
+  // `&x=..&z=..` starts somewhere else (e.g. next to a warp gate).
+  const startAt = new URLSearchParams(location.search);
+  if (startAt.has("x") && startAt.has("z"))
+    Object.assign(self, { x: Number(startAt.get("x")), z: Number(startAt.get("z")) });
+  /** Sandbox warp: no server, so walking into a gate reloads the sandbox in the gate's zone. */
+  let inPortal: string | null = null;
   const world = new EntityWorld(s.game.scene, s.game.models, s.game.shadows);
   world.selfId = "self";
   cleanups.push(() => world.dispose());
@@ -840,13 +868,25 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       base({ kind: "player", name: "Wanderer", level: 3, x: -3, z: -4, weapon: "weapons/spear.glb" }),
     ],
   ]);
+  // The Qinling foothills preview their own Lv 10–20 cast in the same spots.
+  const recast: Record<string, string> =
+    zoneId === "qinling_foothills"
+      ? {
+          wild_boar: "tusked_boar",
+          grey_wolf: "black_wolf",
+          bandit_scout: "mountain_bandit",
+          bandit_chief: "bandit_captain",
+          training_dummy: "deserter_spearman",
+        }
+      : {};
   for (const [id, st] of states) {
     if (id !== "self") {
       st.x += zone.spawn.x;
       st.z += zone.spawn.z;
     }
+    st.defId = recast[st.defId] ?? st.defId;
     const def = gameData().monsters.find((m) => m.id === st.defId);
-    if (def) Object.assign(st, { name: def.name.en, level: def.level });
+    if (def) Object.assign(st, { name: def.name.en, level: def.level, hp: def.hp, maxHp: def.hp });
   }
   world.sync(states, performance.now());
   let goal: { x: number; z: number } | null = null;
@@ -922,6 +962,15 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
     }
     Object.assign(self, wish);
     stepMovement(self, dt, speed, zone.grid);
+    const gate = portalEntered(zone.portals, self, inPortal);
+    inPortal = gate.inside;
+    if (gate.entered) {
+      const q = new URLSearchParams(location.search);
+      q.set("zone", gate.entered.targetZoneId);
+      q.delete("x");
+      q.delete("z");
+      location.search = q.toString();
+    }
     Object.assign(me, { x: self.x, z: self.z, facing: self.facing, moving: !!(wish.dirX || wish.dirZ) });
     // The boar trots in a circle so walk/run blending and remote interpolation can be eyeballed.
     const boar = states.get("boar")!;

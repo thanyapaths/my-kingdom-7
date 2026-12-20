@@ -16,6 +16,7 @@ const COLORS = {
   npc: "#d4a017",
   player: "#2457a8",
   follower: "#2f7a3a",
+  portal: "#e8a317",
   self: "#fff7e8",
 } as const;
 
@@ -119,7 +120,8 @@ export class Minimap {
         const m = toMinimap(d.x - self.x, d.z - self.z, alpha);
         if (m.x * m.x + m.y * m.y > VIEW_RADIUS * VIEW_RADIUS) continue;
         const color = COLORS[d.kind as keyof typeof COLORS] ?? COLORS.player;
-        dot(ctx, r + m.x * k, r + m.y * k, px * (d.kind === "npc" ? 0.026 : 0.02), color);
+        const size = d.kind === "portal" ? 0.04 : d.kind === "npc" ? 0.026 : 0.02;
+        dot(ctx, r + m.x * k, r + m.y * k, px * size, color);
       }
       // You: an arrow pointing the way the camera faces.
       ctx.beginPath();

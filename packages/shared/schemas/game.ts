@@ -244,6 +244,11 @@ export const MonsterDef = z.object({
   dropTable: z.string().nullable(),
   model: z.string(),
   scale: z.number().positive(),
+  /** Cape colour for humanoid models (bandit, deserter); animals ignore it. */
+  tint: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
   special: z
     .object({
       type: z.literal("cleave"),

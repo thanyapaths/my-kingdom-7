@@ -71,7 +71,15 @@
       "npcId": "master_taoist"
     }
   ],
-  "portals": [],
+  "portals": [
+    {
+      "id": "portal_qinling",
+      "x": 58,
+      "z": 10,
+      "targetZoneId": "qinling_foothills",
+      "radius": 2.5
+    }
+  ],
   "areas": [
     {
       "id": "trial_ground",

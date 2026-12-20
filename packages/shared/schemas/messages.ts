@@ -93,6 +93,8 @@ export const ClientMessages = {
   startGraduation: Empty,
   /** Leave an instance and return to its return zone; the server answers with "zoneChange". */
   leaveInstance: Empty,
+  /** Step through a warp gate of the current zone (meta.portals); the server checks the distance and answers "zoneChange". */
+  usePortal: z.object({ portalId: Id }),
 
   // ── phase 4: loyal-guard bot and offline camp (GAME_SPEC 3.3–3.4) ──
   /** Save bot settings (validated by BotSettings; ids checked against data). Completes tut_05's bot_setup. */

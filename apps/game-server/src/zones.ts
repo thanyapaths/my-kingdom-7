@@ -29,3 +29,28 @@ export function loadZone(def: MapDef): Promise<Zone> {
   }
   return p;
 }
+
+/** How far past a warp gate's edge a character arrives, so it does not step straight back through it. */
+const ARRIVAL_CLEARANCE = 2.5;
+
+/**
+ * Where a character coming through a warp gate from `fromZoneId` appears in `zone`: just inside that zone's gate
+ * leading back (toward the zone centre, facing away from the gate). Null when the zone has no such gate or the
+ * spot is not walkable, so the caller falls back to the zone's spawn point.
+ */
+export function portalArrival(
+  zone: Pick<Zone, "grid" | "meta">,
+  fromZoneId: string,
+): { x: number; z: number; facing: number } | null {
+  const gate = zone.meta.portals.find((p) => p.targetZoneId === fromZoneId);
+  if (!gate) return null;
+  const b = zone.meta.bounds;
+  const cx = (b.minX + b.maxX) / 2 - gate.x;
+  const cz = (b.minZ + b.maxZ) / 2 - gate.z;
+  const len = Math.hypot(cx, cz) || 1;
+  const d = gate.radius + ARRIVAL_CLEARANCE;
+  const x = Math.round((gate.x + (cx / len) * d) * 100) / 100;
+  const z = Math.round((gate.z + (cz / len) * d) * 100) / 100;
+  if (!zone.grid.isWalkable(x, z)) return null;
+  return { x, z, facing: Math.atan2(cx, cz) };
+}

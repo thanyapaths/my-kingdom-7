@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "zoneId": "qinling_foothills",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_waystation",
+      "x": 0,
+      "z": 49,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [
+    {
+      "id": "portal_changan",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "changan_outskirts",
+      "radius": 2.5
+    }
+  ],
+  "areas": [
+    {
+      "id": "captain_stockade",
+      "x": 0,
+      "z": -45,
+      "radius": 12
+    }
+  ]
+}
