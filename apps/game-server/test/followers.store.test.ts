@@ -432,6 +432,38 @@ describe("summoning (GAME_SPEC 5.3.2)", () => {
     expect(rows.map((x) => x.stars).sort()).toEqual([1, 1, 4]);
   });
 
+  it("a ten-pull with a full roster of duplicates merges in batches and keeps every copy accounted for", async () => {
+    await jade(1350);
+    await prisma.followerAccount.create({
+      data: { characterId, barracksCapacity: 10, generalCapacity: f.config.generalRoster.max },
+    });
+    // 40 fresh copies of the first R general (what rng 0 pulls) with auto star-up off, then switch it on: one
+    // batched merge of 40 copies (★6 + ★4), then the ten-pull merges again on top.
+    const first = data.followers.generals.find((g) => g.rarity === "R")!.id;
+    await prisma.general.createMany({
+      data: Array.from({ length: 40 }, () => ({ characterId, generalDefId: first, loyalty: 70 })),
+    });
+    const on = await followers.setAutoMerge(characterId, true);
+    expect(on.ok).toBe(true);
+    const copies = async () =>
+      (await prisma.general.findMany({ where: { characterId, generalDefId: first } })).reduce(
+        (n, g) => n + 2 ** (g.stars - 1),
+        0,
+      );
+    expect(await copies()).toBe(40);
+    const t0 = Date.now();
+    const r = await followers.summon(characterId, "standard", 10, "jade", T0, () => 0);
+    expect(Date.now() - t0).toBeLessThan(3000);
+    expect(r.ok).toBe(true);
+    expect(await copies()).toBe(49); // 9 R pulls of the same general; the 10th is the SR guarantee
+    expect(await prisma.gachaLog.count({ where: { characterId } })).toBe(10);
+    // No two fresh copies with the same stars are left unmerged below the cap.
+    const rows = await prisma.general.findMany({ where: { characterId, generalDefId: first } });
+    const cap = f.stars.copiesPerStar.length;
+    for (const st of new Set(rows.map((x) => x.stars)))
+      if (st < cap) expect(rows.filter((x) => x.stars === st).length).toBeLessThan(2);
+  });
+
   it("releases an unwanted general; deployed ones need a recall, valuable ones a confirmation", async () => {
     const r = await general("xu_huang");
     const ssr = await general("guan_yu");

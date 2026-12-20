@@ -343,6 +343,18 @@ describe("follower windows (jsdom)", () => {
     ten.click();
     ten.click();
     expect(sent).toContainEqual(["summonGenerals", { bannerId: "standard", count: 10, pay: "jade" }]);
+    // Locked while the request is in flight: no second summon, a visible "summoning" line.
+    expect(win.querySelector(".gui-busy")?.textContent).toContain("Summoning…");
+    const locked = win.querySelector<HTMLButtonElement>('[data-key="summon:jade:10"]')!;
+    expect(locked.disabled).toBe(true);
+    // A server error unlocks it.
+    emit("error", { code: "server_error" });
+    expect(win.querySelector(".gui-busy")).toBeNull();
+    expect(win.querySelector<HTMLButtonElement>('[data-key="summon:jade:10"]')!.disabled).toBe(false);
+    const again = win.querySelector<HTMLButtonElement>('[data-key="summon:jade:1"]')!;
+    again.click();
+    again.click();
+    expect(win.querySelector(".gui-busy")).not.toBeNull();
     button(win, "Rates").click();
     expect(win.textContent).toContain("80.00%");
     expect(win.textContent).toContain(f.generalById.get("bai_qi")!.name.en);
@@ -360,6 +372,7 @@ describe("follower windows (jsdom)", () => {
     expect(win.textContent).toContain("Results");
     expect(win.textContent).toContain("UR " + f.generalById.get("bai_qi")!.name.en);
     expect(win.textContent).toContain("SR guarantee");
+    expect(win.querySelector(".gui-busy")).toBeNull(); // the result unlocks the window
     expect(win.textContent).toContain(`Auto star-up: ${f.generalById.get("guan_yu")!.name.en} ★★`);
     const auto = win.querySelector<HTMLInputElement>('[data-key="autoMerge"]')!;
     expect(auto.checked).toBe(true);
