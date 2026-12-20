@@ -1,5 +1,6 @@
 import { t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { uiGlyph } from "./uiIcons.ts";
 
 export interface ActiveBuff {
   stat: string;
@@ -29,23 +30,23 @@ export function buffTimeText(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Seal character per stat inside the icon (decoration; the tooltip carries the name). */
+/** Icon per stat inside the badge (decoration; the tooltip carries the name). */
 const GLYPH: Record<string, string> = {
-  atk: "攻",
-  def: "防",
-  speed: "速",
-  damageTaken: "伤",
-  slow: "缓",
-  stun: "晕",
-  bleed: "血",
-  reflect: "反",
-  evasion: "闪",
-  regen: "愈",
-  crit: "暴",
+  atk: "sword-brandish",
+  def: "shield",
+  speed: "running-shoe",
+  damageTaken: "broken-shield",
+  slow: "snail",
+  stun: "knockout",
+  bleed: "bleeding-wound",
+  reflect: "shield-reflect",
+  evasion: "dodging",
+  regen: "healing",
+  crit: "targeted",
 };
 
-function glyph(stat: string): string {
-  return GLYPH[stat] ?? "气";
+export function buffIcon(stat: string): string {
+  return GLYPH[stat] ?? "aura";
 }
 
 /**
@@ -92,7 +93,7 @@ export class BuffBar {
             title: t(b.down ? "buff.tipDown" : "buff.tipUp", { name, s: buffTimeText(left) }),
             style: `--left:${(frac * 360).toFixed(0)}deg`,
           },
-          h("span", { class: "gui-buff-glyph", "aria-hidden": "true" }, glyph(b.stat)),
+          h("span", { class: "gui-buff-glyph", "aria-hidden": "true" }, uiGlyph(buffIcon(b.stat))),
           h("span", { class: "gui-buff-arrow", "aria-hidden": "true" }, b.down ? "▼" : "▲"),
           h("span", { class: "gui-buff-time" }, buffTimeText(left)),
         );

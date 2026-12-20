@@ -50,3 +50,8 @@ from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and the other 
 licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were taken from the
 `@iconify-json/game-icons` package unchanged and are named after the game-icons icon;
 `apps/client/src/ui/game/itemIcons.ts` lists which icon each item uses.
+
+## UI icons
+
+The menu, buff, NPC-role and event icons in `icons/ui/*.svg` are from [game-icons.net](https://game-icons.net)
+(CC BY 3.0), taken unchanged from the `@iconify-json/game-icons` package and named after the game-icons icon.
