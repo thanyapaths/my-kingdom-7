@@ -53,6 +53,12 @@ licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They were ta
 
 ## General portraits
 
+The game-style portraits in `portraits/game/*.svg` are original art for this project, drawn from simple shapes by
+`tools/portraits/draw_generals.py` (no outside images). The painted portraits in `portraits/art/*.webp` were
+made for this project with Google Gemini from the prompts in `tools/portraits/PROMPTS.md`.
+
+### Period paintings
+
 The portraits in `portraits/*.jpg` are period paintings and prints of the historical generals, taken from
 [Wikimedia Commons](https://commons.wikimedia.org) and resized to 360 px JPEGs. Most are in the public domain;
 the licence of each is listed below with a link to its Commons page. The general profiles (`general_lore.json`)

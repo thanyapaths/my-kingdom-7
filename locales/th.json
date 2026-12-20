@@ -763,7 +763,7 @@
   "gen.codex.hint": "ขุนพลทั้ง {n} คน — กดที่รูปเพื่ออ่านประวัติ",
   "gen.profile.title": "ประวัติขุนพล",
   "gen.profile.none": "ไม่พบข้อมูลขุนพล",
-  "gen.profile.noPortrait": "ไม่มีภาพวาดร่วมสมัยของขุนพลผู้นี้หลงเหลือ",
+  "gen.profile.period": "ภาพวาดในประวัติศาสตร์",
   "gen.profile.history": "ประวัติ",
   "gen.profile.skills": "สกิล: {names}",
   "gen.profile.bonds": "สายสัมพันธ์: {names}",

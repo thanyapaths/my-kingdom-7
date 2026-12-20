@@ -4,10 +4,10 @@ import { h } from "../dom.ts";
 import { GameWindow } from "./store.ts";
 
 /**
- * General profiles (ทำเนียบขุนพล): a period portrait and a few paragraphs of history for every general, so players
- * learn who the people behind the cards were. Portraits are public-domain paintings or openly licensed photos from
- * Wikimedia Commons (credited on the page and in public/assets/CREDITS.md); the text is written from Wikipedia and
- * links back to it. Generals with no surviving likeness show their name as a seal instead.
+ * General profiles (ทำเนียบขุนพล): the game's own drawn portrait and a few paragraphs of history for every general, so
+ * players learn who the people behind the cards were. Where a historical painting survives it is shown too: public-domain
+ * paintings from Wikimedia Commons (credited on the page and in public/assets/CREDITS.md). The text is written from
+ * Wikipedia and links back to it.
  */
 
 const fd = () => gameData().followers;
@@ -16,11 +16,28 @@ export function generalLore(id: string): GeneralLoreDef | undefined {
   return fd().loreById.get(id);
 }
 
-/** The portrait as an <img>, or a silhouette icon when no period likeness survives. */
-export function generalPortrait(id: string, size: "thumb" | "full" = "thumb"): HTMLElement {
+/**
+ * A general's picture. "game" is the painted game art when it has been imported (portraits/art/<id>.webp), else the
+ * game's own drawn portrait (portraits/game/<id>.svg, made by tools/portraits/draw_generals.py), which every general
+ * has; "period" is the historical painting, or a silhouette
+ * icon when no period likeness survives.
+ */
+export function generalPortrait(
+  id: string,
+  size: "thumb" | "full" = "thumb",
+  kind: "game" | "period" = "game",
+): HTMLElement {
   const lore = generalLore(id);
   const def = fd().generalById.get(id);
   const alt = def?.name[getLocale()] ?? id;
+  if (kind === "game" && def)
+    return h("img", {
+      class: `gui-gen-portrait game ${size}`,
+      src: `assets/${lore?.art ?? `portraits/game/${def.id}.svg`}`,
+      alt,
+      loading: "lazy",
+      decoding: "async",
+    });
   if (lore?.portrait)
     return h("img", {
       class: `gui-gen-portrait ${size}`,
@@ -122,24 +139,7 @@ export class GeneralProfileWindow extends GameWindow {
       h(
         "div",
         { class: "gui-gen-head" },
-        h(
-          "figure",
-          { class: "gui-gen-figure" },
-          generalPortrait(id, "full"),
-          p
-            ? h(
-                "figcaption",
-                {},
-                h("span", {}, p.caption[loc]),
-                h(
-                  "small",
-                  {},
-                  h("a", { href: p.sourceUrl, target: "_blank", rel: "noopener noreferrer" }, p.artist),
-                  ` · ${p.license}`,
-                ),
-              )
-            : h("figcaption", {}, t("gen.profile.noPortrait")),
-        ),
+        h("figure", { class: "gui-gen-figure game" }, generalPortrait(id, "full")),
         h(
           "div",
           { class: "gui-gen-id" },
@@ -178,6 +178,25 @@ export class GeneralProfileWindow extends GameWindow {
         ),
       ),
       h("h4", {}, t("gen.profile.history")),
+      p
+        ? h(
+            "figure",
+            { class: "gui-gen-figure period" },
+            generalPortrait(id, "full", "period"),
+            h(
+              "figcaption",
+              {},
+              h("strong", {}, t("gen.profile.period")),
+              h("span", {}, p.caption[loc]),
+              h(
+                "small",
+                {},
+                h("a", { href: p.sourceUrl, target: "_blank", rel: "noopener noreferrer" }, p.artist),
+                ` · ${p.license}`,
+              ),
+            ),
+          )
+        : null,
       ...(lore?.history[loc] ?? []).map((para) => h("p", { class: "gui-gen-para" }, para)),
       lore
         ? h(
