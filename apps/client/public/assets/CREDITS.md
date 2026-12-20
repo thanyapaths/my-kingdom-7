@@ -1,0 +1,27 @@
+# Asset credits
+
+## Characters
+
+Player, NPC, bandit and follower characters (`characters/*.glb`) and the sword and crossbow
+(`weapons/sword.glb`, `weapons/crossbow.glb`) are converted from **KayKit Character Pack: Adventurers 1.0**
+by **Kay Lousberg** ([kaylousberg.com](https://kaylousberg.com)), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Converted with
+`tools/map-pipeline/src/kaykit.ts` (animations trimmed and renamed, hand-held props removed, mage hat removed,
+rescaled, cape split into a tintable material). The spear and fan are made by that script.
+
+## Scenery
+
+Zone buildings, fences, walls, flags, props, trees, rocks, water plants and the border forest/hills/mountains in
+`zones/*.glb` are pieces from the **KayKit Medieval Hexagon Pack 1.0** by Kay Lousberg
+([kaylousberg.com](https://www.kaylousberg.com),
+[GitHub](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0)), licensed
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). They are placed, scaled and merged by
+`tools/map-pipeline/blender/scenes.py` / `mk7_kaykit.py`; the pack itself is not stored in this repository.
+
+## Monsters
+
+The wolf (`monsters/wolf.glb`) is converted from the **Ultimate Animated Animals** pack by **Quaternius**
+([quaternius.com](https://quaternius.com)), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Converted with
+`tools/map-pipeline/blender/import_monsters.py` (clips trimmed and renamed, rescaled). The boar and the training
+dummy are procedural (`tools/map-pipeline/blender/make_models.py`).

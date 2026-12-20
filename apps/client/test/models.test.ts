@@ -33,11 +33,11 @@ describe("entity models", () => {
   });
 
   it("dresses each kind of character in its outfit", () => {
-    expect(lookFor("player", "").model).toBe("characters/humanoid.glb");
-    expect(lookFor("monster", "bandit_scout").model).toBe("characters/bandit.glb");
-    expect(lookFor("monster", "bandit_chief").model).toBe("characters/soldier.glb");
-    expect(lookFor("npc", "drill_instructor").model).toBe("characters/soldier.glb");
-    expect(lookFor("npc", "camp_merchant").model).toBe("characters/scholar.glb");
-    expect(lookFor("npc", "master_taoist").model).toBe("characters/scholar.glb");
+    expect(lookFor("player", "").model).toBe("characters/rogue.glb");
+    expect(lookFor("monster", "bandit_scout").model).toBe("characters/rogue_hooded.glb");
+    expect(lookFor("monster", "bandit_chief").model).toBe("characters/barbarian.glb");
+    expect(lookFor("npc", "drill_instructor").model).toBe("characters/knight.glb");
+    expect(lookFor("npc", "camp_merchant").model).toBe("characters/mage.glb");
+    expect(lookFor("npc", "master_taoist").model).toBe("characters/mage.glb");
   });
 });
