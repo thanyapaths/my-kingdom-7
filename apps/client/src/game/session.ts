@@ -22,7 +22,19 @@ import {
 } from "./autoplay.ts";
 import { GameScene } from "./scene.ts";
 import { Input } from "./input.ts";
-import { CHARACTER_MODELS, EntityWorld, groundAt, type EntityState, type EntityView } from "./entities.ts";
+import {
+  CHARACTER_MODELS,
+  displayName,
+  EntityWorld,
+  groundAt,
+  type EntityState,
+  type EntityView,
+} from "./entities.ts";
+import { NpcMarkers } from "./npcMarkers.ts";
+import { goalPoint, npcQuestMarkers, type NpcMarker, type QuestGoal } from "../ui/game/questNav.ts";
+import type { TargetInfo } from "../ui/game/target.ts";
+import { applyUiScale, SettingsWindow, SystemMenu } from "../ui/game/system.ts";
+import { getSettings, onSettings, type Settings } from "../ui/settings.ts";
 import { FloatingText, hitText, isDebuff, skillColor, WorldMarkers, type FxEvent } from "./fx.ts";
 import { skillDef, skillName } from "../ui/game/progression.ts";
 import { INTERP_DELAY_MS } from "./interp.ts";
@@ -38,47 +50,33 @@ const SELF_FOLLOW_DELAY_MS = 50;
 
 interface SceneHooks {
   onExit: () => void;
-  onEscape: () => void;
+  /** Esc with no window open: stop what the character is doing. True when there was something to stop. */
+  onEscape: () => boolean;
 }
 
 /** Shared HUD + render loop for both the online game and the offline scene test. */
 function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, hooks: SceneHooks) {
   canvas.style.display = "block";
   const game = new GameScene(canvas);
-  // Small frame counter in the bottom-right corner.
+  // Small frame counter in the bottom-right corner (Settings → show fps).
   const fps = h("span", { class: "fps", "aria-hidden": "true" }, "-- fps");
-  // Top-left column: the game UI puts the player box (HP/MP/EXP) here with the menu on the row below.
+  // Top-left column: the game UI puts the player box (name, level, HP/MP/EXP, money) and buffs here.
   const topSlot = h("div", { class: "hud-left" });
   const notice = h("p", { class: "notice", role: "status" });
-  const rotate = h("input", { type: "checkbox" }) as HTMLInputElement;
-  rotate.checked = game.cam.rotationEnabled;
-  rotate.addEventListener("change", () => {
-    game.cam.rotationEnabled = rotate.checked;
-    localStorage.setItem("mk7.rotateCamera", String(rotate.checked));
-  });
-  // Hand-drawn ink look (inkStyle.ts): on = full lines + cel + paper, off = plain renderer. `?ink=1` = lite.
-  const ink = h("input", { type: "checkbox" }) as HTMLInputElement;
-  ink.checked = game.ink.current > 0;
-  ink.addEventListener("change", () => game.setInkQuality(ink.checked ? 2 : 0));
   const minimap = new Minimap();
+  // Esc menu and settings belong to the scene: they work in the sandbox too and survive zone changes.
+  const sceneControls = {
+    inkOn: () => game.ink.current > 0,
+    setInk: (on: boolean) => game.setInkQuality(on ? 2 : 0),
+    leave: () => hooks.onExit(),
+  };
+  const settingsWin = new SettingsWindow(sceneControls);
+  const systemMenu = new SystemMenu(settingsWin, sceneControls);
   const hud = h(
     "div",
     { class: "hud" },
-    h(
-      "div",
-      { class: "hud-right" },
-      h(
-        "div",
-        { class: "hud-top" },
-        h("strong", {}, title),
-        h("label", { class: "check small" }, rotate, h("span", {}, t("settings.rotate"))),
-        h("label", { class: "check small" }, ink, h("span", {}, t("settings.ink"))),
-        h("button", { type: "button", class: "small", onclick: () => hooks.onExit() }, t("game.leave")),
-      ),
-      minimap.el,
-    ),
+    h("div", { class: "hud-right", "data-title": title }, minimap.el),
     topSlot,
-    h("p", { class: "controls", title: t("game.controls") }, t("game.controls")),
     notice,
     minimap.full,
     fps,
@@ -86,19 +84,34 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
   // The in-game UI (bars, inventory, toasts) mounts here; the world overlay (damage numbers) lives in the HUD.
   const uiRoot = h("div", { class: "game-ui" });
   mount(ui, hud, uiRoot);
+  // Above the game UI (tips, dock) so nothing covers the Esc menu or the settings.
+  const systemLayer = h("div", { class: "gui gui-system" }, systemMenu.el, settingsWin.el);
+  ui.append(systemLayer);
   // Panels below the top HUD start at --hud-top (under the player box + menu) or --hud-right-top (under the
   // settings bar, right column), so a taller or wrapped HUD pushes them down.
   const topBar = hud.querySelector<HTMLElement>(".hud-right")!;
   const syncTop = () => {
+    // The panels using these live inside the zoomed UI: convert screen px back to its CSS px.
+    const z = getSettings().uiScale;
     const css = document.documentElement.style;
-    css.setProperty("--hud-top", `${Math.ceil(topSlot.getBoundingClientRect().bottom) + 8}px`);
-    css.setProperty("--hud-right-top", `${Math.ceil(topBar.getBoundingClientRect().bottom) + 8}px`);
+    css.setProperty("--hud-top", `${Math.ceil(topSlot.getBoundingClientRect().bottom / z) + 8}px`);
+    css.setProperty("--hud-right-top", `${Math.ceil(topBar.getBoundingClientRect().bottom / z) + 8}px`);
   };
   const topObserver = new ResizeObserver(syncTop);
   topObserver.observe(topBar);
   topObserver.observe(topSlot);
   const fx = new FloatingText(hud, game.scene, canvas);
+  const npcMarks = new NpcMarkers(hud, game.scene, canvas);
   const markers = new WorldMarkers(game.scene);
+  const applySettings = (st: Settings) => {
+    game.cam.rotationEnabled = st.rotateCamera;
+    fx.numbers = st.damageNumbers;
+    fps.hidden = !st.showFps;
+    applyUiScale(st);
+    syncTop();
+  };
+  applySettings(getSettings());
+  const offSettings = onSettings(applySettings);
   const input = new Input((key) => {
     if (key === "q") game.cam.rotate(-1);
     else if (key === "e") game.cam.rotate(1);
@@ -106,7 +119,10 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     else if (key === "-") game.cam.zoom(1);
     else if (key === "n") minimap.toggleFull();
     else if (key === "escape") {
-      if (!minimap.closeFull()) hooks.onEscape();
+      // Esc: close the system windows or the big map, else stop / drop the target, else open the menu.
+      if (settingsWin.isOpen) settingsWin.close();
+      else if (systemMenu.isOpen) systemMenu.close();
+      else if (!minimap.closeFull() && !hooks.onEscape()) systemMenu.open();
     }
   });
   const onWheel = (e: WheelEvent) => game.cam.zoom(e.deltaY > 0 ? 1 : -1);
@@ -121,7 +137,9 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     topSlot,
     minimap,
     fx,
+    npcMarks,
     markers,
+    openSystemMenu: () => systemMenu.toggle(),
     /** Warp gates of the zone just loaded (glowing rings with a label; also shown on the minimap). */
     setPortals(list: readonly ZonePortal[]) {
       portals?.dispose();
@@ -129,12 +147,16 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       minimap.setPortals(list.map((p) => ({ x: p.x, z: p.z, label: portalLabel(p.targetZoneId) })));
     },
     /** Minimap: you, and every other living entity in view, turned to match the camera. */
-    tickMinimap(dt: number, world: EntityWorld) {
+    tickMinimap(dt: number, world: EntityWorld, quest: ReadonlyMap<string, NpcMarker> = new Map()) {
       portals?.update(dt);
       const me = world.self?.anchor.position ?? null;
       const dots = [...world.views.values()]
         .filter((v) => v !== world.self && v.alive)
-        .map((v) => ({ kind: v.state.kind, x: v.anchor.position.x, z: v.anchor.position.z }));
+        .map((v) => ({
+          kind: v.state.kind === "npc" && quest.has(v.state.defId) ? "quest" : v.state.kind,
+          x: v.anchor.position.x,
+          z: v.anchor.position.z,
+        }));
       minimap.update(dt, me, dots, game.cam.camera.alpha);
     },
     tickHud(dt: number) {
@@ -145,6 +167,11 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       }
     },
     dispose() {
+      offSettings();
+      settingsWin.dispose();
+      systemMenu.dispose();
+      systemLayer.remove();
+      npcMarks.dispose();
       topObserver.disconnect();
       document.documentElement.style.removeProperty("--hud-top");
       document.documentElement.style.removeProperty("--hud-right-top");
@@ -343,6 +370,8 @@ interface ZoneConnection {
   frame(realDt: number, dt: number, now: number): void;
   /** The player took manual control (Esc / movement / click): stops auto mode if it is on. */
   manual(): void;
+  /** Esc: drop the target / stop walking / stop auto. True when there was something to stop. */
+  escape(): boolean;
   dispose(): void;
 }
 
@@ -366,8 +395,9 @@ export async function startOnline(
       exit();
     },
     onEscape: () => {
-      conn?.manual();
+      const busy = conn?.escape() ?? false;
       room?.send("stop", {});
+      return busy;
     },
   });
   // Warm the shared models while connecting.
@@ -508,6 +538,13 @@ export async function startOnline(
       zoneId,
       payments,
       topBar: s.topSlot,
+      playerName: character.name,
+      openSystemMenu: s.openSystemMenu,
+      goTo: (goal) => walkToGoal(goal),
+      clearTarget: () => {
+        manualOverride();
+        r.send("stop", {});
+      },
     });
     cleanups.push(() => gameUi.dispose());
     // Esc cancels a pending ground placement before anything else.
@@ -520,6 +557,24 @@ export async function startOnline(
     };
     window.addEventListener("keydown", onPlaceKey, true);
     cleanups.push(() => window.removeEventListener("keydown", onPlaceKey, true));
+    // Tab: attack the nearest living monster (again: the next nearest), like clicking it.
+    const onTabKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      const me = world.self;
+      if (!me || me.state.dead) return;
+      const next = nextTabTarget(world, me.state.targetId);
+      if (!next) return gameUi.error("no_target");
+      manualOverride();
+      pendingTalk = null;
+      pendingTalkNpc = null;
+      r.send("attack", { targetId: next.id });
+      gameUi.notify("attack");
+    };
+    window.addEventListener("keydown", onTabKey);
+    cleanups.push(() => window.removeEventListener("keydown", onTabKey));
 
     const cfg = gameData().config.movement;
     // Phase 2 has no slows: AGI and gear only make players faster than the base walk speed.
@@ -567,7 +622,36 @@ export async function startOnline(
     };
     const talk = (v: EntityView) => {
       pendingTalk = null;
+      pendingTalkNpc = null;
       r.send("npcTalk", { npcId: v.state.defId });
+    };
+    /** Quest NPC we are walking to that was not in view yet (found by its NPC id once it streams in). */
+    let pendingTalkNpc: string | null = null;
+    /** School masters already greeted this session (the "talk to every master" quest counts each once). */
+    const greeted = new Set<string>();
+    const npcViewByDef = (npcId: string) =>
+      [...world.views.values()].find((v) => v.state.kind === "npc" && v.state.defId === npcId);
+    /** Tracker "go": walk to the quest NPC (and talk on arrival) or to the hunting ground. */
+    const walkToGoal = (goal: QuestGoal): boolean => {
+      const me = world.self;
+      if (!me) return false;
+      const at = goalPoint(goal, zoneId, zone.npcs, me.anchor.position, greeted);
+      if (!at) return false;
+      manualOverride();
+      pendingTalk = null;
+      pendingTalkNpc = null;
+      if (at.npcId) {
+        const v = npcViewByDef(at.npcId);
+        if (v && distTo(v) <= TALK_RANGE) {
+          talk(v);
+          return true;
+        }
+        if (v) pendingTalk = v.id;
+        else pendingTalkNpc = at.npcId;
+      }
+      s.markers.click(at.x, at.z, performance.now());
+      r.send("moveTo", { x: round2(at.x), z: round2(at.z) });
+      return true;
     };
     // ── loyal-guard auto play (GAME_SPEC 3.3): runs only while the server says the bot is active ──
     let auto: AutoState | null = null;
@@ -632,17 +716,22 @@ export async function startOnline(
         onEntity: (v) => {
           manualOverride();
           if (v.state.kind === "npc") {
+            pendingTalkNpc = null;
             if (distTo(v) <= TALK_RANGE) return talk(v);
             pendingTalk = v.id;
             r.send("moveTo", { x: round2(v.anchor.position.x), z: round2(v.anchor.position.z) });
             return;
           }
           pendingTalk = null;
+          pendingTalkNpc = null;
           r.send("attack", { targetId: v.id });
+          gameUi.notify("attack");
         },
         onGround: (x, z) => {
           manualOverride();
           pendingTalk = null;
+          pendingTalkNpc = null;
+          gameUi.notify("moved");
           s.markers.click(x, z, performance.now());
           r.send("moveTo", { x: round2(x), z: round2(z) });
         },
@@ -680,7 +769,9 @@ export async function startOnline(
         const intent = { dx: Math.round(n.dirX * 1000) / 1000, dz: Math.round(n.dirZ * 1000) / 1000 };
         if (intent.dx || intent.dz) {
           pendingTalk = null;
+          pendingTalkNpc = null;
           manualOverride();
+          gameUi.notify("moved");
         }
         resendTimer += dt;
         if (
@@ -710,12 +801,22 @@ export async function startOnline(
           inPortal = p.inside;
           if (p.entered && !gameUi.store.bot?.active) r.send("usePortal", { portalId: p.entered.id });
         }
+        // A quest NPC that came into view while walking to it: talk on arrival as for a clicked one.
+        if (pendingTalkNpc) {
+          const v = npcViewByDef(pendingTalkNpc);
+          if (v) {
+            pendingTalk = v.id;
+            pendingTalkNpc = null;
+          }
+        }
         // Walking to an NPC: talk once in range (and stop there instead of bumping into them).
         if (pendingTalk) {
           const v = world.get(pendingTalk);
           if (!v) pendingTalk = null;
           else if (distTo(v) <= TALK_RANGE) {
             r.send("stop", {});
+            if (gameData().npcs.find((n) => n.id === v.state.defId)?.role === "school_master")
+              greeted.add(v.state.defId);
             talk(v);
           }
         }
@@ -732,10 +833,25 @@ export async function startOnline(
         while (fxQueue.length && fxQueue[0]!.at <= now) showFx(s, world, fxQueue.shift()!.ev, now);
         pointer.update();
         updateTargetRing(s, world);
+        gameUi.setTarget(targetInfo(world));
+        const questMarks = npcQuestMarkers(gameUi.store.quests, gameUi.store.progress?.school ?? null);
+        s.npcMarks.update(
+          s.game.cam.camera,
+          [...world.views.values()].filter((v) => v.state.kind === "npc"),
+          questMarks,
+        );
         if (self) s.game.cam.update(dt, self.anchor.position);
-        s.tickMinimap(realDt, world);
+        s.tickMinimap(realDt, world, questMarks);
       },
       manual: manualOverride,
+      escape() {
+        const busy =
+          !!world.self?.state.targetId || !!pendingTalk || !!pendingTalkNpc || !!gameUi.store.bot?.active;
+        pendingTalk = null;
+        pendingTalkNpc = null;
+        manualOverride();
+        return busy;
+      },
       dispose() {
         switching = true;
         setPlacing(null);
@@ -765,6 +881,40 @@ export async function startOnline(
 }
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Tab reaches this far (metres). */
+const TAB_RANGE = 25;
+
+/** Target frame data for what the own character is attacking (null when nothing / it died). */
+function targetInfo(world: EntityWorld): TargetInfo | null {
+  const me = world.self;
+  const v = me?.state.targetId ? world.get(me.state.targetId) : undefined;
+  if (!v || !v.alive) return null;
+  const s = v.state;
+  return {
+    id: v.id,
+    kind: s.kind,
+    name: displayName(s.kind, s.defId, s.name),
+    level: s.level,
+    hp: s.hp,
+    maxHp: s.maxHp,
+  };
+}
+
+/** Nearest living monster in Tab range, skipping the current target so Tab cycles. */
+function nextTabTarget(world: EntityWorld, current: string): EntityView | null {
+  const me = world.self;
+  if (!me) return null;
+  const list = [...world.views.values()]
+    .filter((v) => v.state.kind === "monster" && v.alive)
+    .map((v) => ({
+      v,
+      d: Math.hypot(v.anchor.position.x - me.anchor.position.x, v.anchor.position.z - me.anchor.position.z),
+    }))
+    .filter((x) => x.d <= TAB_RANGE)
+    .sort((a, b) => a.d - b.d);
+  return (list.find((x) => x.v.id !== current) ?? list[0])?.v ?? null;
+}
 
 /** Reach used when no weapon is equipped (skills with range 0 use the weapon's reach). */
 const UNARMED_RANGE = 2;
@@ -837,7 +987,12 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       s.dispose();
       exit();
     },
-    onEscape: () => (goal = null),
+    onEscape: () => {
+      const busy = goal !== null || target !== null;
+      goal = null;
+      target = null;
+      return busy;
+    },
   });
   // `?sandbox&zone=changan_outskirts` previews another zone; the test cast stands around its spawn point.
   const zoneParam = new URLSearchParams(location.search).get("zone");

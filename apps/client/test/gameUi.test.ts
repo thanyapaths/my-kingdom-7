@@ -217,13 +217,14 @@ describe("mountGameUi (jsdom)", () => {
 
   afterEach(() => document.body.replaceChildren());
 
-  it("puts the player box and the menu in the top slot when one is given", () => {
+  it("puts the player box (name, money, buffs) in the top slot and the seal dock bottom right", () => {
     setLocale("en");
     const root = document.createElement("div");
     const topBar = document.createElement("div");
     document.body.append(topBar, root);
     const { room, emit } = fakeRoom();
-    const ui = mountGameUiOn(root, room, { topBar });
+    let system = 0;
+    const ui = mountGameUiOn(root, room, { topBar, playerName: "Mulan", openSystemMenu: () => system++ });
     emit("me", {
       id: "p1",
       level: 5,
@@ -239,13 +240,31 @@ describe("mountGameUi (jsdom)", () => {
       respawnAt: 0,
     });
     expect(topBar.querySelector(".gui-level")?.textContent).toBe("Lv 5");
-    expect(topBar.querySelector(".gui-menu.gui-menu-top")).not.toBeNull();
+    expect(topBar.querySelector(".gui-frame-name")?.textContent).toBe("Mulan");
     expect(topBar.querySelector(".gui-frame .gui-bar-hp")).not.toBeNull();
-    // The menu (with the bag button) sits inside the player box.
-    expect(topBar.querySelector(".gui-frame .gui-menu .gui-bag-btn")).not.toBeNull();
+    // All money in the player box; the bag button moved to the dock.
+    expect(topBar.querySelector(".gui-frame .gui-wallet")).not.toBeNull();
+    expect(topBar.querySelector(".gui-bag-btn")).toBeNull();
+    expect(topBar.querySelector(".gui-buffs")).not.toBeNull();
     expect(root.querySelector(".gui-frame")).toBeNull();
-    expect(root.querySelector(".gui-level")).toBeNull();
-    expect(root.querySelector(".gui-menu")).toBeNull();
+    const dock = root.querySelector(".gui-dock")!;
+    expect([...dock.querySelectorAll<HTMLElement>("[data-dock]")].map((b) => b.dataset.dock)).toEqual([
+      "bag",
+      "character",
+      "skills",
+      "meridians",
+      "quests",
+      "bot",
+      "followers",
+      "summon",
+      "court",
+      "mall",
+      "system",
+    ]);
+    dock.querySelector<HTMLButtonElement>("[data-dock='system']")!.click();
+    expect(system).toBe(1);
+    dock.querySelector<HTMLButtonElement>("[data-dock='bag']")!.click();
+    expect(root.querySelector<HTMLElement>(".gui-inv")!.hidden).toBe(false);
     ui.dispose();
     expect(topBar.childElementCount).toBe(0);
   });

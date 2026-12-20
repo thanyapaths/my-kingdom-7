@@ -1,8 +1,11 @@
 import type { QuestDef, QuestState } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
+import { gameData, type Locale } from "@mk7/shared";
 import { h } from "../dom.ts";
 import { objectiveLines, questDef, rewardParts, trackedQuests } from "./progression.ts";
 import { GameWindow, type UiStore } from "./store.ts";
+
+const npcName = (id: string, loc: Locale) => gameData().npcs.find((n) => n.id === id)?.name[loc] ?? id;
 
 function objectiveList(def: QuestDef, state: QuestState | undefined) {
   const loc = getLocale();
@@ -32,6 +35,8 @@ export class QuestTracker {
   constructor(
     private readonly store: UiStore,
     private readonly openLog: (questId: string) => void,
+    /** "Go" button: walk to the quest's next step (or open the window it needs). */
+    private readonly go: ((questId: string) => void) | null = null,
   ) {
     this.unsub = store.subscribe(["quests"], () => this.render());
     this.render();
@@ -63,9 +68,26 @@ export class QuestTracker {
             "li",
             { class: state.complete ? "complete" : "" },
             h(
-              "button",
-              { type: "button", class: "gui-tracker-name", onclick: () => this.openLog(def.id) },
-              def.name[loc],
+              "div",
+              { class: "gui-tracker-row" },
+              h(
+                "button",
+                { type: "button", class: "gui-tracker-name", onclick: () => this.openLog(def.id) },
+                def.name[loc],
+              ),
+              this.go
+                ? h(
+                    "button",
+                    {
+                      type: "button",
+                      class: "gui-tracker-go",
+                      "data-quest": def.id,
+                      title: t(state.complete ? "quest.goTurnIn" : "quest.goHint"),
+                      onclick: () => this.go?.(def.id),
+                    },
+                    t("quest.go"),
+                  )
+                : null,
             ),
             state.complete
               ? h("p", { class: "gui-tracker-done" }, t("quest.readyToTurnIn"))
@@ -76,7 +98,38 @@ export class QuestTracker {
     const body: Node[] = [toggle];
     if (!this.collapsed) {
       body.push(h("ol", { class: "gui-tracker-list" }, ...items));
-      if (avail > 0) body.push(h("p", { class: "gui-hint" }, t("quest.availableCount", { n: avail })));
+      if (avail > 0) {
+        // Name where the next new quest is handed out, with a button that walks there.
+        const firstId = this.store.quests!.available[0]!;
+        const first = questDef(firstId);
+        const giver = first?.giver && first.giver !== "school_master" ? npcName(first.giver, loc) : null;
+        body.push(
+          h(
+            "div",
+            { class: "gui-tracker-row gui-tracker-new" },
+            h(
+              "p",
+              { class: "gui-hint" },
+              giver
+                ? t("quest.availableAt", { n: avail, npc: giver })
+                : t("quest.availableCount", { n: avail }),
+            ),
+            this.go && giver
+              ? h(
+                  "button",
+                  {
+                    type: "button",
+                    class: "gui-tracker-go",
+                    "data-quest": firstId,
+                    title: t("quest.goAccept"),
+                    onclick: () => this.go?.(firstId),
+                  },
+                  t("quest.go"),
+                )
+              : null,
+          ),
+        );
+      }
     }
     this.el.replaceChildren(...body);
   }
