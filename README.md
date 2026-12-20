@@ -23,14 +23,15 @@ pnpm dev                      # client :5173, api-server :3000, game-server :256
 
 ## คำสั่ง
 
-| คำสั่ง                                           | ทำอะไร                                                                              |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `pnpm dev`                                     | รัน client + api-server + game-server พร้อมกัน                                         |
-| `pnpm test`                                    | Vitest ทุกแพ็กเกจ (ต้องเปิด Postgres ไว้ ใช้ฐาน `mk7_test`)                               |
-| `pnpm lint` / `pnpm format` / `pnpm typecheck` | ESLint / Prettier / TypeScript strict                                               |
-| `pnpm map:build [zone] [source.glb]`           | map pipeline: ฉาก Blender → `.glb` (client) + `navgrid.json` + `meta.json` (server) |
-| `pnpm db:migrate`                              | สร้าง migration ใหม่หลังแก้ `packages/db/prisma/schema.prisma`                          |
-| `pnpm loadtest -- --bots 150 --seconds 60`     | load test: บอท 150 ตัวในโซนเดียว อ่าน `/metrics` ของ game-server แล้วตัดสิน p99 ≤ 10ms    |
+| คำสั่ง                                           | ทำอะไร                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev`                                     | รัน client + api-server + game-server พร้อมกัน                                             |
+| `pnpm test`                                    | Vitest ทุกแพ็กเกจ (ต้องเปิด Postgres ไว้ ใช้ฐาน `mk7_test`)                                   |
+| `pnpm lint` / `pnpm format` / `pnpm typecheck` | ESLint / Prettier / TypeScript strict                                                   |
+| `pnpm map:build [zone] [source.glb]`           | map pipeline: ฉาก Blender → `.glb` (client) + `navgrid.json` + `meta.json` (server)     |
+| `pnpm db:generate`                             | สร้าง Prisma client ใหม่ (ต้องรันหลัง pull ที่แก้ `schema.prisma`; `pnpm db:deploy` รันให้อัตโนมัติ) |
+| `pnpm db:migrate`                              | สร้าง migration ใหม่หลังแก้ `packages/db/prisma/schema.prisma`                              |
+| `pnpm loadtest -- --bots 150 --seconds 60`     | load test: บอท 150 ตัวในโซนเดียว อ่าน `/metrics` ของ game-server แล้วตัดสิน p99 ≤ 10ms        |
 
 ## โครงสร้าง
 
