@@ -78,6 +78,15 @@ export const ClientMessages = {
   turnInQuest: z.object({ questId: Id }),
   buy: z.object({ npcId: Id, itemId: Id, qty: z.number().int().min(1).max(99) }),
   sell: z.object({ itemId: z.uuid(), qty: z.number().int().min(1).max(999) }),
+  /** Sell several bag stacks in one go (all or nothing); sold items go to the buy-back list. */
+  sellMany: z.object({
+    items: z
+      .array(z.object({ itemId: z.uuid(), qty: z.number().int().min(1).max(999) }))
+      .min(1)
+      .max(60),
+  }),
+  /** Buy back an item from the buy-back list (inventory location "buyback") for what it sold for. */
+  buyback: z.object({ itemId: z.uuid() }),
   /**
    * At a school master after graduating: become a disciple (tier 1, rank 9, free stat reset, starter kit).
    * Phase 6: `line` picks the rank line (สายบู๊ / สายบุ๋น, GAME_SPEC 4.3.2 / 7.1); older clients get military.

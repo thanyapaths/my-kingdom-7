@@ -2366,3 +2366,23 @@ span.gui-cell.empty {
   border-left: 3px solid var(--gold);
 }
 /* ── end phase 7 ── */
+
+/* NPC shop: pick several items to sell at once, buy back what was sold. */
+.gui-sell-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 6px;
+}
+.gui-sell-tools .gui-primary {
+  margin-left: auto;
+}
+.gui-sell-pick {
+  margin: 0;
+  accent-color: var(--cinnabar);
+}
+.gui-price.bad {
+  color: var(--cinnabar);
+  font-weight: bold;
+}

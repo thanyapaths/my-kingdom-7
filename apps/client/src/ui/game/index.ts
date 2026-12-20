@@ -25,6 +25,7 @@ import {
   type RateEvent,
   type RecruitCampMsg,
   type SkillFx,
+  type ShopDoneMsg,
   type SkillsMsg,
   type SummonResultMsg,
   // phase 7
@@ -76,6 +77,7 @@ import {
   hotbarKeyIndex,
   progressToasts,
   questToasts,
+  shopDoneToasts,
   skillDef,
   skillName,
   skillToasts,
@@ -146,6 +148,9 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     unequip: (slot) => room.send("unequip", { slot }),
     use: (itemId) => room.send("useItem", { itemId }),
     discard: (itemId) => room.send("discardItem", { itemId }),
+    // NPC shop: right-click → Sell while a merchant's dialog is open.
+    canSell: () => npc.shopOpen,
+    sell: (itemId, qty) => room.send("sell", { itemId, qty }),
     claimOverflow: () => room.send("claimOverflow", {}),
     setDropFilter: (convertGrades) => room.send("setDropFilter", { convertGrades }),
     error: (code) => toasts.error(gameErrorKey(code)),
@@ -227,6 +232,8 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       turnIn: (questId) => room.send("turnInQuest", { questId }),
       buy: (npcId, itemId, qty) => room.send("buy", { npcId, itemId, qty }),
       sell: (itemId, qty) => room.send("sell", { itemId, qty }),
+      sellMany: (items) => room.send("sellMany", { items }),
+      buyback: (itemId) => room.send("buyback", { itemId }),
       joinSchool: (schoolId) => room.send("joinSchool", { schoolId }),
       advanceTier: () => room.send("advanceTier", {}),
       trySchoolSkill: (schoolId) => room.send("trySchoolSkill", { schoolId }),
@@ -375,6 +382,9 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     }),
     room.onMessage("gain", (m: GainMsg) => {
       for (const spec of gainToasts(m, loc())) toasts.push(spec);
+    }),
+    room.onMessage("shopDone", (m: ShopDoneMsg) => {
+      for (const spec of shopDoneToasts(m, getLocale())) toasts.push(spec);
     }),
     room.onMessage("error", (m: ErrorMsg) => {
       toasts.error(gameErrorKey(String(m?.code ?? "")));

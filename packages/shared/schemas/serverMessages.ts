@@ -448,3 +448,12 @@ export type CourtEventMsg =
   | { kind: "memorialFiled"; targetName: string }
   | { kind: "memorialResolved"; id: string; success: boolean; role: "accuser" | "target" }
   | { kind: "audience"; line: LocalizedText; favor: number };
+
+/** "shopDone": an NPC shop trade went through (for a toast). `silver` is the change: + sold, − bought. */
+export interface ShopDoneMsg {
+  kind: "buy" | "sell" | "buyback";
+  silver: number;
+  /** Items bought (buy), stacks sold (sell) or 1 (buyback). */
+  count: number;
+  itemDefId?: string;
+}

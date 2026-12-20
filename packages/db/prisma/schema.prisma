@@ -216,6 +216,8 @@ enum ItemLocation {
   equip
   market
   overflow
+  /// Sold to an NPC shop: the last few can be bought back for the price they sold for.
+  buyback
 }
 
 model ItemInstance {

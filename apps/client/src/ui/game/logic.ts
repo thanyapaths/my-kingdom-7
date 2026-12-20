@@ -40,7 +40,7 @@ export interface InvItem {
   qty: number;
   grade: string;
   enhance: number;
-  location: "bag" | "equip" | "overflow" | "bank" | "market";
+  location: "bag" | "equip" | "overflow" | "bank" | "market" | "buyback";
   slot: number | null;
   equipSlot: string | null;
   expiresAt: string | null;
@@ -179,6 +179,8 @@ export const PHASE3_ERRORS = [
   "stance_cooldown",
   "not_sellable",
   "not_your_instance",
+  "not_in_buyback", // NPC shop buy-back
+  "nothing_to_sell",
   "already_in_instance",
   "already_in_school",
   "already_known",
