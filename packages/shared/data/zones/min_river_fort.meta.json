@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "zoneId": "min_river_fort",
+  "bounds": {
+    "minX": -60,
+    "minZ": -60,
+    "maxX": 60,
+    "maxZ": 60
+  },
+  "spawnPoints": [
+    {
+      "id": "spawn_waystation",
+      "x": 0,
+      "z": 49,
+      "facing": 0
+    }
+  ],
+  "npcs": [],
+  "portals": [
+    {
+      "id": "portal_bashu_bamboo_forest",
+      "x": 0,
+      "z": 56,
+      "targetZoneId": "bashu_bamboo_forest",
+      "radius": 2.5
+    },
+    {
+      "id": "portal_songpan_highlands",
+      "x": 0,
+      "z": -56,
+      "targetZoneId": "songpan_highlands",
+      "radius": 2.5
+    }
+  ],
+  "areas": [
+    {
+      "id": "fort_keep",
+      "x": 2,
+      "z": -12,
+      "radius": 10
+    }
+  ]
+}

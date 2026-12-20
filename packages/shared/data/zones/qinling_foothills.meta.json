@@ -23,6 +23,13 @@
       "z": 56,
       "targetZoneId": "changan_outskirts",
       "radius": 2.5
+    },
+    {
+      "id": "portal_hanzhong",
+      "x": 50,
+      "z": -54,
+      "targetZoneId": "hanzhong_basin",
+      "radius": 2.5
     }
   ],
   "areas": [
