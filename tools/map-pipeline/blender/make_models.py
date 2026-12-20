@@ -5,7 +5,7 @@ with idle / walk / run / attack / die actions, plus weapons that attach to the r
     python make_models.py -- <out_dir>        (bpy module)   or
     blender -b --python make_models.py -- <out_dir>
 
-Writes <out_dir>/characters/humanoid.glb, monsters/{boar,wolf,dummy}.glb and weapons/{sword,spear,crossbow,fan}.glb.
+Writes <out_dir>/characters/humanoid.glb, monsters/{boar,dummy}.glb and weapons/{sword,spear,crossbow,fan}.glb.
 Blender convention here: the model faces -Y (which is +Z in glTF / the game).
 """
 import math
@@ -422,7 +422,8 @@ def main():
     for style, file in (("hero", "humanoid"), ("soldier", "soldier"), ("scholar", "scholar"), ("bandit", "bandit")):
         humanoid(style)
         export(os.path.join(out, "characters", f"{file}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
-    for kind in ("boar", "wolf"):
+    # The wolf comes from a CC0 pack (import_monsters.py); the procedural one stays here as a fallback.
+    for kind in ("boar",):
         quadruped(kind)
         export(os.path.join(out, "monsters", f"{kind}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
     dummy()
