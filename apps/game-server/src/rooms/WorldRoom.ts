@@ -13,6 +13,7 @@ import {
   type CampMsg,
   type ClientMessageType,
   type GameData,
+  type ItemDef,
   type NpcMsg,
   type NpcOption,
   type ProgressMsg,
@@ -273,6 +274,12 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         s.client.send("error", { code: "bad_target" });
     },
     stop: (s) => this.world.stop(s.player.id),
+    toggleMount: async (s) => {
+      if (s.player.mount) return this.toggleMount(s, null);
+      const [best] = await this.deps.store.bagMounts(s.player.characterId);
+      if (!best) return this.fail(s, "no_mount");
+      await this.toggleMount(s, best);
+    },
     respawn: (s) => {
       if (!this.world.respawn(s.player.id)) s.client.send("error", { code: "cannot_respawn" });
     },
@@ -290,6 +297,8 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     useItem: async (s, m) => {
       if (s.player.dead) return;
       const now = Date.now();
+      const [mount] = await this.deps.store.bagMounts(s.player.characterId, m.itemId);
+      if (mount) return this.toggleMount(s, mount);
       if (now < s.itemCooldownUntil) return s.client.send("error", { code: "cooldown" });
       if (await this.mall.tryUse(s, m.itemId)) return this.onItemUsed(s, "exp_elixir"); // phase 7: EXP elixir
       const r = await this.deps.store.consume(s.player.characterId, m.itemId, 1, "use_item", (def) =>
@@ -1069,9 +1078,29 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
         crit: p.stats.crit,
       },
       speed: this.data.config.movement.walkSpeed * p.stats.speedMul,
+      /** Movement speed relative to the base walk speed (1.4 = +40%), for the character window. */
+      speedMul: p.stats.speedMul,
+      /** Item def id of the ridden mount, or null on foot. */
+      mount: p.mount?.itemId ?? null,
       dead: p.dead,
       respawnAt: p.dead ? p.deadAt + this.data.config.combat.respawnMs : 0,
     });
+  }
+
+  /**
+   * Get on `def` (a mount item already checked to be in the bag), or off when already riding it or when `def` is
+   * null. Riding another horse switches to it.
+   */
+  private toggleMount(s: Session, def: ItemDef | null) {
+    const p = s.player;
+    if (p.dead) return;
+    if (!def || p.mount?.itemId === def.id) {
+      this.world.dismount(p.id);
+      return;
+    }
+    if (p.level < def.levelReq) return this.fail(s, "level_too_low");
+    const err = this.world.mount(p.id, { itemId: def.id, ...def.mount! });
+    if (err) this.fail(s, err);
   }
 
   // ───────────────────────────── phase 3 helpers ─────────────────────────────
@@ -1495,6 +1524,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     const dead = ent.kind === "monster" ? ent.state === "dead" : ent.dead;
     const weapon = ent.kind === "player" ? ent.weapon.model : "";
     const weaponGlow = ent.kind === "player" && !!ent.weapon.glow; // phase 5: equipment
+    const mount = ent.kind === "player" ? (ent.mount?.model ?? "") : "";
     const action = ent.actionSeq & 0xffff;
     const targetId = ent.targetId ?? "";
     // Only assign what changed, so unchanged fields cost nothing in the patch.
@@ -1508,6 +1538,7 @@ export class WorldRoom extends Room<{ state: WorldState; client: GameClient }> {
     if (e.dead !== dead) e.dead = dead;
     if (e.weapon !== weapon) e.weapon = weapon;
     if (e.weaponGlow !== weaponGlow) e.weaponGlow = weaponGlow; // phase 5: equipment
+    if (e.mount !== mount) e.mount = mount;
     if (e.action !== action) e.action = action;
     if (e.targetId !== targetId) e.targetId = targetId;
   }

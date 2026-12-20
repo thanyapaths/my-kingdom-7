@@ -44,7 +44,10 @@ export const ClientMessages = {
   respawn: Empty,
   equip: z.object({ itemId: z.uuid() }),
   unequip: z.object({ slot: EquipSlot }),
+  /** Consumables are used up; a mount item gets on (or off) that horse instead. */
   useItem: z.object({ itemId: z.uuid() }),
+  /** Mount hotkey: get on the fastest horse in the bag, or get off if riding. */
+  toggleMount: Empty,
   /** Throw away a whole bag stack (right-click menu → Discard). */
   discardItem: z.object({ itemId: z.uuid() }),
   claimOverflow: Empty,

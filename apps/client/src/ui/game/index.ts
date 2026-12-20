@@ -185,6 +185,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     },
     resign: () => room.send("resignSchool", {}),
     choosePath: (slot, pathId) => room.send("choosePath", { slot, pathId }),
+    toggleMount: () => room.send("toggleMount", {}),
   });
   const camp = new CampModal({
     claim: () => room.send("claimCamp", {}),
@@ -365,6 +366,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       hud.setMe(m);
       courtState.level = m.level; // phase 6
       inventory.setLevel(m.level);
+      inventory.setRiding(m.mount ?? null);
       death.set(m.dead, m.respawnAt);
       store.set("me", m);
     }),
@@ -631,6 +633,12 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     const slot = hotbarKeyIndex(e.key);
     if (slot !== null) {
       hotbar.activate(slot);
+      e.preventDefault();
+      return;
+    }
+    if (e.key.toLowerCase() === "r") {
+      // ขี่ม้า: get on the fastest horse in the bag, or off.
+      room.send("toggleMount", {});
       e.preventDefault();
       return;
     }

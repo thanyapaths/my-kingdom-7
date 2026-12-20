@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { gameData } from "@mk7/shared";
-import { lookFor } from "../src/game/entities.ts";
+import { lookFor, mountModelPath } from "../src/game/entities.ts";
 
 // jsdom gives import.meta.url an http: scheme, so resolve from the test runner's cwd (apps/client) instead.
 const assets = resolve(process.cwd().endsWith("client") ? "." : "apps/client", "public/assets") + "/";
@@ -29,6 +29,13 @@ describe("entity models", () => {
         .filter((p): p is string => !!p && !existsSync(assets + p))
         .map((p) => `${id} → ${p}`),
     );
+    expect(missing).toEqual([]);
+  });
+
+  it("every mount item points at a horse model that exists", () => {
+    const mounts = data.items.filter((i) => i.mount);
+    expect(mounts.map((i) => i.id).sort()).toEqual(["mount_camp_horse", "mount_ferghana_horse"]);
+    const missing = mounts.map((i) => mountModelPath(i.mount!.model)).filter((p) => !existsSync(assets + p));
     expect(missing).toEqual([]);
   });
 

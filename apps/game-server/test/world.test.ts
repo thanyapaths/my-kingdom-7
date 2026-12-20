@@ -210,3 +210,50 @@ describe("World", () => {
     expect(p.weapon.model).toBe("");
   });
 });
+
+describe("riding (mounts)", () => {
+  const horse = () => ({ itemId: "mount_camp_horse", ...data.itemById.get("mount_camp_horse")!.mount! });
+
+  it("a horse adds its speed bonus and the rider covers ground that much faster", () => {
+    const w = makeWorld([]);
+    const p = w.addPlayer(player());
+    w.now = 1_000_000;
+    const walk = p.stats.speedMul;
+    expect(w.mount("p1", horse())).toBeNull();
+    expect(p.stats.speedMul).toBeCloseTo(walk * 1.4);
+    w.setMoveIntent("p1", 0, -1);
+    const z0 = p.z;
+    run(w, 1000);
+    expect(z0 - p.z).toBeCloseTo(data.config.movement.walkSpeed * walk * 1.4, 0);
+    expect(w.dismount("p1")).toBe(true);
+    expect(p.stats.speedMul).toBeCloseTo(walk);
+    expect(w.dismount("p1")).toBe(false);
+  });
+
+  it("cannot mount in combat; attacking, casting and dying put the rider on foot", () => {
+    const w = makeWorld([{ id: "d", monsterId: "wild_boar", x: 0, z: 40, radius: 1, count: 1, fixed: true }]);
+    w.spawnMonsters(1_000_000);
+    const m = [...w.monsters.values()][0]!;
+    const p = w.addPlayer(player({ x: 0, z: 44 }));
+    w.now = 1_000_000;
+    expect(w.mount("p1", horse())).toBeNull();
+    w.attack("p1", m.id);
+    for (let i = 0; i < 200 && p.mount; i++) w.tick(50, w.now + 50);
+    expect(p.mount).toBeNull();
+    expect(p.actionSeq).toBeGreaterThan(0);
+    expect(w.mount("p1", horse())).toBe("mount_in_combat");
+    // Out of combat again: mount, then a skill cast dismounts.
+    w.stop("p1");
+    p.lastCombatAt = 0;
+    expect(w.mount("p1", horse())).toBeNull();
+    p.skills.set("recruit_guard", { level: 1, usable: true, enlightened: false });
+    expect(w.useSkill("p1", "recruit_guard").ok).toBe(true);
+    expect(p.mount).toBeNull();
+    // Death.
+    p.lastCombatAt = 0;
+    w.mount("p1", horse());
+    w.damagePlayer(p, 1e9, false, "x");
+    expect(p.mount).toBeNull();
+    expect(w.mount("p1", horse())).toBe("dead");
+  });
+});

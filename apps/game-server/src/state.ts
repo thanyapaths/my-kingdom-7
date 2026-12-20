@@ -31,6 +31,8 @@ export const Entity = schema(
     /** Followers only: the owner's entity id (session id). defId is `merc:<classId>` or `gen:<generalDefId>`. */
     ownerId: t.string(),
     // ── end phase 5: followers ──
+    /** Players only: the ridden horse's model (assets/mounts/<mount>.glb), "" on foot. */
+    mount: t.string(),
   },
   "Entity",
 );

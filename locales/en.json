@@ -1043,5 +1043,17 @@
   "gerr.idempotency_key_reused": "Repeated purchase does not match the original",
   "gerr.no_monthly": "You have no stipend",
   "gerr.monthly_expired": "Your stipend has ended",
-  "gerr.monthly_claimed": "Already claimed today"
+  "gerr.monthly_claimed": "Already claimed today",
+  "ctx.ride": "Ride",
+  "ctx.dismount": "Dismount",
+  "tip.mountSpeed": "Movement speed +{pct}% while riding",
+  "tip.mountRules": "Cannot mount in combat · attacking or casting dismounts you",
+  "tip.ride": "Double-click or Enter: ride / dismount (hotkey R)",
+  "char.mount": "Mount",
+  "char.onFoot": "On foot",
+  "char.ride": "Ride (R)",
+  "char.dismount": "Dismount (R)",
+  "char.noHorse": "No horse yet — the camp merchant sells one",
+  "gerr.mount_in_combat": "You cannot mount during combat",
+  "gerr.no_mount": "No horse in your bag — buy a warhorse from the camp merchant"
 }

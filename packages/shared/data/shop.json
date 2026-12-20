@@ -29,8 +29,7 @@
       "id": "mount_ferghana_horse",
       "category": "mounts",
       "priceJade": 1280,
-      "effect": { "kind": "item", "itemId": "mount_ferghana_horse", "qty": 1 },
-      "comingSoon": true
+      "effect": { "kind": "item", "itemId": "mount_ferghana_horse", "qty": 1 }
     },
     {
       "id": "summon_ticket_1",
