@@ -121,6 +121,316 @@
         { "itemId": "talisman_fortune", "chance": 0.05, "min": 1, "max": 1 },
         { "itemId": "catalyst_str", "chance": 0.04, "min": 1, "max": 1 }
       ]
+    },
+    "marsh_boar": {
+      "silver": { "chance": 0.95, "min": 31, "max": 49 },
+      "items": [
+        { "itemId": "boar_hide", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hemp_cloth", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "han_river_pirate": {
+      "silver": { "chance": 0.95, "min": 34, "max": 53 },
+      "items": [
+        { "itemId": "bandit_token", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "marsh_wolf": {
+      "silver": { "chance": 0.95, "min": 40, "max": 63 },
+      "items": [
+        { "itemId": "wolf_fang", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hardwood", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "yellow_turban_rebel": {
+      "silver": { "chance": 0.95, "min": 44, "max": 69 },
+      "items": [
+        { "itemId": "fine_steel", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "yellow_turban_chieftain": {
+      "silver": { "chance": 1, "min": 376, "max": 592 },
+      "items": [
+        { "itemId": "promotion_token_copper", "chance": 0.4, "min": 1, "max": 1 },
+        { "itemId": "enhance_stone_low", "chance": 0.8, "min": 1, "max": 3 },
+        { "itemId": "fine_steel", "chance": 0.6, "min": 2, "max": 4 },
+        { "itemId": "crystal_shard", "chance": 0.3, "min": 1, "max": 2 },
+        { "pool": "path_all", "chance": 0.25, "min": 1, "max": 1 },
+        { "itemId": "complete_scripture_set", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "talisman_fortune", "chance": 0.06, "min": 1, "max": 1 },
+        { "itemId": "talisman_protection", "chance": 0.04, "min": 1, "max": 1 },
+        { "itemId": "option_lock", "chance": 0.03, "min": 1, "max": 1 }
+      ]
+    },
+    "cliff_wolf": {
+      "silver": { "chance": 0.95, "min": 51, "max": 80 },
+      "items": [
+        { "itemId": "wolf_fang", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hardwood", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "plank_road_raider": {
+      "silver": { "chance": 0.95, "min": 55, "max": 86 },
+      "items": [
+        { "itemId": "bandit_token", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "stone_tusk_boar": {
+      "silver": { "chance": 0.95, "min": 59, "max": 93 },
+      "items": [
+        { "itemId": "boar_hide", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hemp_cloth", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "turncoat_guard": {
+      "silver": { "chance": 0.95, "min": 67, "max": 106 },
+      "items": [
+        { "itemId": "fine_steel", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_low", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_copper", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "jianmen_traitor_general": {
+      "silver": { "chance": 1, "min": 576, "max": 904 },
+      "items": [
+        { "itemId": "promotion_token_silver", "chance": 0.4, "min": 1, "max": 1 },
+        { "itemId": "enhance_stone_mid", "chance": 0.8, "min": 1, "max": 3 },
+        { "itemId": "fine_steel", "chance": 0.6, "min": 2, "max": 4 },
+        { "itemId": "crystal_shard", "chance": 0.3, "min": 1, "max": 2 },
+        { "pool": "path_all", "chance": 0.25, "min": 1, "max": 1 },
+        { "itemId": "complete_scripture_set", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "talisman_fortune", "chance": 0.06, "min": 1, "max": 1 },
+        { "itemId": "talisman_protection", "chance": 0.04, "min": 1, "max": 1 },
+        { "itemId": "option_lock", "chance": 0.03, "min": 1, "max": 1 }
+      ]
+    },
+    "bamboo_wolf": {
+      "silver": { "chance": 0.95, "min": 76, "max": 120 },
+      "items": [
+        { "itemId": "wolf_fang", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hardwood", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "forest_assassin": {
+      "silver": { "chance": 0.95, "min": 81, "max": 127 },
+      "items": [
+        { "itemId": "bandit_token", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "giant_boar": {
+      "silver": { "chance": 0.95, "min": 86, "max": 135 },
+      "items": [
+        { "itemId": "boar_hide", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hemp_cloth", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "rebel_crossbowman": {
+      "silver": { "chance": 0.95, "min": 96, "max": 151 },
+      "items": [
+        { "itemId": "fine_steel", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "assassin_master": {
+      "silver": { "chance": 1, "min": 808, "max": 1272 },
+      "items": [
+        { "itemId": "promotion_token_silver", "chance": 0.4, "min": 1, "max": 1 },
+        { "itemId": "enhance_stone_mid", "chance": 0.8, "min": 1, "max": 3 },
+        { "itemId": "fine_steel", "chance": 0.6, "min": 2, "max": 4 },
+        { "itemId": "crystal_shard", "chance": 0.3, "min": 1, "max": 2 },
+        { "pool": "path_all", "chance": 0.25, "min": 1, "max": 1 },
+        { "itemId": "complete_scripture_set", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "talisman_fortune", "chance": 0.06, "min": 1, "max": 1 },
+        { "itemId": "talisman_protection", "chance": 0.04, "min": 1, "max": 1 },
+        { "itemId": "option_lock", "chance": 0.03, "min": 1, "max": 1 }
+      ]
+    },
+    "tomb_robber": {
+      "silver": { "chance": 0.95, "min": 106, "max": 167 },
+      "items": [
+        { "itemId": "bandit_token", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "ruin_wolf": {
+      "silver": { "chance": 0.95, "min": 112, "max": 176 },
+      "items": [
+        { "itemId": "wolf_fang", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hardwood", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "golden_tusk_boar": {
+      "silver": { "chance": 0.95, "min": 118, "max": 185 },
+      "items": [
+        { "itemId": "boar_hide", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hemp_cloth", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "black_armor_rebel": {
+      "silver": { "chance": 0.95, "min": 123, "max": 194 },
+      "items": [
+        { "itemId": "fine_steel", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_mid", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_silver", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "black_armor_general": {
+      "silver": { "chance": 1, "min": 1088, "max": 1704 },
+      "items": [
+        { "itemId": "promotion_token_gold", "chance": 0.4, "min": 1, "max": 1 },
+        { "itemId": "enhance_stone_high", "chance": 0.8, "min": 1, "max": 3 },
+        { "itemId": "fine_steel", "chance": 0.6, "min": 2, "max": 4 },
+        { "itemId": "crystal_shard", "chance": 0.3, "min": 1, "max": 2 },
+        { "pool": "path_all", "chance": 0.25, "min": 1, "max": 1 },
+        { "itemId": "complete_scripture_set", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "talisman_fortune", "chance": 0.06, "min": 1, "max": 1 },
+        { "itemId": "talisman_protection", "chance": 0.04, "min": 1, "max": 1 },
+        { "itemId": "option_lock", "chance": 0.03, "min": 1, "max": 1 }
+      ]
+    },
+    "snow_wolf": {
+      "silver": { "chance": 0.95, "min": 142, "max": 223 },
+      "items": [
+        { "itemId": "wolf_fang", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hardwood", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_high", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_gold", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "qiang_warrior": {
+      "silver": { "chance": 0.95, "min": 148, "max": 233 },
+      "items": [
+        { "itemId": "fine_steel", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_high", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_gold", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "highland_boar": {
+      "silver": { "chance": 0.95, "min": 155, "max": 243 },
+      "items": [
+        { "itemId": "boar_hide", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "hemp_cloth", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_high", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_gold", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "tubo_raider": {
+      "silver": { "chance": 0.95, "min": 161, "max": 253 },
+      "items": [
+        { "itemId": "bandit_token", "chance": 0.55, "min": 1, "max": 3 },
+        { "itemId": "iron_ore", "chance": 0.25, "min": 1, "max": 2 },
+        { "itemId": "hp_potion_small", "chance": 0.25, "min": 1, "max": 3 },
+        { "itemId": "mp_potion_small", "chance": 0.18, "min": 1, "max": 2 },
+        { "itemId": "enhance_stone_high", "chance": 0.04, "min": 1, "max": 1 },
+        { "pool": "path_all", "chance": 0.025, "min": 1, "max": 1 },
+        { "itemId": "promotion_token_gold", "chance": 0.012, "min": 1, "max": 1 }
+      ]
+    },
+    "tubo_warlord": {
+      "silver": { "chance": 1, "min": 1400, "max": 2200 },
+      "items": [
+        { "itemId": "promotion_token_gold", "chance": 0.4, "min": 1, "max": 1 },
+        { "itemId": "enhance_stone_high", "chance": 0.8, "min": 1, "max": 3 },
+        { "itemId": "fine_steel", "chance": 0.6, "min": 2, "max": 4 },
+        { "itemId": "crystal_shard", "chance": 0.3, "min": 1, "max": 2 },
+        { "pool": "path_all", "chance": 0.25, "min": 1, "max": 1 },
+        { "itemId": "complete_scripture_set", "chance": 0.03, "min": 1, "max": 1 },
+        { "itemId": "talisman_fortune", "chance": 0.06, "min": 1, "max": 1 },
+        { "itemId": "talisman_protection", "chance": 0.04, "min": 1, "max": 1 },
+        { "itemId": "option_lock", "chance": 0.03, "min": 1, "max": 1 }
+      ]
     }
   }
 }

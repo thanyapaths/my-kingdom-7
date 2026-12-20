@@ -126,7 +126,7 @@
   "map.open": "คลิกหรือกด N: แผนที่เต็ม",
   "map.title": "แผนที่",
   "map.titleZone": "แผนที่: {zone}",
-  "map.hint": "N หรือ Esc: ปิด · จุดขาวคือคุณ",
+  "map.hint": "N หรือ Esc: ปิด · จุดขาวคือคุณ · วงทองคือประตูวาปไปแผนที่อื่น",
   "loot.silver": "+{n} ตำลึงเงิน",
   "loot.item": "{name} ×{qty}",
   "loot.toOverflow": "{name} ×{qty} → กล่องของตกค้าง (กระเป๋าเต็ม)",

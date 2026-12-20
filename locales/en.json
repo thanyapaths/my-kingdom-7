@@ -126,7 +126,7 @@
   "map.open": "Click or press N: full map",
   "map.title": "Map",
   "map.titleZone": "Map: {zone}",
-  "map.hint": "N or Esc: close · the white dot is you",
+  "map.hint": "N or Esc: close · the white dot is you · gold rings are warp gates to other maps",
   "loot.silver": "+{n} silver",
   "loot.item": "{name} ×{qty}",
   "loot.toOverflow": "{name} ×{qty} → overflow box (bag full)",

@@ -504,12 +504,20 @@ def qinling_foothills():
             nav_rock(f"rock_{i}", c["props"], x, z, dz, dz.rng, rnd.uniform(0.9, 1.6))
 
     dz.put(P.grass_tufts((-58, -58, 58, 58), 650, dz.rng, avoid=lambda x, y: clear(x, -y) and not (-47 < x < -17 and 18 < -y < 42), m=dz.m), 0, 0)
+    warp_gate(dz, 50, -54, 0.0, "flag_blue")
     dz.build(c["props"])
 
     marker("spawn_waystation", c["markers"], 0, 49, mk7_marker="spawn")
     marker("portal_changan", c["markers"], 0, 56, mk7_marker="portal", mk7_target_zone="changan_outskirts", mk7_radius=2.5)
     marker("area_captain_stockade", c["markers"], 0, -45, mk7_marker="area", mk7_radius=12)
+    # Warp gate on to the Han River basin (Lv 20–26), past the black wolves' ridge in the north-east corner.
+    marker("portal_hanzhong", c["markers"], 50, -54, mk7_marker="portal", mk7_target_zone="hanzhong_basin",
+           mk7_radius=2.5)
 
 
 SCENES = {"test_plain": test_plain, "changan_outskirts": changan_outskirts, "graduation_camp": graduation_camp,
           "qinling_foothills": qinling_foothills}
+
+from scenes_liangzhou import SCENES as _LIANGZHOU  # noqa: E402  (imports this module's helpers)
+
+SCENES.update(_LIANGZHOU)

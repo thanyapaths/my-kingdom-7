@@ -29,7 +29,7 @@ import { INTERP_DELAY_MS } from "./interp.ts";
 import { Predictor } from "./prediction.ts";
 import { loadZoneData, type ZoneClientData } from "./zones.ts";
 import { Minimap } from "./minimap.ts";
-import { PortalMarkers, portalEntered } from "./portals.ts";
+import { PortalMarkers, portalEntered, portalLabel } from "./portals.ts";
 import type { ZonePortal } from "./zones.ts";
 
 const GAME_URL = import.meta.env.VITE_GAME_URL ?? "ws://localhost:2567";
@@ -126,6 +126,7 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
     setPortals(list: readonly ZonePortal[]) {
       portals?.dispose();
       portals = list.length ? new PortalMarkers(game.scene, list) : null;
+      minimap.setPortals(list.map((p) => ({ x: p.x, z: p.z, label: portalLabel(p.targetZoneId) })));
     },
     /** Minimap: you, and every other living entity in view, turned to match the camera. */
     tickMinimap(dt: number, world: EntityWorld) {
@@ -134,7 +135,6 @@ function startScene(canvas: HTMLCanvasElement, ui: HTMLElement, title: string, h
       const dots = [...world.views.values()]
         .filter((v) => v !== world.self && v.alive)
         .map((v) => ({ kind: v.state.kind, x: v.anchor.position.x, z: v.anchor.position.z }));
-      for (const p of portals?.portals ?? []) dots.push({ kind: "portal", x: p.x, z: p.z });
       minimap.update(dt, me, dots, game.cam.camera.alpha);
     },
     tickHud(dt: number) {
@@ -796,6 +796,27 @@ function autoView(ui: GameUi, world: EntityWorld, spawn: { x: number; z: number 
   };
 }
 
+/** Sandbox stand-ins → the monsters a zone really spawns, matched by model (see startSandbox). */
+export function sandboxRecast(zoneId: string): Record<string, string> {
+  const data = gameData();
+  const here = (data.spawns[zoneId] ?? []).map((s) => data.monsterById.get(s.monsterId)).filter((m) => !!m);
+  if (zoneId === "changan_outskirts" || zoneId === "test_plain" || !here.length) return {};
+  const byModel = (model: string) => here.find((m) => m.model === model)?.id;
+  const out: Record<string, string> = {};
+  const want: Record<string, string> = {
+    wild_boar: "boar",
+    grey_wolf: "wolf",
+    bandit_scout: "bandit",
+    bandit_chief: "bandit_chief",
+    training_dummy: "deserter",
+  };
+  for (const [from, model] of Object.entries(want)) {
+    const to = byModel(model);
+    if (to) out[from] = to;
+  }
+  return out;
+}
+
 /**
  * Offline scene test: same scene, camera, models and movement code, simulated locally against the generated
  * navgrid. Used to check rendering and frame rate without running the servers. T cycles the weapon in hand.
@@ -872,17 +893,9 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       base({ kind: "player", name: "Wanderer", level: 3, x: -3, z: -4, weapon: "weapons/spear.glb" }),
     ],
   ]);
-  // The Qinling foothills preview their own Lv 10–20 cast in the same spots.
-  const recast: Record<string, string> =
-    zoneId === "qinling_foothills"
-      ? {
-          wild_boar: "tusked_boar",
-          grey_wolf: "black_wolf",
-          bandit_scout: "mountain_bandit",
-          bandit_chief: "bandit_captain",
-          training_dummy: "deserter_spearman",
-        }
-      : {};
+  // Field zones preview their own cast in the same spots: each test monster becomes the zone's monster with the
+  // same model (the boss stands in for the chief, a deserter for the dummy).
+  const recast = sandboxRecast(zoneId);
   for (const [id, st] of states) {
     if (id !== "self") {
       st.x += zone.spawn.x;
