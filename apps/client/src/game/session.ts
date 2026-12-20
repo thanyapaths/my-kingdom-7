@@ -22,7 +22,7 @@ import {
 } from "./autoplay.ts";
 import { GameScene } from "./scene.ts";
 import { Input } from "./input.ts";
-import { EntityWorld, groundAt, type EntityState, type EntityView } from "./entities.ts";
+import { CHARACTER_MODELS, EntityWorld, groundAt, type EntityState, type EntityView } from "./entities.ts";
 import { FloatingText, hitText, isDebuff, skillColor, WorldMarkers, type FxEvent } from "./fx.ts";
 import { skillDef, skillName } from "../ui/game/progression.ts";
 import { INTERP_DELAY_MS } from "./interp.ts";
@@ -336,15 +336,7 @@ export async function startOnline(
     },
   });
   // Warm the shared models while connecting.
-  for (const m of [
-    "characters/humanoid.glb",
-    "characters/soldier.glb",
-    "characters/scholar.glb",
-    "characters/bandit.glb",
-    "monsters/boar.glb",
-    "monsters/wolf.glb",
-    "monsters/dummy.glb",
-  ])
+  for (const m of [...CHARACTER_MODELS, "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
     void s.game.models.load(m);
   const client = new Client(GAME_URL.replace(/^ws/, "http"));
 

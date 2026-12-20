@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build-map": "tsx src/cli.ts",
+    "kaykit": "tsx src/kaykit.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

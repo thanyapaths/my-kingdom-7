@@ -56,18 +56,26 @@ function finite(v: number | undefined, fallback = 0): number {
   return typeof v === "number" && Number.isFinite(v) ? v : fallback;
 }
 
-const HUMANOID = "characters/humanoid.glb";
-/** Outfits on the shared humanoid rig (tools/map-pipeline/blender/mk7_characters.py). */
-const SOLDIER = "characters/soldier.glb";
-const SCHOLAR = "characters/scholar.glb";
-const BANDIT = "characters/bandit.glb";
-/** Which outfit each NPC model id wears. */
+/**
+ * KayKit Adventurers characters (CC0, Kay Lousberg; converted by tools/map-pipeline/src/kaykit.ts). All share
+ * one rig, so animations and the `attach_hand_R` weapon slot work the same on each. Their bodies use a
+ * texture atlas; only the cape (material "cloth") takes the per-NPC / class / general tint.
+ */
+const ROGUE = "characters/rogue.glb";
+const ROGUE_HOODED = "characters/rogue_hooded.glb";
+const KNIGHT = "characters/knight.glb";
+const MAGE = "characters/mage.glb";
+const BARBARIAN = "characters/barbarian.glb";
+/** Every character model, for preloading. */
+export const CHARACTER_MODELS = [ROGUE, ROGUE_HOODED, KNIGHT, MAGE, BARBARIAN];
+/** Which character each NPC model id wears. */
 const NPC_OUTFITS: Record<string, string> = {
-  officer: SOLDIER,
-  merchant: SCHOLAR,
-  master: SCHOLAR,
-  smith: HUMANOID,
+  officer: KNIGHT,
+  merchant: MAGE,
+  master: MAGE,
+  smith: BARBARIAN,
 };
+/** Cape colours. */
 const NPC_TINTS: Record<string, string> = {
   officer: "#2e5c8a",
   merchant: "#c9a227",
@@ -106,12 +114,12 @@ export function lookFor(kind: string, defId: string): Look {
         };
       case "bandit_chief":
         return {
-          ...humanoid(scale, SOLDIER),
+          ...humanoid(scale, BARBARIAN),
           tint: "#5a1f1a",
           weapon: "weapons/spear.glb",
         };
       default: // bandit and anything without its own model yet
-        return { ...humanoid(scale, BANDIT), tint: "#7a6248", weapon: "weapons/sword.glb" };
+        return { ...humanoid(scale, ROGUE_HOODED), tint: "#7a6248", weapon: "weapons/sword.glb" };
     }
   }
   if (kind === "npc") {
@@ -122,7 +130,7 @@ export function lookFor(kind: string, defId: string): Look {
       gameData().followers.config.npcs.find((n) => n.id === defId)?.model ??
       gameData().court.court.npcs.find((n) => n.id === defId)?.model; // phase 6: court envoy
     return {
-      ...humanoid(1, NPC_OUTFITS[model ?? ""] ?? SCHOLAR),
+      ...humanoid(1, NPC_OUTFITS[model ?? ""] ?? MAGE),
       tint: NPC_TINTS[model ?? ""] ?? "#6b6b5a",
     };
   }
@@ -131,7 +139,10 @@ export function lookFor(kind: string, defId: string): Look {
 }
 
 // ── phase 5: followers ──
-/** Followers wear the soldier outfit in their class / general tint with their weapon (defId merc:/gen:). */
+/**
+ * Followers are knights with a cape in their class / general tint and their weapon (defId merc:/gen:);
+ * fan-wielding generals (strategists) wear the mage's robe instead.
+ */
 export function followerLook(defId: string): Look {
   const f = gameData().followers;
   const [prefix, id = ""] = defId.split(":");
@@ -139,13 +150,13 @@ export function followerLook(defId: string): Look {
     const g = f.generalById.get(id);
     const scale = g?.rarity === "UR" ? 1.12 : g?.rarity === "SSR" ? 1.06 : 1;
     return {
-      ...humanoid(scale, SOLDIER),
+      ...humanoid(scale, g?.weaponModel === "weapons/fan.glb" ? MAGE : KNIGHT),
       tint: g?.tint ?? "#7a5c2e",
       weapon: g?.weaponModel || undefined,
     };
   }
   const c = f.classById.get(id);
-  return { ...humanoid(0.95, SOLDIER), tint: c?.tint ?? "#5c6b4a", weapon: c?.weaponModel || undefined };
+  return { ...humanoid(0.95, KNIGHT), tint: c?.tint ?? "#5c6b4a", weapon: c?.weaponModel || undefined };
 }
 
 /** Follower names: a general's historical name, or the mercenary name built from the seed (sent as name). */
@@ -159,7 +170,7 @@ export function followerName(defId: string, serverName: string): string {
 }
 // ── end phase 5: followers ──
 
-function humanoid(scale: number, model = HUMANOID): Look {
+function humanoid(scale: number, model = ROGUE): Look {
   return { model, height: 2.0 * scale, radius: 0.45 * scale, scale, animated: true };
 }
 

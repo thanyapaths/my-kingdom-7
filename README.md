@@ -148,14 +148,18 @@ locales/            ข้อความในเกม th.json / en.json
 
 โมเดลทั้งหมดสร้างด้วยสคริปต์ Python ใน Blender (ไม่มีไฟล์ `.blend` หรือ asset จากเกมอื่น) ให้เข้ากับเรนเดอร์ลายเส้นหมึก: รูปทรงเรียบ ใช้ผิวเหลี่ยม (flat shading) เฉพาะจุดที่อยากให้เกิดเส้น (แผ่นเกราะ จีบพัด แนวกระเบื้องหลังคา รอยแตกหิน) และสีแร่แบบภาพวาดจีน
 
-- **ตัวละคร** (`blender/mk7_characters.py`) 4 ชุดบน rig เดียวกัน: `humanoid.glb` จอมยุทธ์ (ผู้เล่น — เสื้อคลุมยาวเข่า สายคาด ปลอกแขน มวยผมผูกริบบิ้น), `soldier.glb` ทหารเกราะเกล็ด หมวกพู่แดง (ครูฝึก ขุนพล ทหารรับจ้าง หัวหน้าโจร), `scholar.glb` เสื้อคลุมยาวแขนกว้าง หมวกบัณฑิต หนวดเครา (อาจารย์สำนัก พ่อค้า), `bandit.glb` ผ้าโพกหัว ผ้าปิดหน้า แขนพันผ้า (โจร) — ชุดหลักใช้วัสดุชื่อ `cloth` ซึ่ง client ย้อมสีตาม NPC/สาย/ขุนพล; กระโปรงเสื้อคลุมถ่วงน้ำหนักไปที่ต้นขาเพื่อแกว่งตามขาเวลาเดิน
-- **มอนและอาวุธ** (`blender/make_models.py`): หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง), หมาป่า (หูตั้ง หางพวง), หุ่นฟาง, กระบี่ ทวนพู่แดง หน้าไม้ พัด
+- **ตัวละคร** มาจาก KayKit Character Pack: Adventurers ของ Kay Lousberg (CC0 ดู `apps/client/public/assets/CREDITS.md`) แปลงด้วย `tools/map-pipeline/src/kaykit.ts` เป็น 5 ตัวบน rig เดียวกัน: `rogue.glb` (ผู้เล่น), `knight.glb` (ครูฝึก ทูต ทหารรับจ้าง ขุนพล), `mage.glb` ตัดหมวกแม่มดออกให้เป็นบัณฑิตมวยผม (อาจารย์สำนัก พ่อค้า ขุนพลที่ถือพัด), `barbarian.glb` (หัวหน้าโจร ช่างตีเหล็ก), `rogue_hooded.glb` (โจร) — เก็บแค่ท่า idle/walk/run/attack/die, ถอดอาวุธที่ติดมากับตัว, เพิ่มจุด `attach_hand_R` ที่ `handslot.r`; ตัวละครใช้ texture atlas จึงย้อมสีได้เฉพาะผ้าคลุมหลัง (วัสดุ `cloth`) ตาม NPC/สาย/ขุนพล
+- **มอน** (`blender/make_models.py`): หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง), หมาป่า (หูตั้ง หางพวง), หุ่นฟาง
+- **อาวุธ** (`src/kaykit.ts`): ดาบและหน้าไม้จาก KayKit, ทวนพู่แดงและพัดสร้างในสคริปต์ — ทุกชิ้นอยู่ในพิกัดของ `handslot.r` (ด้ามที่จุดกำเนิด ใบไปทาง +Y); ทวนกับพัดหมุนให้ตั้งตรงข้างตัวในท่า idle
 - **ฉาก** (`blender/mk7_props.py`, `scenes.py`): บ้านโครงไม้เสาแดงบนฐานหิน หลังคาโค้งปลายงอน, เต็นท์ เต็นท์บัญชาการ, รั้วไม้แหลม หอสังเกตการณ์ ซุ้มประตูค่าย, เสาสำนัก, ชั้นวางอาวุธ, กระท่อมโจร, ต้นสนแบบภาพวาดจีน ต้นไม้ใบกว้าง หินรูปทรงแปลก กอหญ้า — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
 - ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
 
 สร้างใหม่ (ใช้ Blender หรือโมดูล `bpy` จาก PyPI: `pip install bpy`):
 
 ```bash
+# ตัวละครและอาวุธ: ดาวน์โหลด KayKit Character Pack: Adventurers 1.0 (https://kaylousberg.itch.io/kaykit-adventurers
+# หรือ github.com/KayKit-Game-Assets) แล้วชี้ไปที่โฟลเดอร์ที่แตกไฟล์ (ไม่ commit ตัวแพ็กเข้า repo)
+pnpm --filter @mk7/map-pipeline kaykit /abs/path/KayKit-Character-Pack-Adventures-1.0   # เขียนลง apps/client/public/assets
 python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
 for z in test_plain changan_outskirts graduation_camp; do
   python tools/map-pipeline/blender/make_sample_scene.py -- $z /tmp/$z.blend tools/map-pipeline/samples/$z.source.glb

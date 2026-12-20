@@ -138,11 +138,11 @@ describe("follower helpers", () => {
     expect(followerToasts({ kind: "wages", paid: 0, unpaid: 2 }, "en")[0]!.key).toBe("fol.toast.unpaid");
   });
 
-  it("renders followers in the soldier outfit with their tint, weapon and localised names", () => {
+  it("renders followers as knights with their tint, weapon and localised names", () => {
     setLocale("en");
     const g = f.generalById.get("guan_yu")!;
     expect(followerLook("gen:guan_yu")).toMatchObject({
-      model: "characters/soldier.glb",
+      model: "characters/knight.glb",
       tint: g.tint,
       weapon: g.weaponModel,
     });
