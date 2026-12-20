@@ -100,6 +100,10 @@ const gradeRank = (g: string) => GRADES.indexOf(g as (typeof GRADES)[number]);
  * silver/item change writes a ledger row. Calls for the same character are also queued in-process so they never
  * contend for the lock.
  */
+/** Interactive transaction limits for GameStore.tx (Prisma defaults: 5 s / 2 s). */
+export const TX_TIMEOUT_MS = 15_000;
+export const TX_MAX_WAIT_MS = 5_000;
+
 export class GameStore {
   private readonly queues = new Map<string, Promise<unknown>>();
   /** Phase 5: equipment — RNG for option rolls on equipment drops (crypto-backed; tests may replace it). */
@@ -122,13 +126,20 @@ export class GameStore {
     return next;
   }
 
-  /** One transaction with the character row locked, queued behind any other work for that character. */
+  /**
+   * One transaction with the character row locked, queued behind any other work for that character. Prisma's
+   * default 5 s limit is raised: a slow database (Docker on Windows, a remote host) pays for every round trip, and a
+   * request that does the right amount of work must not fail for it. Requests should still batch their writes.
+   */
   tx<T>(characterId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
     return this.run(characterId, () =>
-      this.prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM "Character" WHERE id = ${characterId}::uuid FOR UPDATE`;
-        return fn(tx);
-      }),
+      this.prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT id FROM "Character" WHERE id = ${characterId}::uuid FOR UPDATE`;
+          return fn(tx);
+        },
+        { timeout: TX_TIMEOUT_MS, maxWait: TX_MAX_WAIT_MS },
+      ),
     );
   }
 

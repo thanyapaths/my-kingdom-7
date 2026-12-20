@@ -382,6 +382,33 @@ button.small {
   font-size: 0.75rem;
   opacity: 0.7;
 }
+/* A request in flight (e.g. a summon): its buttons are locked until the server answers. */
+.gui-busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-weight: 600;
+}
+.gui-busy::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gui-spin 0.8s linear infinite;
+}
+@keyframes gui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gui-busy::before {
+    animation: none;
+  }
+}
 .gui .grade-white {
   --grade: var(--g-white);
 }
