@@ -814,6 +814,7 @@
   "fol.summon.pay.bound_jade": "หยกผูกมัด",
   "fol.summon.pay.ticket": "ตั๋วอัญเชิญ",
   "fol.summon.pull": "×{n} ({cost})",
+  "fol.summon.pending": "กำลังอัญเชิญ… กรุณารอสักครู่",
   "fol.summon.todo": "การเติมหยกจะมาพร้อมร้านไอเทมมอลล์",
   "fol.summon.results": "ผลการอัญเชิญ",
   "fol.summon.new": "ใหม่",

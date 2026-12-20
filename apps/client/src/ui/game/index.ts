@@ -508,6 +508,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     room.onMessage("error", (m: ErrorMsg) => {
       toasts.error(gameErrorKey(String(m?.code ?? "")));
       camp.failed();
+      followerState.endSummon();
     }),
     room.onMessage("rateEvents", (m: RateEvent[]) => hud.setEvents(Array.isArray(m) ? m : [])),
     room.onMessage("skills", (m: SkillsMsg) => {
@@ -600,6 +601,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     room.onMessage("summonResult", (m: SummonResultMsg) => {
       if (!m || !Array.isArray(m.results)) return;
       followerState.lastSummon = m;
+      followerState.endSummon();
       followerState.changed();
       const best = m.results.filter((x) => x.rarity === "SSR" || x.rarity === "UR");
       for (const x of best)

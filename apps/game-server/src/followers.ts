@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Prisma } from "@mk7/db";
 import {
   applyExp,
@@ -168,15 +169,22 @@ export class FollowerStore {
       ids,
       this.f.stars,
     );
+    if (steps.length === 0) return [];
+    // Replay the steps in memory, then write the end state in a few batched queries.
     const kept = new Map<string, AutoMerged>();
+    const eaten = new Set<string>();
     const defOf = new Map(rows.map((g) => [g.id, g.generalDefId]));
     for (const s of steps) {
-      // TODO(phase 5 equipment): return the material's gear to the bag once generals can wear gear.
-      await tx.general.delete({ where: { id: s.materialId } });
-      await tx.general.update({ where: { id: s.targetId }, data: { stars: s.stars } });
+      eaten.add(s.materialId);
       kept.delete(s.materialId);
       kept.set(s.targetId, { rowId: s.targetId, generalId: defOf.get(s.targetId)!, stars: s.stars });
     }
+    // TODO(phase 5 equipment): return the materials' gear to the bag once generals can wear gear.
+    await tx.general.deleteMany({ where: { characterId, id: { in: [...eaten] } } });
+    const byStars = new Map<number, string[]>();
+    for (const k of kept.values()) byStars.set(k.stars, [...(byStars.get(k.stars) ?? []), k.rowId]);
+    for (const [stars, ids] of byStars)
+      await tx.general.updateMany({ where: { characterId, id: { in: ids } }, data: { stars } });
     return [...kept.values()];
   }
 
@@ -828,49 +836,58 @@ export class FollowerStore {
           (g) => g.generalDefId,
         ),
       );
+      // All rows are written in batches: a ten-pull is a handful of round trips, not dozens (the interactive
+      // transaction has a time limit, and a remote database makes every round trip count).
       const results: SummonOutcome["results"] = [];
+      const souls = new Map<string, { itemId: string; qty: number; reason: string }>();
+      const addSoul = (itemId: string, qty: number, reason: string) => {
+        const k = `${reason}:${itemId}`;
+        const cur = souls.get(k);
+        if (cur) cur.qty += qty;
+        else souls.set(k, { itemId, qty, reason });
+      };
       for (let i = 0; i < count; i++) {
         const r = pull(banner, pity, this.f.generals, rng);
         pity = r.pity;
-        const row = await tx.general.create({
-          data: { characterId, generalDefId: r.generalId, loyalty: this.f.stars.loyalty.start },
-        });
         const isNew = !ownedDefs.has(r.generalId);
         ownedDefs.add(r.generalId);
         let soulItemId: string | undefined;
         // The frequent SR tier gives no soul; the SSR / UR tiers do.
         if (r.forced && r.forced !== "sr" && cfg.soulOnPity) {
           soulItemId = this.f.stars.soulItemByRarity[r.rarity];
-          await this.store.addItem(tx, characterId, soulItemId, 1, "gacha_pity_soul", row.id);
+          addSoul(soulItemId, 1, "gacha_pity_soul");
         }
         if (!isNew && cfg.soulsPerDuplicate > 0)
-          await this.store.addItem(
-            tx,
-            characterId,
-            this.f.stars.soulItemByRarity[r.rarity],
-            cfg.soulsPerDuplicate,
-            "gacha_duplicate_soul",
-            row.id,
-          );
-        await tx.gachaLog.create({
-          data: {
-            characterId,
-            bannerId,
-            resultDefId: r.generalId,
-            rarity: r.rarity,
-            forced: r.forced,
-            paidWith: pay,
-          },
-        });
+          addSoul(this.f.stars.soulItemByRarity[r.rarity], cfg.soulsPerDuplicate, "gacha_duplicate_soul");
         results.push({
           generalId: r.generalId,
           rarity: r.rarity,
           forced: r.forced,
           isNew,
           soulItemId,
-          rowId: row.id,
+          rowId: randomUUID(),
         });
       }
+      await tx.general.createMany({
+        data: results.map((r) => ({
+          id: r.rowId,
+          characterId,
+          generalDefId: r.generalId,
+          loyalty: this.f.stars.loyalty.start,
+        })),
+      });
+      await tx.gachaLog.createMany({
+        data: results.map((r) => ({
+          characterId,
+          bannerId,
+          resultDefId: r.generalId,
+          rarity: r.rarity,
+          forced: r.forced,
+          paidWith: pay,
+        })),
+      });
+      for (const soul of souls.values())
+        await this.store.addItem(tx, characterId, soul.itemId, soul.qty, soul.reason, ref);
       await tx.gachaPity.update({
         where: { characterId_bannerId: { characterId, bannerId } },
         data: {

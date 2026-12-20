@@ -223,12 +223,32 @@ export interface FollowerActions {
   showGeneral?(generalId: string): void;
 }
 
+/** How long the summon window waits for the server before unlocking itself. */
+export const SUMMON_TIMEOUT_MS = 20_000;
+
 /** Latest follower snapshots, shared by the follower windows. */
 export class FollowerUiState {
   roster: FollowersMsg | null = null;
   camp: RecruitCampMsg | null = null;
   lastSummon: SummonResultMsg | null = null;
+  /** A summon request is in flight: the summon buttons stay locked until its result or an error arrives. */
+  summonPending = false;
+  private pendingTimer: ReturnType<typeof setTimeout> | undefined;
   inventory: InventoryMsg | null = null;
+  /** Lock the summon window; a reply that never comes unlocks it after `ms`. */
+  beginSummon(ms = SUMMON_TIMEOUT_MS) {
+    this.summonPending = true;
+    clearTimeout(this.pendingTimer);
+    this.pendingTimer = setTimeout(() => this.endSummon(), ms);
+    this.changed();
+  }
+  endSummon() {
+    clearTimeout(this.pendingTimer);
+    this.pendingTimer = undefined;
+    if (!this.summonPending) return;
+    this.summonPending = false;
+    this.changed();
+  }
   private listeners = new Set<() => void>();
   subscribe(fn: () => void) {
     this.listeners.add(fn);
@@ -1213,13 +1233,20 @@ export class SummonWindow extends FollowerWindow {
                           : formatNumber(count === 10 ? banner.costJadeTen : banner.costJade, loc),
                     }),
                     confirmLabel: t("fol.confirm"),
-                    disabled: pay === "ticket" && tickets < count,
+                    disabled: this.st.summonPending || (pay === "ticket" && tickets < count),
                   },
-                  () => this.actions.send("summonGenerals", { bannerId: banner.id, count, pay }),
+                  () => {
+                    if (this.st.summonPending) return;
+                    this.st.beginSummon();
+                    this.actions.send("summonGenerals", { bannerId: banner.id, count, pay });
+                  },
                 ),
               ),
             ),
           ),
+          this.st.summonPending
+            ? h("p", { class: "gui-busy", role: "status", "aria-live": "polite" }, t("fol.summon.pending"))
+            : null,
           h("p", { class: "gui-hint" }, t("fol.summon.todo")),
         ]),
       );
