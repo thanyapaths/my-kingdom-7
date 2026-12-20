@@ -1,7 +1,8 @@
-import { gameData, type ProgressMsg, type StanceId, type StatBlock } from "@mk7/shared";
+import { gameData, type EquipSlot, type ProgressMsg, type StanceId, type StatBlock } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
-import { formatNumber, secondsUntil, speedBonusText } from "./logic.ts";
+import { itemIcon, itemIconUrl } from "./itemIcons.ts";
+import { equipLayout, formatNumber, itemName, secondsUntil, speedBonusText, toGrade } from "./logic.ts";
 import {
   adjustAllocation,
   allocationTotal,
@@ -29,9 +30,27 @@ export interface CharacterActions {
   setStance(stance: StanceId): void;
   resign(): void;
   choosePath(slot: "main" | "sub", pathId: string): void;
+  /** Paper doll: take an equipped item off (click on its slot). */
+  unequip(slot: EquipSlot): void;
+  /** Ask for the inventory when the window opens without one. */
+  requestInventory(): void;
   /** Get on the fastest horse in the bag, or off (R). */
   toggleMount(): void;
 }
+
+/**
+ * Paper-doll layout: where each equipment slot sits around the figure. The figure faces the viewer, so its
+ * right hand (the weapon) is on the viewer's left and its left hand (the seal) on the right.
+ */
+export const DOLL_SLOTS: readonly { slot: EquipSlot; area: string; hand?: "right" | "left" }[] = [
+  { slot: "helmet", area: "head" },
+  { slot: "weapon", area: "rhand", hand: "right" },
+  { slot: "seal", area: "lhand", hand: "left" },
+  { slot: "armor", area: "body" },
+  { slot: "accessory1", area: "acc1" },
+  { slot: "boots", area: "feet" },
+  { slot: "accessory2", area: "acc2" },
+];
 
 /** Character window (C): stats and point allocation, stance, school/rank and the eight paths. */
 export class CharacterWindow extends GameWindow {
@@ -62,6 +81,10 @@ export class CharacterWindow extends GameWindow {
     ];
   }
 
+  protected override onOpen() {
+    if (!this.store.inventory) this.actions.requestInventory();
+  }
+
   protected override onClose() {
     this.alloc = emptyAllocation();
     this.pathPreview = null;
@@ -73,6 +96,7 @@ export class CharacterWindow extends GameWindow {
     const p = this.store.progress;
     if (!p) return [h("p", { class: "gui-muted" }, t("skills.loading"))];
     return [
+      this.dollSection(),
       h(
         "div",
         { class: "gui-char-cols" },
@@ -86,6 +110,55 @@ export class CharacterWindow extends GameWindow {
         ),
       ),
     ];
+  }
+
+  /** The character as a figure with what they wear laid out around it (click a slot to take it off). */
+  private dollSection() {
+    const loc = getLocale();
+    const inv = this.store.inventory;
+    const eq = inv ? equipLayout(inv.items) : null;
+    const me = this.store.me;
+    const slots = DOLL_SLOTS.map(({ slot, area, hand }) => {
+      const it = eq?.[slot] ?? null;
+      const label = hand ? `${t(`doll.${hand}Hand`)} · ${t(`slot.${slot}`)}` : t(`slot.${slot}`);
+      const d = it ? gameData().itemById.get(it.itemDefId) : undefined;
+      const grade = it ? toGrade(it.grade || d?.grade) : null;
+      const name = it ? itemName(d, it.itemDefId, loc) + (it.enhance > 0 ? ` +${it.enhance}` : "") : null;
+      return h(
+        "button",
+        {
+          type: "button",
+          class: `gui-doll-slot${it ? ` grade-${grade}` : " empty"}`,
+          style: `grid-area: ${area}`,
+          "data-key": `doll:${slot}`,
+          "data-slot": slot,
+          disabled: !it,
+          title: it ? `${label}: ${name}\n${t("doll.unequipHint")}` : `${label}: ${t("inv.emptySlot")}`,
+          "aria-label": `${label}: ${name ?? t("inv.emptySlot")}`,
+          onclick: () => it && this.actions.unequip(slot),
+        },
+        it ? itemIcon(it.itemDefId, "gui-doll-icon", grade ?? undefined) : emptySlotIcon(slot),
+        h("span", { class: "gui-slot-label" }, label),
+        h("span", { class: "gui-item-name" }, name ?? t("inv.emptySlot")),
+      );
+    });
+    return h(
+      "section",
+      { class: "gui-doll", "aria-label": t("doll.title") },
+      h("h3", {}, t("doll.title")),
+      h(
+        "div",
+        { class: "gui-doll-grid" },
+        h(
+          "div",
+          { class: "gui-doll-figure", style: "grid-area: fig", "aria-hidden": "true" },
+          h("span", { class: "gui-doll-body" }),
+          me ? h("span", { class: "gui-doll-level" }, t("hud.level", { level: me.level })) : null,
+        ),
+        ...slots,
+      ),
+      inv ? null : h("p", { class: "gui-muted" }, t("inv.loading")),
+    );
   }
 
   private statsSection(p: ProgressMsg) {
@@ -508,6 +581,22 @@ export class CharacterWindow extends GameWindow {
     clearInterval(this.stanceTimer);
     this.el.remove();
   }
+}
+
+/** Faded outline of what goes in an empty slot. */
+function emptySlotIcon(slot: EquipSlot): HTMLElement {
+  const el = h("span", { class: "gui-item-icon gui-doll-icon placeholder", "aria-hidden": "true" });
+  const sample = {
+    weapon: "bronze_jian",
+    helmet: "iron_helmet",
+    armor: "lamellar_armor",
+    boots: "traveler_boots",
+    accessory1: "bronze_ring",
+    accessory2: "bronze_ring",
+    seal: "officer_seal",
+  }[slot];
+  el.style.setProperty("--icon", `url("${itemIconUrl(sample)}")`);
+  return el;
 }
 
 function slotText(state: string, level: number): string {
