@@ -12,6 +12,7 @@ import {
   mercenaryName,
   mergeCheck,
   mergeOutcome,
+  planAutoMerge,
   promotionCheck,
   rankMeets,
   rollApplicant,
@@ -341,5 +342,46 @@ describe("generals (GAME_SPEC 5.3)", () => {
       mercDefPercent: 0.15,
       loyaltyLossPerMinuteInCombat: 1,
     });
+  });
+});
+
+describe("รวมดาวอัตโนมัติ (auto star-up)", () => {
+  const g = (id: string, over: Partial<MergeSide> = {}): MergeSide => ({
+    id,
+    generalDefId: "guan_yu",
+    stars: 1,
+    level: 1,
+    exp: 0,
+    ...over,
+  });
+
+  it("a duplicate merges into the first copy; four ★1 cascade into one ★3", () => {
+    expect(planAutoMerge([g("a"), g("b")], ["guan_yu"], f.stars)).toEqual([
+      { targetId: "a", materialId: "b", stars: 2 },
+    ]);
+    const steps = planAutoMerge([g("a"), g("b"), g("c"), g("d")], ["guan_yu"], f.stars);
+    expect(steps.map((s) => s.materialId).sort()).toEqual(["b", "c", "d"]);
+    expect(steps.at(-1)).toEqual({ targetId: "a", materialId: expect.any(String), stars: 3 });
+  });
+
+  it("keeps the levelled or deployed copy and never uses one up", () => {
+    expect(planAutoMerge([g("new"), g("old", { level: 20, exp: 5 })], ["guan_yu"], f.stars)).toEqual([
+      { targetId: "old", materialId: "new", stars: 2 },
+    ]);
+    expect(planAutoMerge([g("a"), g("out", { active: true })], ["guan_yu"], f.stars)).toEqual([
+      { targetId: "out", materialId: "a", stars: 2 },
+    ]);
+    // Two levelled copies, or a deployed one as the only spare: nothing happens without the player.
+    expect(planAutoMerge([g("a", { level: 2 }), g("b", { level: 3 })], ["guan_yu"], f.stars)).toEqual([]);
+  });
+
+  it("only merges equal stars, other generals, or below the star cap", () => {
+    expect(planAutoMerge([g("a", { stars: 2 }), g("b")], ["guan_yu"], f.stars)).toEqual([]);
+    expect(
+      planAutoMerge([g("a"), g("b", { generalDefId: "zhao_yun" })], ["guan_yu", "zhao_yun"], f.stars),
+    ).toEqual([]);
+    expect(planAutoMerge([g("a"), g("b")], ["zhao_yun"], f.stars)).toEqual([]);
+    const cap = f.stars.copiesPerStar.length;
+    expect(planAutoMerge([g("a", { stars: cap }), g("b", { stars: cap })], ["guan_yu"], f.stars)).toEqual([]);
   });
 });

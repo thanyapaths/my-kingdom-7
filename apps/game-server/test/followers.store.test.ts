@@ -318,7 +318,9 @@ describe("summoning (GAME_SPEC 5.3.2)", () => {
     expect(jl.map((x) => [Number(x.delta), Number(x.balanceAfter), x.reason])).toEqual([
       [-1350, 0, "gacha_summon"],
     ]);
-    expect(await prisma.general.count({ where: { characterId } })).toBe(10);
+    // Duplicates auto-merge (a ★n holds 2^(n-1) copies), so the copies add up to the ten pulls.
+    const held = await prisma.general.findMany({ where: { characterId } });
+    expect(held.reduce((n, g) => n + 2 ** (g.stars - 1), 0)).toBe(10);
     expect(await prisma.gachaLog.count({ where: { characterId, bannerId: "standard" } })).toBe(10);
     const pity = await prisma.gachaPity.findUniqueOrThrow({
       where: { characterId_bannerId: { characterId, bannerId: "standard" } },
@@ -394,6 +396,40 @@ describe("summoning (GAME_SPEC 5.3.2)", () => {
       reason: "general_roster_full",
     });
     expect((await wallet()).jade).toBe(10_000n - 150n);
+  });
+
+  it("รวมดาวอัตโนมัติ: a duplicate from a summon merges into the held copy and frees its slot", async () => {
+    const held = await general("guan_yu", 1, 12, 30);
+    await prisma.followerAccount.create({ data: { characterId, barracksCapacity: 10, summonPoints: 400 } });
+    // pick_ssr in the point shop gives a chosen guan_yu: it merges at once.
+    expect((await followers.shopBuy(characterId, "pick_ssr", "guan_yu")).ok).toBe(true);
+    let rows = await prisma.general.findMany({ where: { characterId } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ id: held.id, stars: 2, level: 12, exp: 30 });
+    // Turned off, the next copy stays apart; turning it back on merges what is held.
+    expect((await followers.setAutoMerge(characterId, false)).ok).toBe(true);
+    await prisma.followerAccount.update({ where: { characterId }, data: { summonPoints: 1000 } });
+    expect((await followers.shopBuy(characterId, "pick_ssr", "guan_yu")).ok).toBe(true);
+    expect((await followers.shopBuy(characterId, "pick_ssr", "guan_yu")).ok).toBe(true);
+    expect(await prisma.general.count({ where: { characterId } })).toBe(3);
+    const on = await followers.setAutoMerge(characterId, true);
+    expect(on.ok && on.value).toEqual([{ rowId: held.id, generalId: "guan_yu", stars: 3 }]);
+    rows = await prisma.general.findMany({ where: { characterId } });
+    expect(rows.map((r) => [r.id, r.stars])).toEqual([[held.id, 3]]);
+  });
+
+  it("รวมดาวอัตโนมัติ after a ten-pull reports the generals it starred up", async () => {
+    await jade(1350);
+    // rng 0 → every pull is the first R general of the pool (and the 10th an SR): 9 copies of one R general.
+    const r = await followers.summon(characterId, "standard", 10, "jade", T0, () => 0);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const rows = await prisma.general.findMany({ where: { characterId } });
+    // 9 ★1 copies → ★4 + ★1 (8 + 1), plus the SR.
+    expect(rows).toHaveLength(3);
+    expect(r.value.autoMerged).toHaveLength(1);
+    expect(r.value.autoMerged[0]!.stars).toBe(4);
+    expect(rows.map((x) => x.stars).sort()).toEqual([1, 1, 4]);
   });
 
   it("releases an unwanted general; deployed ones need a recall, valuable ones a confirmation", async () => {

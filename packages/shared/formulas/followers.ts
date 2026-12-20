@@ -446,6 +446,55 @@ export function mergeOutcome(
   return { stars: target.stars + 1, level: kept.level, exp: kept.exp, refundManuals: refund };
 }
 
+export interface AutoMergeStep {
+  targetId: string;
+  materialId: string;
+  /** Stars of the target after this step. */
+  stars: number;
+}
+
+/**
+ * รวมดาวอัตโนมัติ: which duplicate copies to merge, in order. Only copies of `generalDefIds` are considered. Each
+ * step eats one fresh copy (level 1, no EXP, not deployed) into another copy with the same stars, so nothing
+ * levelled is ever lost without the player's confirmation; the result can cascade (two ★2 make a ★3, …) up to the
+ * star cap. The target is the copy worth keeping: deployed first, then higher level/EXP, then the older one.
+ */
+export function planAutoMerge(
+  generals: readonly MergeSide[],
+  generalDefIds: Iterable<string>,
+  starsCfg: Pick<GeneralStarsFile, "copiesPerStar">,
+): AutoMergeStep[] {
+  const want = new Set(generalDefIds);
+  const pool = generals.filter((g) => want.has(g.generalDefId)).map((g, order) => ({ ...g, order }));
+  const fresh = (g: MergeSide) => g.level <= 1 && g.exp === 0 && !g.active;
+  const better = (a: (typeof pool)[number], b: (typeof pool)[number]) =>
+    Number(!!b.active) - Number(!!a.active) || b.level - a.level || b.exp - a.exp || a.order - b.order;
+  const steps: AutoMergeStep[] = [];
+  for (;;) {
+    let step: { target: (typeof pool)[number]; material: (typeof pool)[number] } | null = null;
+    for (const defId of want) {
+      const copies = pool.filter((g) => g.generalDefId === defId);
+      const starsLevels = [...new Set(copies.map((g) => g.stars))].sort((x, y) => x - y);
+      for (const stars of starsLevels) {
+        if (stars >= starsCfg.copiesPerStar.length) continue;
+        const same = copies.filter((g) => g.stars === stars).sort(better);
+        if (same.length < 2) continue;
+        // The material is the least valuable fresh copy; the target the best of the others.
+        const material = [...same].reverse().find(fresh);
+        if (!material) continue;
+        const target = same.find((g) => g !== material)!;
+        step = { target, material };
+        break;
+      }
+      if (step) break;
+    }
+    if (!step) return steps;
+    step.target.stars += 1;
+    pool.splice(pool.indexOf(step.material), 1);
+    steps.push({ targetId: step.target.id, materialId: step.material.id, stars: step.target.stars });
+  }
+}
+
 /** Bonds whose members are deployed together (GAME_SPEC 5.3.3). */
 export function activeBonds(bonds: readonly BondDef[], generalIds: readonly string[]): BondDef[] {
   const have = new Set(generalIds);
