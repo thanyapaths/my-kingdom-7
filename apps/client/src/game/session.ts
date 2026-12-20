@@ -371,7 +371,13 @@ export async function startOnline(
     },
   });
   // Warm the shared models while connecting.
-  for (const m of [...CHARACTER_MODELS, "monsters/boar.glb", "monsters/wolf.glb", "monsters/dummy.glb"])
+  for (const m of [
+    ...CHARACTER_MODELS,
+    "monsters/boar.glb",
+    "monsters/wolf.glb",
+    "monsters/dummy.glb",
+    "mounts/horse.glb",
+  ])
     void s.game.models.load(m);
   const client = new Client(GAME_URL.replace(/^ws/, "http"));
 
@@ -517,7 +523,8 @@ export async function startOnline(
 
     const cfg = gameData().config.movement;
     // Phase 2 has no slows: AGI and gear only make players faster than the base walk speed.
-    const predictor = new Predictor(zone.grid, cfg.walkSpeed, [cfg.walkSpeed, cfg.walkSpeed * 2]);
+    // AGI, gear, stance, buffs and a horse (up to +70%) only make players faster than the base walk speed.
+    const predictor = new Predictor(zone.grid, cfg.walkSpeed, [cfg.walkSpeed * 0.5, cfg.walkSpeed * 3.5]);
     let haveSelf = false;
     // The server sends the exact movement speed (base × AGI/gear), so prediction does not have to guess it.
     r.onMessage("me", (m: { speed?: number }) => {
@@ -871,6 +878,19 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       "other",
       base({ kind: "player", name: "Wanderer", level: 3, x: -3, z: -4, weapon: "weapons/spear.glb" }),
     ],
+    [
+      "rider",
+      base({
+        kind: "player",
+        name: "Rider",
+        level: 12,
+        x: -7,
+        z: -2,
+        facing: 1.2,
+        weapon: "",
+        mount: "ferghana",
+      }),
+    ],
   ]);
   // The Qinling foothills preview their own Lv 10–20 cast in the same spots.
   const recast: Record<string, string> =
@@ -909,8 +929,19 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       s.markers.click(x, z, performance.now());
     },
   });
+  // Sandbox riding: R cycles on foot → camp horse → ferghana; mounts use the items' speed bonus.
+  const mounts = ["", ...gameData().items.flatMap((i) => (i.mount ? [i.mount.model] : []))];
+  let mountIndex = 0;
+  const mountSpeed = (m: string) =>
+    1 + (gameData().items.find((i) => i.mount?.model === m)?.mount?.speedPercent ?? 0);
   const onKey = (e: KeyboardEvent) => {
-    if (e.key.toLowerCase() !== "t") return;
+    const k = e.key.toLowerCase();
+    if (k === "r") {
+      mountIndex = (mountIndex + 1) % mounts.length;
+      states.get("self")!.mount = mounts[mountIndex]!;
+      return;
+    }
+    if (k !== "t") return;
     weaponIndex = (weaponIndex + 1) % weapons.length;
     states.get("self")!.weapon = weapons[weaponIndex]!;
   };
@@ -943,6 +974,9 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
         if (now >= nextSwing) {
           nextSwing = now + 1000;
           me.action++;
+          // Like the server: attacking gets you off the horse.
+          me.mount = "";
+          mountIndex = 0;
           const dmg = 5 + Math.floor(Math.random() * 10);
           const crit = Math.random() < 0.15;
           const miss = !crit && Math.random() < 0.1;
@@ -965,7 +999,7 @@ export async function startSandbox(canvas: HTMLCanvasElement, ui: HTMLElement, e
       } else goal = null;
     }
     Object.assign(self, wish);
-    stepMovement(self, dt, speed, zone.grid);
+    stepMovement(self, dt, speed * mountSpeed(me.mount ?? ""), zone.grid);
     const gate = portalEntered(zone.portals, self, inPortal);
     inPortal = gate.inside;
     if (gate.entered) {

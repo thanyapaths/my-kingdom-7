@@ -1,7 +1,7 @@
 import { gameData, type ProgressMsg, type StanceId, type StatBlock } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
-import { formatNumber, secondsUntil } from "./logic.ts";
+import { formatNumber, secondsUntil, speedBonusText } from "./logic.ts";
 import {
   adjustAllocation,
   allocationTotal,
@@ -29,6 +29,8 @@ export interface CharacterActions {
   setStance(stance: StanceId): void;
   resign(): void;
   choosePath(slot: "main" | "sub", pathId: string): void;
+  /** Get on the fastest horse in the bag, or off (R). */
+  toggleMount(): void;
 }
 
 /** Character window (C): stats and point allocation, stance, school/rank and the eight paths. */
@@ -53,7 +55,8 @@ export class CharacterWindow extends GameWindow {
       }),
       store.subscribe(["inventory"], () => this.render()),
       store.onMeChange(
-        (me) => (me ? `${me.level}|${me.maxHp}|${me.maxMp}|${me.speed}|${JSON.stringify(me.stats)}` : ""),
+        (me) =>
+          me ? `${me.level}|${me.maxHp}|${me.maxMp}|${me.speed}|${me.mount}|${JSON.stringify(me.stats)}` : "",
         () => this.render(),
       ),
     ];
@@ -213,8 +216,17 @@ export class CharacterWindow extends GameWindow {
       rows.push([t("hud.hp"), formatNumber(me.maxHp, loc)], [t("hud.mp"), formatNumber(me.maxMp, loc)]);
       for (const [k, v] of derivedStatLines(me.stats)) rows.push([t(`stat.${k}`), formatNumber(v, loc)]);
       if (typeof me.speed === "number")
-        rows.push([t("stat.speed"), t("char.speed", { v: me.speed.toFixed(2) })]);
+        rows.push([
+          t("stat.speed"),
+          t("char.speed", { v: me.speed.toFixed(2) }) +
+            (me.speedMul !== undefined ? ` (${speedBonusText(me.speedMul)})` : ""),
+        ]);
+      const mount = me.mount ? gameData().itemById.get(me.mount) : undefined;
+      rows.push([t("char.mount"), mount ? mount.name[loc] : t("char.onFoot")]);
     }
+    const hasHorse = (this.store.inventory?.items ?? []).some(
+      (i) => i.location === "bag" && !!gameData().itemById.get(i.itemDefId)?.mount,
+    );
     return h(
       "section",
       { class: "gui-derived" },
@@ -222,6 +234,20 @@ export class CharacterWindow extends GameWindow {
       rows.length
         ? h("dl", { class: "gui-dl" }, ...rows.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))
         : h("p", { class: "gui-muted" }, "–"),
+      me
+        ? h(
+            "button",
+            {
+              type: "button",
+              class: "small",
+              "data-key": "mount",
+              disabled: !me.mount && !hasHorse,
+              title: hasHorse || me.mount ? "" : t("char.noHorse"),
+              onclick: () => this.actions.toggleMount(),
+            },
+            t(me.mount ? "char.dismount" : "char.ride"),
+          )
+        : null,
     );
   }
 

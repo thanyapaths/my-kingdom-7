@@ -48,6 +48,8 @@ export class InventoryWindow {
   private readonly tip = h("div", { class: "gui-tip", role: "tooltip", id: "gui-item-tip", hidden: true });
   private inv: InventoryMsg | null = null;
   private level = 1;
+  /** Item def id of the horse being ridden (its menu entry reads "get off"). */
+  private ridingDefId: string | null = null;
   private restoreFocus: HTMLElement | null = null;
   private readonly drag: { place(): void };
   /** Right-click menu for an item (equip / use / unequip / discard). */
@@ -102,6 +104,10 @@ export class InventoryWindow {
   setInventory(inv: InventoryMsg) {
     this.inv = inv;
     this.render();
+  }
+
+  setRiding(defId: string | null) {
+    this.ridingDefId = defId;
   }
 
   setLevel(level: number) {
@@ -343,7 +349,12 @@ export class InventoryWindow {
       const action = bagAction(d);
       if (action === "equip")
         out.push({ key: "equip", label: t("ctx.equip"), run: () => this.actions.equip(it.id) });
-      if (action === "use") out.push({ key: "use", label: t("ctx.use"), run: () => this.actions.use(it.id) });
+      if (action === "use")
+        out.push({
+          key: "use",
+          label: d?.mount ? t(this.ridingDefId === d.id ? "ctx.dismount" : "ctx.ride") : t("ctx.use"),
+          run: () => this.actions.use(it.id),
+        });
       // NPC shop open: sell the whole stack (valuable gear asks once more).
       if (d && d.sellPrice > 0 && this.actions.canSell?.() && this.actions.sell) {
         const sell = this.actions.sell;
@@ -439,6 +450,10 @@ export class InventoryWindow {
         lines.push(h("span", {}, t("tip.healMp", { pct: Math.round(d.use.healMpPercent * 100) })));
       if (d.use)
         lines.push(h("span", { class: "gui-muted" }, t("tip.cooldown", { s: d.use.cooldownMs / 1000 })));
+      if (d.mount) {
+        lines.push(h("span", {}, t("tip.mountSpeed", { pct: Math.round(d.mount.speedPercent * 100) })));
+        lines.push(h("span", { class: "gui-muted" }, t("tip.mountRules")));
+      }
     }
     // phase 5: equipment — enhancement bonus, craft grade, option lines, maker, fail stack.
     for (const line of equipmentTipTexts(it, loc)) lines.push(h("span", { class: line.cls }, line.text));
@@ -446,7 +461,14 @@ export class InventoryWindow {
       const days = overflowDaysLeft(it.expiresAt, Date.now());
       if (days !== null) lines.push(h("span", { class: "gui-muted" }, t(daysLeftKey(days), { days })));
     }
-    const action = where === "equip" ? "tip.unequip" : where === "bag" ? actionHint(bagAction(d)) : null;
+    const action =
+      where === "equip"
+        ? "tip.unequip"
+        : where === "bag"
+          ? d?.mount
+            ? "tip.ride"
+            : actionHint(bagAction(d))
+          : null;
     if (action) lines.push(h("em", { class: "gui-tip-hint" }, t(action)));
     if (where !== "overflow") lines.push(h("em", { class: "gui-tip-hint" }, t("tip.context")));
     this.tip.replaceChildren(...lines);

@@ -7,7 +7,9 @@ import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder.js";
 import { StandardMaterial } from "@babylonjs/core/Materials/standardMaterial.js";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture.js";
 import { Color3 } from "@babylonjs/core/Maths/math.color.js";
-import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
+import { Matrix, Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
+import type { Observer } from "@babylonjs/core/Misc/observable.js";
+import type { Node } from "@babylonjs/core/node.js";
 import { gameData, mercenaryName } from "@mk7/shared";
 import { getLocale } from "../i18n.ts";
 import { INTERP_DELAY_MS, lerpAngle, SnapshotBuffer } from "./interp.ts";
@@ -33,6 +35,8 @@ export interface EntityState {
   ackSeq: number;
   /** Phase 5: equipment — +10 weapon glow. */
   weaponGlow?: boolean;
+  /** Players: ridden horse model (assets/mounts/<mount>.glb), "" on foot. */
+  mount?: string;
 }
 
 /** How an entity looks: which .glb, how big, which tint and (for bandits) a cosmetic weapon. */
@@ -267,6 +271,33 @@ const BAR_H = 0.08;
 type AnimName = "idle" | "walk" | "run" | "attack" | "die";
 
 /**
+ * Riding (GAME_SPEC 9.4). The horses (assets/mounts/*.glb, converted by import_monsters.py) carry their saddle top
+ * about 1.69 m up, just behind the withers. The rider is the normal character model lifted into the saddle with
+ * thighs swung forward and shins hanging down; the rest of the body keeps playing its idle clip.
+ */
+const RIDER_LIFT = 0.92;
+const RIDER_FORWARD = -0.05;
+/** Overhead label / HP bar lift while riding. */
+const MOUNT_EXTRA_HEIGHT = 0.95;
+/** Leg bone → extra local rotation applied on top of its rest pose (KayKit rig: thigh rest points down). */
+const RIDER_LEGS: [string, Quaternion][] = [
+  [
+    "upperleg.l",
+    Quaternion.RotationYawPitchRoll(0, -1.45, 0).multiply(Quaternion.RotationYawPitchRoll(0, 0, 0.32)),
+  ],
+  [
+    "upperleg.r",
+    Quaternion.RotationYawPitchRoll(0, -1.45, 0).multiply(Quaternion.RotationYawPitchRoll(0, 0, -0.32)),
+  ],
+  ["lowerleg.l", Quaternion.RotationYawPitchRoll(0, 1.35, 0)],
+  ["lowerleg.r", Quaternion.RotationYawPitchRoll(0, 1.35, 0)],
+];
+
+export function mountModelPath(mount: string): string {
+  return `mounts/${mount}.glb`;
+}
+
+/**
  * One rendered entity (player, monster or NPC): a model instance with animations, a weapon in the right
  * hand, a name label and an HP bar. Position comes either from the snapshot buffer (remote entities,
  * rendered INTERP_DELAY_MS in the past) or from the caller (own player: prediction).
@@ -299,6 +330,16 @@ export class EntityView {
   private disposed = false;
   facing = 0;
   private readonly tmp = { x: 0, z: 0, facing: 0 };
+  // Riding: the horse model, its current clip, and the rider's leg pose override.
+  private mountName = "";
+  private mountModel: ModelInstance | null = null;
+  private mountToken = 0;
+  private mountAnim: AnimName | null = null;
+  private riderLegs: { node: TransformNode; rest: Quaternion; offset: Quaternion }[] = [];
+  private riderObs: Observer<Scene> | null = null;
+  /** The horse's back bone and its height above the hooves at rest: the rider bobs with the gallop. */
+  private saddleBone: TransformNode | null = null;
+  private saddleRestY = 0;
 
   constructor(
     private scene: Scene,
@@ -362,6 +403,7 @@ export class EntityView {
     this.refreshBar();
     void this.loadModel();
     this.setWeapon(this.look.weapon ?? s.weapon);
+    if (s.kind === "player") this.setMount(s.mount ?? "");
     this.buffer.push({ t: performance.now(), x: s.x, z: s.z, facing: s.facing, moving: s.moving });
   }
 
@@ -371,11 +413,21 @@ export class EntityView {
 
   /** World point at the top of the entity (damage numbers, labels). */
   headPoint(out = new Vector3()) {
-    return out.set(this.anchor.position.x, this.look.height + 0.2, this.anchor.position.z);
+    return out.set(this.anchor.position.x, this.height + 0.2, this.anchor.position.z);
+  }
+
+  /** Height to the top of the head, on the horse when riding. */
+  get height() {
+    return this.look.height + (this.mountName ? MOUNT_EXTRA_HEIGHT : 0);
+  }
+
+  /** Ridden horse model name ("" on foot). */
+  get mount() {
+    return this.mountName;
   }
 
   private layoutOverhead() {
-    const top = this.look.height + 0.3;
+    const top = this.height + 0.3;
     // The plate is drawn in the lower part of its texture: lift the plane so the pill clears the bar.
     this.label.position.y = top + (this.barRoot ? 0.34 : 0.1);
     if (this.barRoot) this.barRoot.position.y = top;
@@ -389,8 +441,96 @@ export class EntityView {
     inst.root.parent = this.body;
     for (const m of inst.meshes) this.shadows.addShadowCaster(m, false);
     this.current = null;
+    this.riderLegs = [];
+    for (const [bone, offset] of RIDER_LEGS) {
+      const node = inst.root.getDescendants(
+        false,
+        (n: Node) => n.name === bone || n.name.startsWith(`${bone}#`),
+      )[0] as TransformNode | undefined;
+      if (node?.rotationQuaternion)
+        this.riderLegs.push({ node, rest: node.rotationQuaternion.clone(), offset });
+    }
+    this.placeRider();
     this.applyAnim(performance.now());
     this.attachWeapon();
+  }
+
+  /** Get on (model name) or off ("") a horse. Players only. */
+  private setMount(name: string) {
+    if (name === this.mountName) return;
+    this.mountName = name;
+    const token = ++this.mountToken;
+    this.disposeMount();
+    this.layoutOverhead();
+    this.placeRider();
+    if (!name) return;
+    void this.lib.instantiate(mountModelPath(name)).then((inst) => {
+      if (!inst) return;
+      if (this.disposed || token !== this.mountToken) return inst.dispose();
+      this.mountModel = inst;
+      inst.root.parent = this.body;
+      for (const m of inst.meshes) this.shadows.addShadowCaster(m, false);
+      this.saddleBone =
+        (inst.root.getDescendants(false, (n: Node) => n.name.startsWith("Torso2"))[0] as
+          TransformNode | undefined) ?? null;
+      this.saddleRestY = this.saddleHeight();
+      this.mountAnim = null;
+      this.applyMountAnim();
+    });
+  }
+
+  /** Height of the horse's back bone above the entity's feet, with this frame's animated bone transforms. */
+  private saddleHeight(): number {
+    if (!this.saddleBone) return 0;
+    const chain: Node[] = [];
+    for (let n: Node | null = this.saddleBone; n && n !== this.anchor; n = n.parent) chain.push(n);
+    let y = 0;
+    for (let i = chain.length - 1; i >= 0; i--) y = chain[i]!.computeWorldMatrix(true).getTranslation().y;
+    return y - this.anchor.position.y;
+  }
+
+  private disposeMount() {
+    this.saddleBone = null;
+    if (!this.mountModel) return;
+    for (const m of this.mountModel.meshes) this.shadows.removeShadowCaster(m, false);
+    this.mountModel.dispose();
+    this.mountModel = null;
+  }
+
+  /** Lift the rider into the saddle and hold the seated leg pose (or put everything back on foot). */
+  private placeRider() {
+    if (!this.model) return;
+    const riding = !!this.mountName;
+    this.model.root.position.set(0, riding ? RIDER_LIFT : 0, riding ? RIDER_FORWARD : 0);
+    if (riding && !this.riderObs) {
+      // After the clips have posed the skeleton this frame: swing the legs into the seated pose.
+      this.riderObs = this.scene.onAfterAnimationsObservable.add(() => {
+        for (const l of this.riderLegs) l.rest.multiplyToRef(l.offset, l.node.rotationQuaternion!);
+        if (this.saddleBone && this.model) {
+          const bob = (this.saddleHeight() - this.saddleRestY) / this.look.scale;
+          this.model.root.position.y = RIDER_LIFT + Math.max(-0.3, Math.min(0.3, bob));
+        }
+      });
+    } else if (!riding && this.riderObs) {
+      this.riderObs.remove();
+      this.riderObs = null;
+      for (const l of this.riderLegs) l.node.rotationQuaternion!.copyFrom(l.rest);
+    }
+  }
+
+  private applyMountAnim() {
+    const anims = this.mountModel?.anims;
+    if (!anims) return;
+    const want: AnimName = this.speed > 3.2 ? "run" : this.speed > 0.25 ? "walk" : "idle";
+    const g = anims.get(want);
+    if (want !== this.mountAnim && g) {
+      for (const a of anims.values()) if (a !== g && a.isPlaying) a.stop();
+      g.start(true);
+      this.mountAnim = want;
+    }
+    // Hooves keep pace with the ground: the gallop clip reads right at ~7 m/s, the walk at ~2 m/s.
+    if (g && want !== "idle")
+      g.speedRatio = Math.max(0.6, Math.min(1.6, this.speed / (want === "run" ? 7 : 2)));
   }
 
   /** Swap the weapon model in the right hand (GAME_SPEC 12, phase 2: equip/unequip changes the model). */
@@ -455,7 +595,10 @@ export class EntityView {
       this.lastAction = s.action;
       if (!s.dead) this.attackUntil = now + this.animDuration("attack", 0.8) * 1000;
     }
-    if (s.kind === "player") this.setWeapon(s.weapon);
+    if (s.kind === "player") {
+      this.setWeapon(s.weapon);
+      this.setMount(s.mount ?? "");
+    }
     if (!!s.weaponGlow !== this.glow) {
       this.glow = !!s.weaponGlow;
       this.applyGlow();
@@ -520,6 +663,8 @@ export class EntityView {
     const s = this.state;
     let want: AnimName = "idle";
     if (s.dead) want = "die";
+    else if (this.mountName)
+      want = "idle"; // the horse does the walking
     else if (now < this.attackUntil) want = "attack";
     else if (this.speed > 2.6) want = "run";
     else if (this.speed > 0.25) want = "walk";
@@ -589,12 +734,17 @@ export class EntityView {
       if (!this.look.animated) this.body.rotation.x = 0;
     }
     this.applyAnim(now);
+    if (this.mountModel) this.applyMountAnim();
   }
 
   dispose() {
     this.disposed = true;
     this.weaponToken++;
     this.disposeWeapon();
+    this.mountToken++;
+    this.disposeMount();
+    this.riderObs?.remove();
+    this.riderObs = null;
     if (this.model) {
       for (const m of this.model.meshes) this.shadows.removeShadowCaster(m, false);
       this.model.dispose();
@@ -674,14 +824,14 @@ export class EntityWorld {
       const p = v.anchor.position;
       const base = Vector3.ProjectToRef(p, Matrix.IdentityReadOnly, transform, vp, tmpA);
       const top = Vector3.ProjectToRef(
-        tmpB.set(p.x, v.look.height, p.z),
+        tmpB.set(p.x, v.height, p.z),
         Matrix.IdentityReadOnly,
         transform,
         vp,
         tmpB,
       );
       if (base.z < 0 || base.z > 1) continue;
-      const pxPerM = Math.abs(base.y - top.y) / Math.max(0.1, v.look.height);
+      const pxPerM = Math.abs(base.y - top.y) / Math.max(0.1, v.height);
       const half = Math.max(14, v.look.radius * pxPerM);
       if (x < base.x - half || x > base.x + half) continue;
       if (y < top.y - 6 || y > base.y + half * 0.5) continue;

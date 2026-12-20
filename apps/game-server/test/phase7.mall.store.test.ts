@@ -137,7 +137,7 @@ describe("purchase", () => {
     expect(await mall.buy(characterId, buyMsg("no_such_product"), T0)).toMatchObject({
       reason: "unknown_product",
     });
-    expect(await mall.buy(characterId, buyMsg("mount_ferghana_horse"), T0)).toMatchObject({
+    expect(await mall.buy(characterId, buyMsg("outfit_crimson_hanfu"), T0)).toMatchObject({
       reason: "not_on_sale",
     });
     const p = data.mall.productById.get("summon_ticket_10_newyear")!;

@@ -29,6 +29,10 @@ export interface MeMsg {
   stats: Record<string, number>;
   /** Movement speed in m/s (prediction uses it). */
   speed?: number;
+  /** Movement speed relative to the base walk speed (1.4 = +40% from AGI, stance, buffs and the mount). */
+  speedMul?: number;
+  /** Item def id of the ridden mount; null on foot. */
+  mount?: string | null;
   dead: boolean;
   /** Epoch ms when respawn becomes possible; 0 while alive. */
   respawnAt: number;
@@ -86,6 +90,12 @@ export function isRare(grade: string): boolean {
   return GRADES.indexOf(toGrade(grade)) >= GRADES.indexOf("blue");
 }
 
+/** "+40%" style text for a movement speed multiplier (1.4 → "+40%", 1 → "+0%"). */
+export function speedBonusText(mul: number): string {
+  const pct = Math.round((mul - 1) * 100);
+  return `${pct >= 0 ? "+" : "−"}${Math.abs(pct)}%`;
+}
+
 export function itemName(def: ItemDef | undefined, itemDefId: string, locale: Locale): string {
   return def ? def.name[locale] : itemDefId;
 }
@@ -94,7 +104,7 @@ export function itemName(def: ItemDef | undefined, itemDefId: string, locale: Lo
 export function bagAction(def: ItemDef | undefined): "equip" | "use" | null {
   if (!def) return null;
   if ((def.type === "weapon" || def.type === "armor") && def.slot) return "equip";
-  if (def.use) return "use";
+  if (def.use || def.mount) return "use";
   return null;
 }
 

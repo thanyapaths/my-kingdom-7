@@ -238,6 +238,22 @@ export class GameStore {
     });
   }
 
+  /**
+   * Mount item definitions in the character's bag (GAME_SPEC 9.4), fastest first. With `itemInstanceId`, only that
+   * bag item, and only if it is a mount.
+   */
+  async bagMounts(characterId: string, itemInstanceId?: string): Promise<ItemDef[]> {
+    const rows = await this.prisma.itemInstance.findMany({
+      where: { ownerId: characterId, location: "bag", ...(itemInstanceId ? { id: itemInstanceId } : {}) },
+      select: { itemDefId: true },
+    });
+    const defs = rows.flatMap((r) => {
+      const def = this.data.itemById.get(r.itemDefId);
+      return def?.mount ? [def] : [];
+    });
+    return defs.sort((a, b) => b.mount!.speedPercent - a.mount!.speedPercent);
+  }
+
   // ───────────────────────────── currency ─────────────────────────────
 
   /** Change silver inside a transaction. Refuses (throws) if the balance would go negative. */

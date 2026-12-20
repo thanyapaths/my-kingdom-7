@@ -35,6 +35,7 @@
     "grade": "gold",
     "levelReq": 1,
     "stackable": false,
+    "mount": { "model": "ferghana", "speedPercent": 0.7 },
     "sellPrice": 0
   }
 ]

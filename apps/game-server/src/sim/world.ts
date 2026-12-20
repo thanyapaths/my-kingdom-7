@@ -168,6 +168,15 @@ export interface PlayerEnt extends Mover {
   mods: PlayerMods;
   /** Recent casts for combo detection (oldest first). */
   combo: { skillId: string; at: number }[];
+  /** The horse being ridden (item def id, client model and speed bonus), or null on foot. */
+  mount: PlayerMount | null;
+}
+
+/** A ridden mount: from the item's `mount` block (GAME_SPEC 9.4). */
+export interface PlayerMount {
+  itemId: string;
+  model: string;
+  speedPercent: number;
 }
 
 export type MonsterState = "sleep" | "idle" | "wander" | "chase" | "return" | "dead";
@@ -469,6 +478,7 @@ export class World {
       buffs: [],
       mods: { damageTaken: 1, reflect: 0, critDamageBonus: 0, qiGain: 0, stunned: false },
       combo: [],
+      mount: null,
     };
     p.deviation = hasDeviation(this.opts.data.paths, p.mainPath, p.subPath);
     if (!this.opts.grid.isWalkable(p.x, p.z)) {
@@ -511,7 +521,8 @@ export class World {
       gearQiGain += e.gear.qiGain;
     }
     const pct = (k: keyof StatBonuses["percent"], v: number) => (b.percent[k] = (b.percent[k] ?? 0) + v);
-    let speed = 0;
+    // Riding adds the mount's speed bonus on top of AGI, stance and buffs.
+    let speed = p.mount?.speedPercent ?? 0;
     let eva = 0;
     const mods: PlayerMods = {
       damageTaken: 1 + mer.damageTaken,
@@ -645,6 +656,33 @@ export class World {
     p.dirX = 0;
     p.dirZ = 0;
     p.path = null;
+    return true;
+  }
+
+  // ───────────────────────────── mounts ─────────────────────────────
+
+  /**
+   * Get on a horse. Refused while dead, stunned or in combat (attacked or attacking in the last inCombatMs).
+   * Returns an error code or null.
+   */
+  mount(id: string, mount: PlayerMount): string | null {
+    const p = this.players.get(id);
+    if (!p || p.dead) return "dead";
+    if (p.mods.stunned) return "stunned";
+    if (this.now - p.lastCombatAt < this.cfg.combat.inCombatMs) return "mount_in_combat";
+    p.mount = { ...mount };
+    p.dirty = true;
+    this.recalc(p);
+    return null;
+  }
+
+  /** Get off the horse (also when attacking, casting or dying). Returns false if the player was on foot. */
+  dismount(id: string): boolean {
+    const p = this.players.get(id);
+    if (!p?.mount) return false;
+    p.mount = null;
+    p.dirty = true;
+    this.recalc(p);
     return true;
   }
 
@@ -807,6 +845,7 @@ export class World {
     }
 
     // Everything checks out: spend MP, start the cooldown, then apply.
+    if (p.mount) this.dismount(p.id);
     p.mp -= def.mpCost;
     p.cooldowns.set(skillId, this.now + def.cooldownMs);
     p.actionSeq++;
@@ -1120,6 +1159,8 @@ export class World {
   }
 
   private playerBasicAttack(p: PlayerEnt, m: MonsterEnt) {
+    // Riders gallop up to the target and jump down for the first swing.
+    if (p.mount) this.dismount(p.id);
     p.nextAttackAt = this.now + p.weapon.intervalMs;
     p.actionSeq++;
     this.playerHitMonster(p, m, 1, 0);
@@ -1475,10 +1516,9 @@ export class World {
       p.dirX = 0;
       p.dirZ = 0;
       p.combo = [];
-      if (p.buffs.length > 0) {
-        p.buffs = [];
-        this.recalc(p);
-      }
+      p.mount = null;
+      if (p.buffs.length > 0) p.buffs = [];
+      this.recalc(p);
       this.events.push({ t: "death", id: p.id, x: p.x, z: p.z });
       // TODO(GAME_SPEC 13): death penalty (EXP loss / durability) is undecided.
     }

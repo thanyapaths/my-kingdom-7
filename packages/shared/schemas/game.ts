@@ -80,6 +80,13 @@ export const ItemDef = z.object({
     .optional(),
   /** For scriptures: the skill they teach. */
   teachesSkill: z.string().optional(),
+  /**
+   * Mounts (GAME_SPEC 9.4): kept in the bag, "used" to get on or off. `model` is assets/mounts/<model>.glb and
+   * `speedPercent` is added to movement speed while riding (0.4 = +40%).
+   */
+  mount: z
+    .object({ model: z.string().regex(/^[a-z0-9_]+$/), speedPercent: z.number().positive().max(2) })
+    .optional(),
   sellPrice: z.number().int().min(0),
 });
 export type ItemDef = z.infer<typeof ItemDef>;
