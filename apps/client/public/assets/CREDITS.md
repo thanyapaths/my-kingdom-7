@@ -64,6 +64,14 @@ are written from the linked Wikipedia articles.
 - `portraits/liu_bang.jpg` — Liu Bang: Emperor Gaozu of Han, from the Sancai Tuhui. Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:%E4%B8%89%E6%89%8D%E5%9C%96%E6%9C%83_%E6%BC%A2%E9%AB%98%E7%A5%96%E5%8A%89%E9%82%A6%E7%9B%B8.jpg)
 - `portraits/xiao_he.jpg` — Xiao He: Xiao He, from the Sancai Tuhui. Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Xiao_he2.png)
 - `portraits/huo_qubing.jpg` — Huo Qubing: Huo Qubing crossing the river to accept a surrender, by Ma Tai (1928). Ma Tai, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:%E6%B8%A1%E6%B2%B3%E5%8F%97%E6%AC%BE.jpg)
+- `portraits/fan_kuai.jpg` — Fan Kuai: Fan Kuai, Qing dynasty. Unknown Qing painter, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Fan_Kuai.jpg)
+- `portraits/guan_yu.jpg` — Guan Yu: Guan Yu, from the Ming Sancai Tuhui. Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Guanyu_in_Sancai_Tuhui.png)
+- `portraits/zhao_yun.jpg` — Zhao Yun: Zhao Yun, from a Qing edition of Romance of the Three Kingdoms. Unknown Qing illustrator, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:ZhaoYun.jpg)
+- `portraits/lu_bu.jpg` — Lü Bu: Lü Bu, from a Qing edition of Romance of the Three Kingdoms. Unknown Qing illustrator, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:L%C3%BC_Bu_Portrait.jpg)
+- `portraits/cao_cao.jpg` — Cao Cao: Cao Cao, from the Sancai Tuhui. Wang Qi, Sancai Tuhui, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Cao_Cao_scth.jpg)
+- `portraits/sun_quan.jpg` — Sun Quan: Sun Quan, from the Thirteen Emperors scroll attributed to Yan Liben (Tang). Attributed to Yan Liben, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Sun_Quan_Tang.jpg)
+- `portraits/zhou_yu.jpg` — Zhou Yu: Zhou Yu, from a Qing edition of Romance of the Three Kingdoms. Unknown Qing illustrator, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:ZhouYu.jpg)
+- `portraits/liu_bei.jpg` — Liu Bei: Liu Bei, from the Thirteen Emperors scroll attributed to Yan Liben (Tang). Attributed to Yan Liben, Public domain, [Commons](https://commons.wikimedia.org/wiki/File:Liu_Bei_Tang.jpg)
 
 ## UI icons
 

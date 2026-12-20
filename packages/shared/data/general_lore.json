@@ -334,7 +334,16 @@
       "th": "ราว 242 – 189 ปีก่อน ค.ศ.",
       "en": "c. 242 – 189 BC"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/fan_kuai.jpg",
+      "caption": {
+        "th": "ภาพฝานไคว่ สมัยชิง",
+        "en": "Fan Kuai, Qing dynasty"
+      },
+      "artist": "Unknown Qing painter",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fan_Kuai.jpg"
+    },
     "history": {
       "th": [
         "ฝานไคว่เดิมเป็นคนฆ่าหมาขายในอำเภอเพ่ย และเป็นสหายร่วมบ้านเกิดของหลิวปัง ติดตามรบตั้งแต่ต้นจนเป็นแม่ทัพคนสำคัญของราชวงศ์ฮั่น",
@@ -425,7 +434,16 @@
       "th": "? – ค.ศ. 220",
       "en": "? – 220"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/guan_yu.jpg",
+      "caption": {
+        "th": "ภาพกวนอู จากสารานุกรม ซานไฉถูฮุ่ย สมัยหมิง",
+        "en": "Guan Yu, from the Ming Sancai Tuhui"
+      },
+      "artist": "Wang Qi, Sancai Tuhui",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guanyu_in_Sancai_Tuhui.png"
+    },
     "history": {
       "th": [
         "กวนอู ชื่อรองหยุนฉาง เป็นหนึ่งในผู้ติดตามคนแรกของเล่าปี่ร่วมกับเตียวหุย ช่วงสั้น ๆ ที่อยู่กับโจโฉในปี ค.ศ. 200 เขาสังหารงันเหลียงในศึกแปะแบ๊ แล้วกลับไปหาเล่าปี่ และภายหลังคุมทัพที่เกงจิ๋ว",
@@ -448,7 +466,16 @@
       "th": "? – ค.ศ. 229",
       "en": "? – 229"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/zhao_yun.jpg",
+      "caption": {
+        "th": "ภาพจูล่ง จากฉบับพิมพ์สามก๊กสมัยชิง",
+        "en": "Zhao Yun, from a Qing edition of Romance of the Three Kingdoms"
+      },
+      "artist": "Unknown Qing illustrator",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ZhaoYun.jpg"
+    },
     "history": {
       "th": [
         "จูล่ง (จูล่ง จื่อหลง) ชาวเสียงสาน เดิมเป็นลูกน้องของกงซุนจ้าน แล้วมาติดตามเล่าปี่ ร่วมรบในศึกสำคัญเกือบทั้งหมด ตั้งแต่ศึกเตียงปั๋น (ค.ศ. 208) ถึงศึกฮันต๋ง และรบในการบุกเหนือครั้งแรกจนสิ้นชีวิตในปี ค.ศ. 229",
@@ -471,7 +498,16 @@
       "th": "? – ค.ศ. 199",
       "en": "? – 199"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/lu_bu.jpg",
+      "caption": {
+        "th": "ภาพลิโป้ จากฉบับพิมพ์สามก๊กสมัยชิง",
+        "en": "Lü Bu, from a Qing edition of Romance of the Three Kingdoms"
+      },
+      "artist": "Unknown Qing illustrator",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C3%BC_Bu_Portrait.jpg"
+    },
     "history": {
       "th": [
         "ลิโป้ ชื่อรองเฟิ่งเซียน เดิมเป็นลูกน้องของเต๊งหงวน แต่สังหารเต๊งหงวนแล้วไปอยู่กับตั๋งโต๊ะ ในปี ค.ศ. 192 อ้องอุ้นยุให้เขาสังหารตั๋งโต๊ะ แล้วถูกพวกของตั๋งโต๊ะไล่ออกจากเตียงอัน",
@@ -494,7 +530,16 @@
       "th": "ราว ค.ศ. 155 – 220",
       "en": "c. 155 – 220"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/cao_cao.jpg",
+      "caption": {
+        "th": "ภาพโจโฉ จากสารานุกรม ซานไฉถูฮุ่ย",
+        "en": "Cao Cao, from the Sancai Tuhui"
+      },
+      "artist": "Wang Qi, Sancai Tuhui",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cao_Cao_scth.jpg"
+    },
     "history": {
       "th": [
         "โจโฉ ชื่อรองเมิ่งเต๋อ เป็นนักการเมือง ขุนศึก และกวีปลายราชวงศ์ฮั่น เริ่มจากเป็นขุนนาง แล้วตั้งกองทัพของตนที่เยียนจิ๋ว ในปี ค.ศ. 196 เขารับพระเจ้าเหี้ยนเต้มาไว้ที่ฮูโต๋ และกุมอำนาจราชสำนักไว้",
@@ -517,7 +562,16 @@
       "th": "ค.ศ. 182 – 252",
       "en": "182 – 252"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/sun_quan.jpg",
+      "caption": {
+        "th": "ภาพซุนกวน จากภาพม้วน \"จักรพรรดิสิบสามพระองค์\" ของเหยียนลี่เปิ่น สมัยถัง",
+        "en": "Sun Quan, from the Thirteen Emperors scroll attributed to Yan Liben (Tang)"
+      },
+      "artist": "Attributed to Yan Liben",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sun_Quan_Tang.jpg"
+    },
     "history": {
       "th": [
         "ซุนกวน ชื่อรองจ้งโหมว รับช่วงดินแดนกังตั๋งจากซุนเซ็กพี่ชายเมื่ออายุสิบแปดปีในปี ค.ศ. 200 และได้ขุนนางเก่าแก่ของซุนเกี๋ยนและซุนเซ็กช่วยค้ำจุน",
@@ -540,7 +594,16 @@
       "th": "ค.ศ. 175 – 210",
       "en": "175 – 210"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/zhou_yu.jpg",
+      "caption": {
+        "th": "ภาพจิวยี่ จากฉบับพิมพ์สามก๊กสมัยชิง",
+        "en": "Zhou Yu, from a Qing edition of Romance of the Three Kingdoms"
+      },
+      "artist": "Unknown Qing illustrator",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ZhouYu.jpg"
+    },
     "history": {
       "th": [
         "จิวยี่ ชื่อรองกงจิ่น เป็นแม่ทัพของซุนเซ็กและซุนกวน เขาเป็นผู้นำหลักในการเอาชนะทัพโจโฉที่มากกว่าหลายเท่าในศึกผาแดงปลายปี ค.ศ. 208 และชนะอีกครั้งที่กังเหลงในปี ค.ศ. 209",
@@ -563,7 +626,16 @@
       "th": "ค.ศ. 161 – 223",
       "en": "161 – 223"
     },
-    "portrait": null,
+    "portrait": {
+      "file": "portraits/liu_bei.jpg",
+      "caption": {
+        "th": "ภาพเล่าปี่ จากภาพม้วน \"จักรพรรดิสิบสามพระองค์\" ของเหยียนลี่เปิ่น สมัยถัง",
+        "en": "Liu Bei, from the Thirteen Emperors scroll attributed to Yan Liben (Tang)"
+      },
+      "artist": "Attributed to Yan Liben",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liu_Bei_Tang.jpg"
+    },
     "history": {
       "th": [
         "เล่าปี่ ชื่อรองเสวียนเต๋อ เป็นขุนศึกปลายราชวงศ์ฮั่นที่ภายหลังสถาปนารัฐจ๊กก๊ก เขาไม่อาจตั้งมั่นในภาคเหนือได้ แต่รวบรวมผู้ต่อต้านโจโฉ จนสร้างแคว้นของตนที่ครอบคลุมเสฉวน ฉงชิ่ง และบางส่วนของหูหนาน หูเป่ย",
