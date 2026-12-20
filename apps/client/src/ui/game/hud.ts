@@ -1,6 +1,7 @@
 import type { RateEvent } from "@mk7/shared";
 import { getLocale, t } from "../../i18n.ts";
 import { h } from "../dom.ts";
+import { uiGlyph } from "./uiIcons.ts";
 import {
   activeRateEvents,
   barFraction,
@@ -120,7 +121,7 @@ export class Hud {
     this.boost.hidden = false;
     this.boost.title = t("hud.boostTitle", { x: formatMultiplier(b.multiplier), time });
     this.boost.replaceChildren(
-      h("span", { class: "gui-boost-seal", "aria-hidden": "true" }, t("event.seal")),
+      h("span", { class: "gui-boost-seal", "aria-hidden": "true" }, uiGlyph("upgrade")),
       h("strong", {}, t("hud.boost", { x: formatMultiplier(b.multiplier) })),
       h("span", { class: "gui-boost-left" }, t("event.left", { time })),
     );
@@ -168,7 +169,7 @@ export class Hud {
         return h(
           "li",
           { class: "gui-event", title: t("event.until", { time: dateFmt.format(end) }) },
-          h("span", { class: "gui-event-seal", "aria-hidden": "true" }, t("event.seal")),
+          h("span", { class: "gui-event-seal", "aria-hidden": "true" }, uiGlyph("upgrade")),
           h("strong", {}, e.name[loc]),
           ...mults,
           h("span", { class: "gui-event-left" }, t("event.left", { time: t(left.key, left.vars) })),

@@ -4,14 +4,15 @@ import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { gameData } from "@mk7/shared";
 import { t } from "../i18n.ts";
 import type { NpcMarker } from "../ui/game/questNav.ts";
+import { uiGlyph } from "../ui/game/uiIcons.ts";
 import type { EntityView } from "./entities.ts";
 
-/** Role seal shown over NPCs that have no quest business with you (shop, smith, teacher …). */
-const ROLE_GLYPH: Record<string, string> = {
-  shop: "商",
-  blacksmith: "铁",
-  instructor: "教",
-  school_master: "师",
+/** Role icon shown over NPCs that have no quest business with you (shop, smith, teacher …). */
+const ROLE_ICON: Record<string, string> = {
+  shop: "shop",
+  blacksmith: "anvil",
+  instructor: "teacher",
+  school_master: "graduate-cap",
 };
 
 const QUEST_GLYPH: Record<NpcMarker, string> = { available: "!", turnIn: "?", talk: "?" };
@@ -21,7 +22,7 @@ const head = new Vector3();
 
 /**
  * Seals over NPC heads, drawn in the HUD (crisp text at any zoom): a gold "!" for a new quest, a gold "?" for a
- * quest to hand in or someone to talk to, otherwise a small role seal (商 shop, 铁 smith …) with its name.
+ * quest to hand in or someone to talk to, otherwise a small role icon (shop, anvil …) with its name.
  */
 export class NpcMarkers {
   private readonly layer: HTMLElement;
@@ -51,8 +52,9 @@ export class NpcMarkers {
       const defId = v.state.defId;
       const quest = markers.get(defId);
       const role = gameData().npcs.find((n) => n.id === defId)?.role;
-      const glyph = quest ? QUEST_GLYPH[quest] : role ? ROLE_GLYPH[role] : undefined;
-      if (!glyph) continue;
+      const glyph = quest ? QUEST_GLYPH[quest] : undefined;
+      const icon = !quest && role ? ROLE_ICON[role] : undefined;
+      if (!glyph && !icon) continue;
       seen.add(v.id);
       let el = this.els.get(v.id);
       if (!el) {
@@ -62,7 +64,9 @@ export class NpcMarkers {
       }
       const cls = quest ? `npc-mark quest ${quest}` : "npc-mark role";
       if (el.className !== cls) el.className = cls;
-      if (el.textContent !== glyph) el.textContent = glyph;
+      if (glyph) {
+        if (el.textContent !== glyph) el.textContent = glyph;
+      } else if (el.firstElementChild?.getAttribute("data-icon") !== icon) el.replaceChildren(uiGlyph(icon!));
       const title = quest ? t(`npcMark.${quest}`) : t(`npcRole.${role}`);
       if (el.title !== title) el.title = title;
       v.headPoint(head);

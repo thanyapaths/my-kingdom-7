@@ -331,13 +331,13 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
   const buffs = new BuffBar();
   const target = new TargetFrame(() => options.clearTarget?.());
   const hints = new Hints(store);
-  // Menu dock (bottom right): seal buttons with a red dot when something waits inside.
+  // Menu dock (bottom right): icon buttons with a red dot when something waits inside.
   const dock = new MenuDock(
     [
-      { id: "bag", seal: "囊", label: "dock.bag", hint: "inv.toggleHint", action: toggleInventory },
+      { id: "bag", icon: "knapsack", label: "dock.bag", hint: "inv.toggleHint", action: toggleInventory },
       {
         id: "character",
-        seal: "人",
+        icon: "person",
         label: "dock.character",
         hint: "menu.characterHint",
         action: () => character.toggle(),
@@ -345,7 +345,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       },
       {
         id: "skills",
-        seal: "技",
+        icon: "spell-book",
         label: "dock.skills",
         hint: "menu.skillsHint",
         action: () => skills.toggle(),
@@ -353,31 +353,31 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       },
       {
         id: "meridians",
-        seal: "脉",
+        icon: "meditation",
         label: "dock.meridians",
         hint: "menu.meridiansHint",
         action: () => meridians.toggle(),
       },
       {
         id: "quests",
-        seal: "卷",
+        icon: "scroll-unfurled",
         label: "dock.quests",
         hint: "menu.questsHint",
         action: () => questLog.toggle(),
         badge: () => questNeedsAttention(store),
       },
-      { id: "bot", seal: "卫", label: "dock.bot", hint: "menu.botHint", action: () => bot.toggle() },
+      { id: "bot", icon: "guards", label: "dock.bot", hint: "menu.botHint", action: () => bot.toggle() },
       // phase 5
       {
         id: "followers",
-        seal: "将",
+        icon: "crossed-swords",
         label: "dock.followers",
         hint: "menu.followersHint",
         action: () => barracks.toggle(),
       },
       {
         id: "summon",
-        seal: "召",
+        icon: "magic-portal",
         label: "dock.summon",
         hint: "menu.summonHint",
         action: () => summon.toggle(),
@@ -385,7 +385,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       // phase 6
       {
         id: "court",
-        seal: "朝",
+        icon: "throne-king",
         label: "dock.court",
         hint: "menu.courtHint",
         action: () => courtWin.show(null),
@@ -393,7 +393,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       // phase 7
       {
         id: "mall",
-        seal: "玉",
+        icon: "cut-diamond",
         label: "dock.mall",
         hint: "menu.mallHint",
         action: () => mall.toggle(),
@@ -401,7 +401,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
       },
       {
         id: "system",
-        seal: "设",
+        icon: "cog",
         label: "dock.system",
         hint: "dock.systemHint",
         action: () => options.openSystemMenu?.(),

@@ -161,7 +161,6 @@
   "death.respawn": "ฟื้นคืนชีพ",
   "death.respawnIn": "ฟื้นคืนชีพ ({s})",
   "event.label": "อีเวนต์ที่กำลังจัดอยู่",
-  "event.seal": "倍",
   "event.mult": "{rate} ×{x}",
   "event.left": "เหลือ {time}",
   "event.until": "ถึง {time}",

@@ -3,12 +3,13 @@ import { h } from "../dom.ts";
 import type { MallUiState } from "./mall.ts";
 import { skillDef, upgradeCost } from "./progression.ts";
 import type { UiStore } from "./store.ts";
+import { uiGlyph } from "./uiIcons.ts";
 
-/** One dock button: a seal glyph, a short label, the key, and an optional red dot. */
+/** One dock button: an icon on a seal, a short label, the key, and an optional red dot. */
 export interface DockEntry {
   id: string;
-  /** One Chinese character stamped on the seal (decoration; the label carries the meaning). */
-  seal: string;
+  /** Icon on the seal (a file in public/assets/icons/ui; decoration, the label carries the meaning). */
+  icon: string;
   label: string;
   hint: string;
   key?: string;
@@ -64,7 +65,7 @@ export class MenuDock {
       const btn = h(
         "button",
         { type: "button", class: "gui-dock-btn", "data-dock": e.id, onclick: () => e.action() },
-        h("span", { class: "gui-dock-seal", "aria-hidden": "true" }, e.seal),
+        h("span", { class: "gui-dock-seal", "aria-hidden": "true" }, uiGlyph(e.icon)),
         h("span", { class: "gui-dock-label" }),
         dot,
       ) as HTMLButtonElement;
