@@ -24,6 +24,8 @@ export interface InventoryActions {
   equip(itemId: string): void;
   unequip(slot: EquipSlot): void;
   use(itemId: string): void;
+  /** Throw away a whole bag stack (asked from the right-click menu, confirmed with a second click). */
+  discard(itemId: string): void;
   claimOverflow(): void;
   setDropFilter(grades: ("white" | "green")[]): void;
   /** Local feedback without a server round-trip (e.g. claim with a full bag). */
@@ -43,6 +45,11 @@ export class InventoryWindow {
   private level = 1;
   private restoreFocus: HTMLElement | null = null;
   private readonly drag: { place(): void };
+  /** Right-click menu for an item (equip / use / unequip / discard). */
+  private readonly menu = h("ul", { class: "gui-ctx", role: "menu", hidden: true });
+  private readonly onOutside = (e: Event) => {
+    if (!this.menu.hidden && !this.menu.contains(e.target as Node)) this.closeMenu();
+  };
 
   constructor(private readonly actions: InventoryActions) {
     this.closeBtn = h("button", { type: "button", class: "gui-close", onclick: () => this.close() }, "×");
@@ -51,6 +58,7 @@ export class InventoryWindow {
       { class: "gui-window gui-inv", role: "dialog", "aria-labelledby": "gui-inv-title", hidden: true },
       h("header", { class: "gui-window-head" }, this.title, this.closeBtn),
       this.body,
+      this.menu,
     );
     this.drag = makeDraggable(this.el, this.el.querySelector("header")!, "inv");
     this.render();
@@ -74,6 +82,7 @@ export class InventoryWindow {
     if (!this.isOpen) return;
     this.el.hidden = true;
     this.hideTip();
+    this.closeMenu();
     const back = this.restoreFocus;
     this.restoreFocus = null;
     if (back?.isConnected) back.focus();
@@ -108,6 +117,7 @@ export class InventoryWindow {
     if (!this.isOpen) return;
     const focusKey = (document.activeElement as HTMLElement | null)?.dataset?.key;
     this.hideTip();
+    this.closeMenu();
     const inv = this.inv;
     if (!inv) {
       this.body.replaceChildren(h("p", { class: "gui-muted" }, t("inv.loading")));
@@ -297,6 +307,10 @@ export class InventoryWindow {
     btn.addEventListener("focus", show);
     btn.addEventListener("mouseleave", () => this.hideTip());
     btn.addEventListener("blur", () => this.hideTip());
+    btn.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault();
+      this.openMenu(it, where, ev.clientX, ev.clientY);
+    });
     if (activate) {
       // Bag: double-click or Enter (a single stray click must not drink a potion). Equipment: one click.
       if (where === "equip") btn.addEventListener("click", activate);
@@ -311,6 +325,73 @@ export class InventoryWindow {
       }
     }
     return btn;
+  }
+
+  /** Entries of the right-click menu for an item where it is. */
+  private menuEntries(it: InvItem, where: "bag" | "equip" | "overflow") {
+    const d = def(it.itemDefId);
+    const out: { key: string; label: string; run: () => void; danger?: boolean }[] = [];
+    if (where === "equip") {
+      const slot = it.equipSlot as EquipSlot | null;
+      if (slot) out.push({ key: "unequip", label: t("ctx.unequip"), run: () => this.actions.unequip(slot) });
+    } else if (where === "bag") {
+      const action = bagAction(d);
+      if (action === "equip")
+        out.push({ key: "equip", label: t("ctx.equip"), run: () => this.actions.equip(it.id) });
+      if (action === "use") out.push({ key: "use", label: t("ctx.use"), run: () => this.actions.use(it.id) });
+      out.push({
+        key: "discard",
+        label: t("ctx.discard"),
+        run: () => this.actions.discard(it.id),
+        danger: true,
+      });
+    }
+    return out;
+  }
+
+  private openMenu(it: InvItem, where: "bag" | "equip" | "overflow", x: number, y: number) {
+    this.hideTip();
+    const entries = this.menuEntries(it, where);
+    if (!entries.length) return this.closeMenu();
+    const d = def(it.itemDefId);
+    const name = itemName(d, it.itemDefId, getLocale()) + (it.qty > 1 ? ` ×${it.qty}` : "");
+    this.menu.replaceChildren(
+      h("li", { class: "gui-ctx-title", role: "presentation" }, name),
+      ...entries.map((e) => {
+        const btn = h(
+          "button",
+          { type: "button", role: "menuitem", class: e.danger ? "danger" : "", "data-key": `ctx:${e.key}` },
+          e.label,
+        ) as HTMLButtonElement;
+        btn.addEventListener("click", () => {
+          // Discarding asks once more on the same button.
+          if (e.danger && btn.dataset.confirm !== "1") {
+            btn.dataset.confirm = "1";
+            btn.textContent = t("ctx.discardConfirm");
+            return;
+          }
+          this.closeMenu();
+          e.run();
+        });
+        return h("li", { role: "presentation" }, btn);
+      }),
+    );
+    this.menu.hidden = false;
+    // Keep the menu on screen.
+    const r = this.menu.getBoundingClientRect();
+    this.menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - r.width - 4))}px`;
+    this.menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - r.height - 4))}px`;
+    document.addEventListener("pointerdown", this.onOutside, true);
+    this.menu.querySelector("button")?.focus();
+  }
+
+  /** Closes the right-click menu; true when one was open (Esc closes it before any window). */
+  closeMenu(): boolean {
+    if (this.menu.hidden) return false;
+    this.menu.hidden = true;
+    this.menu.replaceChildren();
+    document.removeEventListener("pointerdown", this.onOutside, true);
+    return true;
   }
 
   private showTip(anchor: HTMLElement, it: InvItem, where: "bag" | "equip" | "overflow") {
@@ -351,6 +432,7 @@ export class InventoryWindow {
     }
     const action = where === "equip" ? "tip.unequip" : where === "bag" ? actionHint(bagAction(d)) : null;
     if (action) lines.push(h("em", { class: "gui-tip-hint" }, t(action)));
+    if (where !== "overflow") lines.push(h("em", { class: "gui-tip-hint" }, t("tip.context")));
     this.tip.replaceChildren(...lines);
     this.tip.hidden = false;
     // Place beside the anchor, kept on screen.

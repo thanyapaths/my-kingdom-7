@@ -45,6 +45,8 @@ export const ClientMessages = {
   equip: z.object({ itemId: z.uuid() }),
   unequip: z.object({ slot: EquipSlot }),
   useItem: z.object({ itemId: z.uuid() }),
+  /** Throw away a whole bag stack (right-click menu → Discard). */
+  discardItem: z.object({ itemId: z.uuid() }),
   claimOverflow: Empty,
   setDropFilter: DropFilter,
   inventory: Empty,

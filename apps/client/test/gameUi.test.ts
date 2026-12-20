@@ -345,6 +345,33 @@ describe("mountGameUi (jsdom)", () => {
     expect(sent).toContainEqual(["useItem", { itemId: "11111111-1111-4111-8111-111111111111" }]);
     (root.querySelector(".gui-equip-slot.grade-white") as HTMLButtonElement).click();
     expect(sent).toContainEqual(["unequip", { slot: "weapon" }]);
+
+    // Right-click menu: Use / Discard on a bag item (discard asks twice), Unequip on equipment.
+    const ctx = (el: Element) =>
+      el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    const menu = root.querySelector(".gui-ctx") as HTMLElement;
+    ctx(cells[0]!);
+    expect(menu.hidden).toBe(false);
+    expect([...menu.querySelectorAll("button")].map((b) => b.dataset.key)).toEqual([
+      "ctx:use",
+      "ctx:discard",
+    ]);
+    const before = sent.length;
+    (menu.querySelector("[data-key='ctx:use']") as HTMLButtonElement).click();
+    expect(sent.slice(before)).toEqual([["useItem", { itemId: "11111111-1111-4111-8111-111111111111" }]]);
+    expect(menu.hidden).toBe(true);
+    ctx(cells[0]!);
+    const discard = menu.querySelector("[data-key='ctx:discard']") as HTMLButtonElement;
+    discard.click();
+    expect(sent.some(([k]) => k === "discardItem")).toBe(false);
+    expect(discard.textContent).toBe("Discard for sure?");
+    discard.click();
+    expect(sent).toContainEqual(["discardItem", { itemId: "11111111-1111-4111-8111-111111111111" }]);
+    ctx(root.querySelector(".gui-equip-slot.grade-white")!);
+    expect([...menu.querySelectorAll("button")].map((b) => b.dataset.key)).toEqual(["ctx:unequip"]);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(menu.hidden).toBe(true);
+    expect((root.querySelector(".gui-inv") as HTMLElement).hidden).toBe(false);
     // Unknown item ids are shown as text, never parsed as markup.
     expect(root.querySelector("img")).toBeNull();
     expect(root.querySelector(".gui-overflow-item")?.textContent).toContain("<img");

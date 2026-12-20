@@ -607,6 +607,49 @@ button.small {
   color: #fff7e8;
   border-bottom: 2px solid var(--imperial);
 }
+/* Right-click item menu (inventory). */
+.gui-ctx {
+  position: fixed;
+  z-index: 1000;
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  font-size: 0.85rem;
+}
+.gui-ctx-title {
+  padding: 4px 8px 6px;
+  font-weight: bold;
+  border-bottom: 1px dashed #b9a77f;
+  margin-bottom: 4px;
+}
+.gui-ctx button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 10px;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-radius: 3px;
+}
+.gui-ctx button:hover,
+.gui-ctx button:focus-visible {
+  background: var(--indigo);
+  color: #fff7e8;
+}
+.gui-ctx button.danger {
+  color: var(--cinnabar);
+}
+.gui-ctx button.danger:hover,
+.gui-ctx button.danger:focus-visible {
+  background: var(--cinnabar);
+  color: #fff7e8;
+}
 .gui-drag-handle {
   cursor: grab;
   user-select: none;
