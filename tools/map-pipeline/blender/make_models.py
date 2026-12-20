@@ -1,12 +1,12 @@
 """
-Procedural monsters (GAME_SPEC 2.5) with idle / walk / run / attack / die actions.
+The procedural training dummy, plus the old placeholder models (GAME_SPEC 2.5) with idle / walk / run / attack / die actions.
 
     python make_models.py -- <out_dir> [--placeholders]        (bpy module)   or
     blender -b --python make_models.py -- <out_dir> [--placeholders]
 
-Writes <out_dir>/monsters/{boar,dummy}.glb. The wolf comes from import_monsters.py. Characters and weapons now come from the KayKit packs
-(tools/map-pipeline/src/kaykit.ts); --placeholders still writes the old procedural humanoids
-(characters/{humanoid,soldier,scholar,bandit}.glb) and weapons, which the game no longer uses.
+Writes <out_dir>/monsters/dummy.glb. The boar and wolf come from import_monsters.py, characters and weapons from
+the KayKit packs (tools/map-pipeline/src/kaykit.ts); --placeholders still writes the old procedural humanoids
+(characters/{humanoid,soldier,scholar,bandit}.glb), boar, wolf and weapons, which the game no longer uses.
 Blender convention here: the model faces -Y (which is +Z in glTF / the game).
 """
 import math
@@ -426,10 +426,10 @@ def main():
         for style, file in (("hero", "humanoid"), ("soldier", "soldier"), ("scholar", "scholar"), ("bandit", "bandit")):
             humanoid(style)
             export(os.path.join(out, "characters", f"{file}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
-    # The wolf comes from a CC0 pack (import_monsters.py); the procedural one stays here as a fallback.
-    for kind in ("boar",):
-        quadruped(kind)
-        export(os.path.join(out, "monsters", f"{kind}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
+    if placeholders:  # the boar and wolf now come from CC0 packs (import_monsters.py)
+        for kind in ("boar", "wolf"):
+            quadruped(kind)
+            export(os.path.join(out, "monsters", f"{kind}.glb"), export_animations=True, export_animation_mode="NLA_TRACKS", export_skins=True)
     dummy()
     export(os.path.join(out, "monsters", "dummy.glb"), export_animations=False)
     if placeholders:

@@ -149,7 +149,7 @@ locales/            ข้อความในเกม th.json / en.json
 โมเดลมาจากแพ็กฟรีไลเซนส์ CC0 (KayKit ของ Kay Lousberg และ Quaternius ดูรายชื่อใน `apps/client/public/assets/CREDITS.md`) แปลงด้วยสคริปต์ใน `tools/map-pipeline` ส่วนที่ยังสร้างเองด้วยสคริปต์ Blender คือหมูป่า หุ่นฟาง ทวน พัด และกอหญ้า ตัวแพ็กไม่ได้ commit เข้า repo มีแค่ไฟล์ที่แปลงแล้ว ไม่ใช้ asset ที่ริปมาจากเกมอื่น
 
 - **ตัวละคร** มาจาก KayKit Character Pack: Adventurers ของ Kay Lousberg (CC0 ดู `apps/client/public/assets/CREDITS.md`) แปลงด้วย `tools/map-pipeline/src/kaykit.ts` เป็น 5 ตัวบน rig เดียวกัน: `rogue.glb` (ผู้เล่น), `knight.glb` (ครูฝึก ทูต ทหารรับจ้าง ขุนพล), `mage.glb` ตัดหมวกแม่มดออกให้เป็นบัณฑิตมวยผม (อาจารย์สำนัก พ่อค้า ขุนพลที่ถือพัด), `barbarian.glb` (หัวหน้าโจร ช่างตีเหล็ก), `rogue_hooded.glb` (โจร) — เก็บแค่ท่า idle/walk/run/attack/die, ถอดอาวุธที่ติดมากับตัว, เพิ่มจุด `attach_hand_R` ที่ `handslot.r`; ตัวละครใช้ texture atlas จึงย้อมสีได้เฉพาะผ้าคลุมหลัง (วัสดุ `cloth`) ตาม NPC/สาย/ขุนพล
-- **มอน**: หมาป่ามาจาก Ultimate Animated Animals ของ Quaternius (CC0) แปลงด้วย `blender/import_monsters.py` (มีท่าเดิน วิ่ง กัด ตาย ของจริง); หมูป่า (หัวลิ่ม เขี้ยว แผงขนหลัง) และหุ่นฟางยังสร้างใน `blender/make_models.py`
+- **มอน**: หมาป่า (Ultimate Animated Animals) และหมูป่า (หมูจาก Lowpoly Animated Farm Animal Pack ย้อมสีเข้มและเพิ่มเขี้ยว) มาจาก Quaternius (CC0) แปลงด้วย `blender/import_monsters.py`; หุ่นฟางยังสร้างใน `blender/make_models.py`
 - **อาวุธ** (`src/kaykit.ts`): ดาบและหน้าไม้จาก KayKit, ทวนพู่แดงและพัดสร้างในสคริปต์ — ทุกชิ้นอยู่ในพิกัดของ `handslot.r` (ด้ามที่จุดกำเนิด ใบไปทาง +Y); ทวนกับพัดหมุนให้ตั้งตรงข้างตัวในท่า idle
 - **ฉาก** (`blender/scenes.py`, `blender/mk7_kaykit.py`): ใช้ชิ้นส่วนจาก [KayKit Medieval Hexagon Pack](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) ของ Kay Lousberg (CC0, ดู `apps/client/public/assets/CREDITS.md`) — บ้าน หอคอยประตูค่าย ค่ายบัญชาการ (barracks) เต็นท์ รั้วไม้ กำแพงหิน ธงสำนัก เป้าซ้อมยิง ชั้นวางอาวุธ บ่อน้ำ ถัง ลัง กระสอบ ต้นไม้ หิน พืชน้ำ และแนวป่า/ภูเขานอกขอบแผนที่ ปรับขนาดเป็นเมตร (ตัวละครสูง ~2 m บ้าน ~6 × 4.5 m) ใช้ texture atlas เดียวกันทั้งโซน; กอหญ้ายังเป็นแบบ procedural (`mk7_props.py`) — พร็อพทั้งโซนรวมเป็น mesh เดียว (`zone_props`) ส่วนกล่อง/กำแพง/ลำต้นเดิมที่ใช้คำนวณ navgrid ยังอยู่ที่เดิมแต่ติด `mk7_helper` (ไม่ส่งไป client) ทำให้ navgrid และจุดเกิดไม่เปลี่ยนเลย
 - ดูโมเดลได้เร็วๆ ด้วย `?sandbox` (หรือ `?sandbox&zone=changan_outskirts`) ซึ่งมีครบทุกชุด
@@ -161,7 +161,7 @@ git clone --depth 1 https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexago
 # ตัวละครและอาวุธ: ดาวน์โหลด KayKit Character Pack: Adventurers 1.0 (https://kaylousberg.itch.io/kaykit-adventurers
 # หรือ github.com/KayKit-Game-Assets) แล้วชี้ไปที่โฟลเดอร์ที่แตกไฟล์ (ไม่ commit ตัวแพ็กเข้า repo)
 pnpm --filter @mk7/map-pipeline kaykit /abs/path/KayKit-Character-Pack-Adventures-1.0   # เขียนลง apps/client/public/assets
-# หมาป่า: แตก Ultimate Animated Animals ของ Quaternius (CC0, quaternius.com) แล้วชี้ไปที่โฟลเดอร์ glTF
+# หมาป่า/หมูป่า: โฟลเดอร์ที่มี Wolf.gltf (Ultimate Animated Animals) และ Pig.gltf + Pig.bin (Lowpoly Animated Farm Animal Pack) ของ Quaternius
 python tools/map-pipeline/blender/import_monsters.py -- /abs/path/glTF apps/client/public/assets
 python tools/map-pipeline/blender/make_models.py -- apps/client/public/assets
 for z in test_plain changan_outskirts graduation_camp; do

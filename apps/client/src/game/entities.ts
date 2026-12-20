@@ -9,7 +9,7 @@ import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTextur
 import { Color3 } from "@babylonjs/core/Maths/math.color.js";
 import { Matrix, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { gameData, mercenaryName } from "@mk7/shared";
-import { getLocale, t } from "../i18n.ts";
+import { getLocale } from "../i18n.ts";
 import { INTERP_DELAY_MS, lerpAngle, SnapshotBuffer } from "./interp.ts";
 import type { ModelInstance, ModelLibrary } from "./models.ts";
 import { OVERLAY_GROUP } from "./inkStyle.ts";
@@ -189,6 +189,45 @@ export function displayName(kind: string, defId: string, serverName: string): st
   return serverName;
 }
 
+/**
+ * Overhead name plate: a dark ink pill with the name in paper white, and a level seal in the entity's accent
+ * colour (red for monsters, blue for NPCs, gold for you). The pill sits in the lower part of the texture so it
+ * clears the HP bar beneath it.
+ */
+function drawNamePlate(ctx: CanvasRenderingContext2D, name: string, level: number | null, accent: string) {
+  ctx.clearRect(0, 0, LABEL_W, LABEL_H);
+  ctx.font = "600 38px 'Sarabun', 'Noto Sans Thai', sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  const h = 56;
+  const cy = LABEL_H - h / 2 - 6;
+  const seal = level === null ? 0 : h + 6;
+  const textW = Math.min(ctx.measureText(name).width, LABEL_W - 40 - seal);
+  const w = textW + 36 + seal;
+  const x0 = (LABEL_W - w) / 2;
+  ctx.beginPath();
+  ctx.roundRect(x0, cy - h / 2, w, h, h / 2);
+  ctx.fillStyle = "rgba(24,18,13,0.78)";
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+  if (level !== null) {
+    ctx.beginPath();
+    ctx.arc(x0 + h / 2, cy, h / 2 - 2, 0, Math.PI * 2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+    ctx.fillStyle = "#fff8e8";
+    ctx.textAlign = "center";
+    ctx.font = `700 ${level >= 100 ? 22 : 28}px 'Sarabun', sans-serif`;
+    ctx.fillText(String(level), x0 + h / 2, cy + 1);
+    ctx.font = "600 38px 'Sarabun', 'Noto Sans Thai', sans-serif";
+  }
+  ctx.fillStyle = "#f6efe0";
+  ctx.textAlign = "left";
+  ctx.fillText(name, x0 + seal + 18, cy + 2, textW);
+}
+
 /** Shared bar materials (one per colour for the whole scene). */
 class BarMaterials {
   readonly bg: StandardMaterial;
@@ -203,8 +242,8 @@ class BarMaterials {
       return m;
     };
     this.bg = mk("hpbar_bg", "#1a1410");
-    this.enemy = mk("hpbar_enemy", "#c0392b");
-    this.friend = mk("hpbar_friend", "#3f9a4a");
+    this.enemy = mk("hpbar_enemy", "#d2442f");
+    this.friend = mk("hpbar_friend", "#4fae57");
   }
   dispose() {
     this.bg.dispose();
@@ -214,10 +253,11 @@ class BarMaterials {
 }
 
 const LABEL_W = 512;
-const LABEL_H = 96;
-const BAR_W = 1.1;
+const LABEL_H = 80;
+const LABEL_PLANE_W = 2.4;
+const BAR_W = 1.0;
 const GLOW_COLOR = new Color3(1, 0.82, 0.3); // phase 5: equipment
-const BAR_H = 0.11;
+const BAR_H = 0.08;
 type AnimName = "idle" | "walk" | "run" | "attack" | "die";
 
 /**
@@ -277,7 +317,11 @@ export class EntityView {
 
     this.labelTex = new DynamicTexture(`label_${id}`, { width: LABEL_W, height: LABEL_H }, scene, true);
     this.labelTex.hasAlpha = true;
-    this.label = CreatePlane(`labelPlane_${id}`, { width: 3.4, height: 3.4 * (LABEL_H / LABEL_W) }, scene);
+    this.label = CreatePlane(
+      `labelPlane_${id}`,
+      { width: LABEL_PLANE_W, height: LABEL_PLANE_W * (LABEL_H / LABEL_W) },
+      scene,
+    );
     this.label.billboardMode = TransformNode.BILLBOARDMODE_ALL;
     this.label.parent = this.anchor;
     this.label.isPickable = false;
@@ -295,7 +339,7 @@ export class EntityView {
       this.barRoot = new TransformNode(`bar_${id}`, scene);
       this.barRoot.parent = this.anchor;
       this.barRoot.billboardMode = TransformNode.BILLBOARDMODE_ALL;
-      const bg = CreatePlane(`barBg_${id}`, { width: BAR_W + 0.06, height: BAR_H + 0.06 }, scene);
+      const bg = CreatePlane(`barBg_${id}`, { width: BAR_W + 0.05, height: BAR_H + 0.05 }, scene);
       bg.material = bars.bg;
       bg.parent = this.barRoot;
       bg.isPickable = false;
@@ -325,8 +369,9 @@ export class EntityView {
   }
 
   private layoutOverhead() {
-    const top = this.look.height + 0.35;
-    this.label.position.y = top + (this.barRoot ? 0.22 : 0);
+    const top = this.look.height + 0.3;
+    // The plate is drawn in the lower part of its texture: lift the plane so the pill clears the bar.
+    this.label.position.y = top + (this.barRoot ? 0.34 : 0.1);
     if (this.barRoot) this.barRoot.position.y = top;
   }
 
@@ -428,26 +473,25 @@ export class EntityView {
   refreshLabel() {
     const s = this.state;
     const name = displayName(s.kind, s.defId, s.name);
-    const text = s.kind === "npc" ? name : t("world.nameLevel", { name, level: s.level });
-    if (text === this.labelText) return;
-    this.labelText = text;
-    const ctx = this.labelTex.getContext() as CanvasRenderingContext2D;
-    ctx.clearRect(0, 0, LABEL_W, LABEL_H);
-    ctx.font = "bold 54px 'Sarabun', 'Noto Sans Thai', sans-serif";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = "rgba(20,14,10,0.85)";
-    ctx.strokeText(text, LABEL_W / 2, 64, LABEL_W - 16);
-    ctx.fillStyle = this.isSelf
-      ? "#ffe08a"
+    const showLevel = s.kind !== "npc";
+    const key = `${name}|${showLevel ? s.level : ""}`;
+    if (key === this.labelText) return;
+    this.labelText = key;
+    const accent = this.isSelf
+      ? "#e8c35a"
       : s.kind === "monster"
-        ? "#ffd2c4"
+        ? "#c8412f"
         : s.kind === "npc"
-          ? "#c9f0ff"
+          ? "#4f9cc0"
           : s.kind === "follower" // phase 5
-            ? "#d8f5c8"
-            : "#ffffff";
-    ctx.fillText(text, LABEL_W / 2, 64, LABEL_W - 16);
+            ? "#5a9e4b"
+            : "#d9d2c3";
+    drawNamePlate(
+      this.labelTex.getContext() as CanvasRenderingContext2D,
+      name,
+      showLevel ? s.level : null,
+      accent,
+    );
     this.labelTex.update();
   }
 
