@@ -367,6 +367,12 @@ describe("general profiles (general_lore.json)", () => {
     }
   });
 
+  it("every general has the game's drawn portrait", () => {
+    for (const g of f.generals)
+      expect(existsSync(new URL(`portraits/game/${g.id}.svg`, assets)), g.id).toBe(true);
+    for (const l of f.lore) if (l.art) expect(existsSync(new URL(l.art, assets)), l.art).toBe(true);
+  });
+
   it("the Four Beauties and the women generals are summonable and share bonds", () => {
     const women = ["xi_shi", "wang_zhaojun", "diao_chan", "yang_guifei", "fu_hao", "lady_pingyang"];
     for (const id of [...women, "sun_shangxiang", "liang_hongyu", "qin_liangyu", "wu_zetian"])

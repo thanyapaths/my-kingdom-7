@@ -270,8 +270,15 @@ describe("follower windows (jsdom)", () => {
     key("g");
     button(summon, "Codex").click();
     expect(summon.querySelectorAll(".gui-gen-tile")).toHaveLength(f.generals.length);
+    // Every general has the game's drawn portrait.
+    expect(summon.querySelectorAll(".gui-gen-tile img.gui-gen-portrait.game")).toHaveLength(
+      f.generals.length,
+    );
     summon.querySelector<HTMLButtonElement>('[data-key="codex:diao_chan"]')!.click();
     expect(profile.textContent).toContain("Literary character");
+    expect(profile.querySelector<HTMLImageElement>(".gui-gen-figure.game img")!.getAttribute("src")).toBe(
+      `assets/${f.loreById.get("diao_chan")!.art ?? "portraits/game/diao_chan.svg"}`,
+    );
     expect(profile.textContent).not.toMatch(/\p{Script=Han}/u);
     ui.dispose();
   });

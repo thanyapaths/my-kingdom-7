@@ -297,6 +297,14 @@ export const GeneralLoreDef = z.object({
       sourceUrl: z.url(),
     })
     .nullable(),
+  /**
+   * Painted game art for the general (portraits/art/<id>.webp), added by tools/portraits/import_art.py. Without it
+   * the game shows the drawn portrait portraits/game/<id>.svg.
+   */
+  art: z
+    .string()
+    .regex(/^portraits\/art\/[a-z0-9_]+\.webp$/)
+    .optional(),
   /** A few short paragraphs, written from the Wikipedia articles below. */
   history: z.object({ th: z.array(z.string().min(1)).min(1), en: z.array(z.string().min(1)).min(1) }),
   wiki: z.object({ th: z.url().optional(), en: z.url() }),
