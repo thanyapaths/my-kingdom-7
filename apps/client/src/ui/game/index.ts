@@ -104,7 +104,7 @@ export interface GameUiOptions {
   zoneId?: string;
   /** Phase 7: top-up REST calls for the playing character (no top-up window content without it). */
   payments?: TopupApi;
-  /** Top HUD bar: when given, the level badge and the menu sit here instead of the corners. */
+  /** Top-left HUD slot: when given, the player box (level, HP/MP/EXP) and the menu row below it sit here. */
   topBar?: HTMLElement;
 }
 
@@ -308,7 +308,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     menuButton("menu.mall", "menu.mallHint", mall), // phase 7
     wallet.el, // phase 7
   );
-  const top = options.topBar ? h("div", { class: "gui-top" }, hud.level, menu) : null;
+  const top = options.topBar ? h("div", { class: "gui-top" }, hud.frame, menu) : null;
   if (top) {
     menu.classList.add("gui-menu-top");
     options.topBar!.append(top);
@@ -336,7 +336,7 @@ export function mountGameUiOn(root: HTMLElement, room: UiRoom, options: GameUiOp
     instanceBar,
     botIndicator.el,
     tracker.el,
-    hud.frame,
+    top ? null : hud.frame,
     hotbar.el,
     top ? null : menu,
     toasts.el,

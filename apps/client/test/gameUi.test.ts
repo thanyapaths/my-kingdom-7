@@ -217,7 +217,7 @@ describe("mountGameUi (jsdom)", () => {
 
   afterEach(() => document.body.replaceChildren());
 
-  it("puts the level badge and the menu in the top bar when one is given", () => {
+  it("puts the player box and the menu in the top slot when one is given", () => {
     setLocale("en");
     const root = document.createElement("div");
     const topBar = document.createElement("div");
@@ -240,6 +240,8 @@ describe("mountGameUi (jsdom)", () => {
     });
     expect(topBar.querySelector(".gui-level")?.textContent).toBe("Lv 5");
     expect(topBar.querySelector(".gui-menu.gui-menu-top")).not.toBeNull();
+    expect(topBar.querySelector(".gui-frame .gui-bar-hp")).not.toBeNull();
+    expect(root.querySelector(".gui-frame")).toBeNull();
     expect(root.querySelector(".gui-level")).toBeNull();
     expect(root.querySelector(".gui-menu")).toBeNull();
     ui.dispose();
