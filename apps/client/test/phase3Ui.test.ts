@@ -655,12 +655,16 @@ describe("phase 3 windows (jsdom)", () => {
     expect(ui.npcOpen).toBe("drill_instructor");
     q(npc, "[data-key='turnIn:tut_02']").click();
     expect(sent).toContainEqual(["turnInQuest", { questId: "tut_02" }]);
-    q(npc, "[data-key='accept:tut_03']").click();
-    expect(sent).toContainEqual(["acceptQuest", { questId: "tut_03" }]);
     const grad = q(npc, "[data-key='graduation']");
     grad.click();
     grad.click();
     expect(sent).toContainEqual(["startGraduation", {}]);
+    // Accepting a quest closes the dialog.
+    q(npc, "[data-key='accept:tut_03']").click();
+    expect(sent).toContainEqual(["acceptQuest", { questId: "tut_03" }]);
+    expect(npc.hidden).toBe(true);
+    emit("npc", { npcId: "drill_instructor", options: [{ kind: "startGraduation" }] } satisfies NpcMsg);
+    expect(npc.hidden).toBe(false);
 
     // Esc closes the newest window first (npc), then the quest log.
     key("Escape");
