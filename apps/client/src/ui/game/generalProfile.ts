@@ -138,7 +138,15 @@ export class GeneralProfileWindow extends GameWindow {
                   ` · ${p.license}`,
                 ),
               )
-            : h("figcaption", {}, t("gen.profile.noPortrait")),
+            : h(
+                "figcaption",
+                {},
+                t(
+                  lore?.historicity === "mythological" || lore?.historicity === "literary"
+                    ? "gen.profile.noPortraitLegend"
+                    : "gen.profile.noPortrait",
+                ),
+              ),
         ),
         h(
           "div",

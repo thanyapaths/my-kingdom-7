@@ -769,6 +769,7 @@
   "gen.profile.title": "ประวัติขุนพล",
   "gen.profile.none": "ไม่พบข้อมูลขุนพล",
   "gen.profile.noPortrait": "ไม่มีภาพวาดร่วมสมัยของขุนพลผู้นี้หลงเหลือ",
+  "gen.profile.noPortraitLegend": "ยังไม่มีภาพของตัวละครนี้ในเกม",
   "gen.profile.history": "ประวัติ",
   "gen.profile.skills": "สกิล: {names}",
   "gen.profile.bonds": "สายสัมพันธ์: {names}",
