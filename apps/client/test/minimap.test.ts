@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NAV_FLAGS } from "@mk7/shared";
-import { cellColor, toMinimap } from "../src/game/minimap.ts";
+import { cellColor, Minimap, toMinimap } from "../src/game/minimap.ts";
 
 describe("minimap", () => {
   it("turns the map so the camera's forward direction points up", () => {
@@ -22,5 +22,19 @@ describe("minimap", () => {
     expect(cellColor(0)).not.toBe(cellColor(NAV_FLAGS.walkable));
     expect(cellColor(NAV_FLAGS.walkable | NAV_FLAGS.water)).toBe(cellColor(NAV_FLAGS.water));
     expect(cellColor(NAV_FLAGS.walkable | NAV_FLAGS.safe_zone)).not.toBe(cellColor(NAV_FLAGS.walkable));
+  });
+
+  it("opens the full map from the minimap and closes it again", () => {
+    // jsdom has no 2D canvas: drawing is skipped, the open/close state still works.
+    HTMLCanvasElement.prototype.getContext = (() => null) as never;
+    const m = new Minimap();
+    expect(m.fullOpen).toBe(false);
+    m.el.querySelector("canvas")!.dispatchEvent(new MouseEvent("click"));
+    expect(m.fullOpen).toBe(true);
+    expect(m.closeFull()).toBe(true);
+    expect(m.closeFull()).toBe(false);
+    m.toggleFull();
+    (m.full.querySelector(".gui-close") as HTMLButtonElement).click();
+    expect(m.fullOpen).toBe(false);
   });
 });

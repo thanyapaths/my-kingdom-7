@@ -236,6 +236,42 @@ button.small {
     0 0 0 4px var(--ink),
     0 6px 16px rgba(0, 0, 0, 0.3);
 }
+.minimap-canvas {
+  cursor: pointer;
+}
+/* Full zone map (click the minimap or press N). */
+.hud > .minimap-full {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  display: grid;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 4px var(--paper-2),
+    0 0 0 6px var(--ink),
+    0 18px 40px rgba(0, 0, 0, 0.35);
+}
+.minimap-full[hidden] {
+  display: none;
+}
+.minimap-full .gui-window-head {
+  --indigo: #2c3e6b;
+  --imperial: #e0b12f;
+}
+.minimap-full-canvas {
+  display: block;
+  margin: 10px;
+  border: 1px solid var(--ink);
+}
+.minimap-full-hint {
+  margin: 0 10px 8px;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
 .minimap-name {
   padding: 1px 10px;
   font-size: 0.75rem;
